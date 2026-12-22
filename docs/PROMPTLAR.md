@@ -1,0 +1,163 @@
+# Claude Code Promptları
+
+Son güncelleme: 2026-12-23. B numaraları [SORUNLAR.md](SORUNLAR.md) içindedir.
+
+Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0'ı uygula` yaz ya da aşağıdaki **Toplu prompt**'u yapıştır.
+
+| No | İş | Maddeler | Durum |
+|---|---|---|---|
+| P0 | Mevcut AI çalışmasını doğrula ve commit et | B-03 | Bitti (2026-12-23) |
+| P1 | Sayı girişi ve miktar yuvarlama | B-04, B-06 | Bekliyor |
+| P2 | Öğün düzenleme formu | B-07, B-08, B-09 | Bekliyor |
+| P3 | Gece yarısı ve bugünün hedefi | B-05, B-10 | Bekliyor |
+| P4 | Yedek yükleme ve bozuk kayıt | B-01, B-02 | Bekliyor |
+| P5 | Öğün grubu ve barkod | B-13, B-14, B-17, B-18 | Bekliyor |
+| P6 | Kilo geçmişi ve Antrenman sekmesi | B-15, B-16 | Bekliyor |
+| P7 | Küçük hatalar, temizlik, CI | B-12, B-19, B-20 | Bekliyor |
+
+B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
+
+## Ortak kurallar
+
+Her prompt için geçerlidir.
+
+**Telefondaki veri**
+- Uygulama Android telefonda her gün gerçek veriyle kullanılıyor. Telefondaki uygulamayı **asla kaldırma**, verisini temizleme.
+- Gerçek telefonda `flutter run` ve `flutter install` kullanma: ikisi de bazı durumlarda eski uygulamayı kaldırıp veriyi silebilir. Denemeyi emülatörde yap.
+- Telefona yalnızca aynı anahtarla imzalanmış release APK, `adb install -r` ile ve kullanıcı isterse kurulur. İmza uyuşmazlığı hatası çıkarsa dur, kaldırmayı önerme.
+- `applicationId`, imza ayarları ve mevcut kayıt anahtarlarının adları değişmez. Eski JSON kayıtları okunmaya devam etmeli.
+
+**Çalışma biçimi**
+- Önce `docs/HARITA.md` ve ilgili B maddelerini oku. Satır numaraları kaymış olabilir, kodu doğrula. Madde yanlış çıkarsa düzeltme yapma, bildir.
+- Önce hatayı gösteren testi yaz ve başarısız olduğunu gör, sonra düzelt.
+- Kapsam dışı yeniden düzenleme ve yeni paket ekleme yok. Gerekirse önce sor.
+- Yeni metin altı ARB dosyasına da eklenir, sonra `flutter gen-l10n` çalıştırılır.
+- Bitince `flutter analyze` ve `flutter test` temiz olmalı. Değilse commit atma, durumu bildir.
+- `SORUNLAR.md` durumunu, bu dosyadaki tabloyu ve `GUNLUK.md` kaydını güncelle. Her P için ayrı commit at.
+- `key.properties`, `*.jks`, `.dev.vars` ve gerçek anahtarlar commit edilmez, ekrana yazdırılmaz.
+
+## Toplu prompt (P0 - P4)
+
+```text
+docs/PROMPTLAR.md dosyasını oku. Ortak kurallara uyarak P0, P1, P2, P3 ve P4'ü bu sırayla uygula.
+
+- Her P'yi ayrı commit yap. Bir P'nin testleri geçmeden sonrakine başlama.
+- Bir P'de takılırsan ya da veri kaybı riski görürsen dur ve bana sor.
+- P0 commit'inden sonra origin/main'e push et. P1-P4'ü yerelde bırak, ben deneyince push edeceğiz.
+- Telefonuma hiçbir şey kurma.
+
+Bitince kısa bir özet ver: ne değişti, hangi testler eklendi, analyze ve test sonucu, telefonda elle denemem gerekenler.
+```
+
+## P0: AI çalışmasını doğrula ve commit et
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy. Uygulama davranışını değiştirme.
+
+1. git status ve git diff ile commit edilmemiş değişiklikleri incele. Beklenen: AI ile doldurma özelliği (ai_proxy/, ai_food_service, ai_prompt_card, öğün ekranları, ARB dosyaları, pubspec, Info.plist), AGENTS.md ve docs/ ile CLAUDE.md. Beklenmeyen bir şey varsa bana sor.
+2. flutter pub get, flutter analyze, flutter test çalıştır. ai_proxy içinde npm run typecheck çalıştır.
+3. ai_proxy/node_modules, .wrangler, .dev.vars, key.properties ve *.jks dosyalarının commit'e girmediğini doğrula. Eklenen satırlarda gerçek anahtar ara; bulursan değerini yazdırmadan dur ve haber ver.
+4. İki commit at: "feat: AI ile besin doldurma ve proxy", "docs: proje haritası, sorun listesi ve promptlar". graphify-out değişikliklerini bu commit'lere katma.
+```
+
+## P1: Sayı girişi ve miktar (B-04, B-06)
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy. B-04 ve B-06'yı düzelt.
+
+1. lib/utils/number_input.dart oluştur:
+   - parseDecimal(String?) -> double?: boşlukları kırpar, virgül ve noktayı ondalık ayırıcı sayar. Boş, geçersiz, NaN ve sonsuz değerde null döner.
+   - Miktar alanını doldurma: en fazla 3 ondalık, sondaki sıfırlar atılır.
+   - Besin değeri alanını doldurma: en fazla 2 ondalık, sondaki sıfırlar atılır.
+2. Bütün sayı alanlarının hem doğrulaması hem kaydetmesi parseDecimal kullansın: öğün ekleme, öğün grubu, tarif, tariften ekleme, kayıtlı besin (özel besin öğeleri dahil), ayarlardaki hedefler ve kilo, antrenman ağırlığı. Doğrulama ile kaydetme aynı sonucu vermeli.
+3. Düzenleme alanlarını doldururken 0 ya da 1 ondalığa yuvarlama. Listelerde gösterilen miktar da 0,25'i 0,3 göstermesin.
+4. ai_proxy/src/index.ts içinde quantity 2 ondalıkla yuvarlansın. Çok küçük pozitif miktar 0'a düşüp 1'e dönüşmesin.
+
+Testler: "72,5", "72.5", " 0,25 ", "", "abc"; 0,25 miktarlı tarif hiç dokunmadan eklenince 0,25 kalmalı; öğün grubundaki besin açılıp kaydedilince miktarı değişmemeli.
+Commit: "fix: ondalık giriş ve miktar yuvarlama"
+```
+
+## P2: Öğün düzenleme (B-07, B-08, B-09)
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy. add_edit_meal_screen.dart ve ilgili yerlerde B-07, B-08, B-09'u düzelt.
+
+Kural: Meal toplam değer, SavedFood 1 porsiyon değeri tutar.
+
+1. B-07: Zaten favori olan bir öğünü düzenlemek kütüphaneye hiç yazmasın. Düzenlerken favori yeni açıldıysa kütüphaneye değerlerin miktara bölünmüş hali yazılsın (özel besin öğeleri dahil).
+2. B-08: Takibi kapalı makroların ve artık listede olmayan özel besin öğelerinin eski değerleri düzenlemede korunsun. Aynısını saved_food_edit_screen için de yap. Kullanıcının ekranda görüp boşalttığı alan ise silinsin.
+3. B-09: Yeni öğünde özel besin öğeleri de miktarla çarpılsın. Kütüphaneye 1 porsiyon değeri yazılsın.
+4. FoodLibraryProvider.addSavedFood aynı adlı besini güncellerken yeni barkod boşsa eski barkodu korusun.
+
+Eski günlük kayıtlarını dönüştürmeye çalışma: hangilerinin yanlış olduğu kayıttan anlaşılamaz.
+
+Testler (widget testi): 78 kcal x2 favori öğünün yalnızca saati değişince kütüphanede 78 kalmalı; yağ takibi kapalıyken düzenlenen öğünün yağı değişmemeli; 5 g lif x2 = 10 g olmalı.
+Commit: "fix: öğün düzenlemede değer kayıpları"
+```
+
+## P3: Gün geçişi ve hedef (B-05, B-10)
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy. B-05 ve B-10'u düzelt.
+
+1. NutritionProvider ve WorkoutProvider'a testte değiştirilebilen bir saat kaynağı ekle.
+2. Uygulama öne geldiğinde ve açıkken gece yarısı olduğunda gün değişimini denetle. Seçili gün eski "bugün" ise yeni bugüne geç. Kullanıcı bilerek başka bir güne baktıysa dokunma. Seriyi yeniden hesapla.
+3. Dikkat: ekleme ve düzenleme formları açıkken gün değişebilir. Bugün updateMeal ve deleteMeal seçili tarihe bakıyor, bu durumda değişiklik sessizce kaybolur. Formlar açıldıkları günü tutsun, provider metotları o tarihi alsın. Aynısı antrenman kayıtları için de geçerli.
+4. B-10: updateDefaultGoals bugünün kaydı varsa onun hedeflerini de güncellesin. Geçmiş günler değişmesin.
+
+Testler: 23:50'de açık uygulama 00:10'da yeni güne geçer; geçmiş bir gün seçiliyse kalır; 23:58'de açılan düzenleme formu 00:02'de kaydedilince doğru güne yazılır; hedef değişince bugün güncellenir, dün aynı kalır.
+Commit: "fix: gün geçişi ve bugünün hedefleri"
+```
+
+## P4: Yedek ve bozuk kayıt (B-01, B-02)
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy. B-01 ve B-02'yi düzelt. Bu iş doğrudan kullanıcı verisine dokunuyor: önce planını kısaca yaz, sonra uygula.
+
+1. Yedek yüklendikten sonra NutritionProvider, FoodLibraryProvider ve WorkoutProvider'ın üçü de diskten yeniden yüklensin.
+2. Yükleme sırası: dosyayı çözümle, bütün bölümleri modellerle doğrula, mevcut verinin kopyasını uygulama belgeler klasörüne yaz, sonra uygula. Doğrulama ya da kopya başarısızsa mevcut veriye hiç dokunma. Bütün yazma işlemlerini bekle; biri başarısız olursa kopyadan geri dön.
+3. Sürüm 1 ve 2 yedekleri çalışmaya devam etsin. Daha yeni sürümde anlaşılır hata ver.
+4. Açılışta bozuk tek bir kayıt (gün, besin, tarif, egzersiz) uygulamayı durdurmasın: geri kalanı yükle, bozuk kaydın ham halini ayrı bir anahtarda sakla ve kullanıcıya haber ver. Ham hal saklanmadan ilgili anahtarın üzerine yazma.
+5. Anahtarın tamamı okunamıyorsa açılış hata ekranında "ham veriyi dışa aktar" düğmesi olsun. Bu ekran telefonun diline uysun. Veriyi otomatik silme.
+
+Testler: yükleme sonrası eklenen besin yedektekileri silmez; içeriği hatalı yedek mevcut veriyi değiştirmez; bir bozuk gün varken diğer günler açılır ve ham kayıt sonraki kaydetmeden sonra da durur.
+Commit: "fix: güvenli yedek yükleme ve kurtarma"
+```
+
+## P5: Öğün grubu ve barkod (B-13, B-14, B-17, B-18)
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy. B-13, B-14, B-17 ve B-18'i düzelt.
+
+1. Öğün grubundaki besin formu da barkod değerinin 100 g mı 1 porsiyon mu olduğunu göstersin.
+2. MealItem ve RecipeIngredient'a isteğe bağlı extraNutrients ekle (eski kayıtlarda boş). Meal.fromItems bunları miktarla çarpıp toplasın. Kayıtlı besinden gruba ve tarife, tariften öğüne taşınsın.
+3. Open Food Facts: 404 "bulunamadı", 429 ve 5xx "servise ulaşılamadı" olsun. Metin olarak gelen sayıları da oku.
+4. Açık pencerenin arkasında kalan uyarıları pencerenin içinde göster.
+
+Commit: "fix: öğün grubu ve barkod iyileştirmeleri"
+```
+
+## P6: Kilo ve Antrenman sekmesi (B-15, B-16)
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy.
+
+1. B-15: Kilo için geçmiş güne ekleme, düzeltme ve onaylı silme ekle. Kilo grafiğinin yatay ekseni gerçek tarih aralığını yansıtsın.
+2. B-16: Başlamadan bana sor: antrenman takibi kapalıyken sekme tamamen gizlensin mi? Gizlenecekse sekmeler sıra numarası yerine kimlikle izlensin, açık sekme gizlenirse ana ekrana dönülsün. Antrenman verisi silinmesin.
+
+Commit: "feat: kilo geçmişi", gerekirse ayrı olarak "fix: antrenman sekmesi görünürlüğü"
+```
+
+## P7: Küçük hatalar, temizlik, CI (B-12, B-19, B-20)
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy.
+
+1. B-19'daki maddeleri düzelt. P1-P4'te çözülmüş olanları atla.
+2. B-20: kullanılmayan kodu sil, tekrar eden yardımcıları birleştir. Büyük ekran dosyalarını bölme.
+3. README ve pubspec açıklamasını gerçek projeye göre yaz.
+4. graphify-out/cache klasörünü .gitignore'a ekle ve git izlemesinden çıkar. Diskten silme.
+5. Her push'ta flutter analyze ve flutter test çalıştıran bir GitHub Actions akışı ekle, Flutter sürümünü sabitle. iOS akışına AI adresini repo secret'ından alan ayarı ekle.
+
+Temizlik, hata düzeltme ve CI ayrı commit olsun.
+```

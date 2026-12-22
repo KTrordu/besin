@@ -1,0 +1,123 @@
+# Besin :3 Kod Haritası
+
+Son güncelleme: 2026-12-22. Temel alınan durum: `main` @ `89c1e85f` + commit edilmemiş AI değişiklikleri.
+
+İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
+
+## 1. Genel bakış
+
+Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo ve antrenman takip uygulaması. Hesap ya da sunucu yok. Dışarıya yalnızca iki istek gider: barkod için Open Food Facts, "AI ile doldur" için `ai_proxy/` altındaki Cloudflare Worker.
+
+| Konu | Değer |
+|---|---|
+| Android paket adı | `com.voxellence.besin` |
+| Sürüm | `1.0.0+1` (ilk günden beri değişmemiş) |
+| Durum yönetimi | `provider` (3 adet `ChangeNotifier`) |
+| Kalıcı veri | `shared_preferences`, JSON metin olarak |
+| Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
+| Diller | en, tr, fr, de, es, pt (264 anahtar, altısında da tam) |
+| Test | 117 birim testi + 1 boş widget testi |
+
+## 2. Katmanlar
+
+```
+Ekranlar (lib/screens) ve ortak parçalar (lib/widgets)
+        |  context.watch / context.read
+Provider'lar (lib/providers)      bellekteki tek doğru kaynak
+        |
+StorageService (lib/services)     JSON <-> SharedPreferences
+        |
+Modeller (lib/models)             toJson / fromJson
+
+Ekranlar -> OpenFoodFactsService  (barkod)
+Ekranlar -> AiFoodService -> ai_proxy Worker -> Gemini
+```
+
+Her değişiklik aynı yolu izler: ekran provider metodunu çağırır, provider belleği günceller, ilgili anahtarın **tamamını** diske yazar, `notifyListeners()` çağırır.
+
+Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'ın `init()` metodu birlikte beklenir. Biri hata verirse uygulama yerine `_InitErrorApp` gösterilir (bkz. B-02). Sekmeler ilk açıldıklarında kurulur, sonra `Offstage` içinde canlı kalır.
+
+## 3. Ne nerede?
+
+| Şunu değiştirmek istiyorum | Bakılacak yer |
+|---|---|
+| Ana ekran: kalori ve makro kartı, seri, su, cheat day, öğün listesi | `screens/dashboard_screen.dart` |
+| Tek besin ekleme / düzenleme formu | `screens/add_edit_meal_screen.dart` |
+| Çok besinli öğün ekleme, öğün içi besin formu | `screens/add_meal_group_screen.dart` (`_ItemEditorSheet`) |
+| Besinlerim sekmesi, kategoriler, sıralama | `screens/foods_screen.dart` |
+| Kayıtlı besini düzenleme | `screens/saved_food_edit_screen.dart` |
+| Kayıtlı besin seçme penceresi (3 ekran kullanır) | `widgets/saved_food_picker_sheet.dart` |
+| Tarif oluşturma / tariften öğün ekleme | `screens/recipe_edit_screen.dart` / `screens/use_recipe_sheet.dart` |
+| Antrenman sekmesi, egzersiz grafiği | `screens/workout_screen.dart`, `screens/exercise_stats_screen.dart` |
+| İstatistikler ve grafikler | `screens/stats_screen.dart` |
+| Hedefler, kilo, seri kuralları, CSV, yedekleme | `screens/settings_screen.dart` |
+| Seri hesabı, günün başarılı sayılması | `providers/nutrition_provider.dart` (`_isDaySuccessful`, `_recalculateStreak`) |
+| Barkod sonucunun yorumlanması | `services/open_food_facts_service.dart` |
+| AI kartı / uygulama tarafı / prompt ve model | `widgets/ai_prompt_card.dart` / `services/ai_food_service.dart` / `ai_proxy/src/index.ts`, `ai_proxy/wrangler.toml` |
+| Kayıt anahtarları, yedek dosyası biçimi | `services/storage_service.dart` |
+| Tarih seçici (ana ekran + antrenman) | `widgets/date_selector.dart` |
+| Tema | `main.dart` (ana renk), `theme/app_colors.dart` (sabit renkler) |
+| Metinler | `l10n/app_*.arb` |
+| iOS derlemesi | `.github/workflows/ios_build.yml` |
+| Android imzalama | `android/app/build.gradle.kts` + `android/key.properties` (repoda yok, olmamalı) |
+
+## 4. Provider'lar
+
+| Provider | Sorumluluk | Seçili tarihi var mı |
+|---|---|---|
+| `NutritionProvider` | Günlük kayıtlar, hedefler, kilo, su, cheat day, seri, ayarlar, yedek al / yükle | Evet |
+| `FoodLibraryProvider` | Kayıtlı besinler, kategoriler, sıralama, tarifler | Hayır |
+| `WorkoutProvider` | Egzersiz kayıtları ve şablonları | Evet, ana ekrandakinden **bağımsız** |
+
+"Antrenman" iki ayrı yerde tutulur ve birbirine bağlı değildir: ana ekrandaki gün etiketi (`DailyLog.workoutType`) ve Antrenman sekmesindeki set kayıtları (`ExerciseEntry`).
+
+## 5. Veri modeli ve kritik kurallar
+
+- **`DailyLog`**: bir günün öğünleri, suyu, cheat day bilgisi, antrenman etiketi ve **o günün hedeflerinin kopyası**. Anahtar `YYYY-AA-GG`.
+- **`Meal`**: `calories/protein/carbs/fat` **toplam** değerdir, miktarla çarpılmış halidir. `quantity` yalnızca bilgi olarak saklanır, tekrar çarpılmaz.
+- **`MealItem`, `RecipeIngredient`, `SavedFood`**: değerler **1 porsiyon** içindir. İlk ikisinde toplam = değer x `quantity`.
+- **`Meal.items` doluysa** kayıt bir öğün grubudur. Yalnızca `Meal.fromItems` ile oluşturulur, toplamlar orada hesaplanır.
+- **Tarif malzemeleri kopyadır**: kayıtlı besin silinse ya da değişse tarif etkilenmez.
+- **`WorkoutType` ve `MealType` diske sıra numarasıyla yazılır.** Yeni değer yalnızca sona eklenir. Araya ekleme ya da sıra değişikliği eski kayıtları bozar.
+- **Kategorisi `null` olan besin** "Genel" grubundadır. Bu grup sanaldır, silinemez.
+- **Barkod değerleri** çoğunlukla 100 g içindir: 150 g için miktar 1,5 girilir.
+
+Toplam / 1 porsiyon farkı bu projedeki en kolay hata kaynağıdır (B-06 ve B-07 buradan çıkıyor).
+
+### Kayıt anahtarları (`StorageService`)
+
+| Anahtar | İçerik |
+|---|---|
+| `daily_logs` | Bütün günler, tek JSON |
+| `weight_logs`, `default_goals`, `streak_data` | Kilo, varsayılan hedef, seri |
+| `saved_foods`, `food_categories`, `recipes` | Besin kütüphanesi |
+| `food_category_sort_presets`, `food_category_sort_selection` | Kategori sıralaması |
+| `exercise_logs`, `saved_exercises` | Antrenman |
+| `custom_nutrients` | Özel besin öğesi adları |
+| `enable_workout_tracking`, `track_*`, `streak_require_*`, `streak_threshold` | Ayarlar |
+| `favorite_meals` | Eski biçim, yalnızca geçiş için okunur |
+
+Yeni anahtar eklerken dört yer birlikte değişir: yükle / kaydet metotları, `buildBackupMap`, `applyBackupMap`, `storage_service_backup_test.dart`.
+
+## 6. Seri kuralı
+
+Bir gün şu durumlarda başarılıdır: cheat day işaretliyse ya da en az bir öğün varsa ve açık olan her hedefte `alınan >= hedef x eşik` ise (varsayılan eşik %90, varsayılan şartlar kalori ve protein). Üst sınır yoktur, hedefi aşmak seriyi bozmaz. Bugün henüz tamamlanmadıysa seri düşmez.
+
+## 7. AI akışı
+
+`AiPromptCard` -> `AiFoodService.analyze` -> `POST {AI_PROXY_URL}/analyze` -> Worker anahtarı ve IP sınırını (dakikada 20) denetler -> Gemini -> sonuç formu doldurur. Kaydı her zaman kullanıcı onaylar.
+
+Kart yalnızca uygulama `--dart-define=AI_PROXY_URL=...` ile derlendiyse görünür. Kurulum adımları: `ai_proxy/README.md`.
+
+## 8. Komutlar
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter run --dart-define=AI_PROXY_URL=... --dart-define=AI_APP_KEY=...
+flutter build apk --release --dart-define=AI_PROXY_URL=... --dart-define=AI_APP_KEY=...
+cd ai_proxy && npm run typecheck
+```
+
+Metin eklerken: önce `app_en.arb` (şablon), sonra diğer beş dil. `app_localizations*.dart` üretilen dosyalardır, elle değiştirilmez.

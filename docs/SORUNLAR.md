@@ -1,0 +1,128 @@
+# Sorunlar
+
+Son güncelleme: 2026-12-23. Kaynak: kodun okunarak incelenmesi. Uygulama çalıştırılmadı ve Flutter testleri koşulmadı; düzeltmeden önce her madde için sorunu gösteren bir test yazılmalı.
+
+Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değişmez, çözülen madde silinmez. Yollar `lib/` altına göredir.
+
+## Özet
+
+| No | Önem | Sorun | Durum |
+|---|---|---|---|
+| B-01 | Kritik | Yedek yükleyince besinler, tarifler ve antrenmanlar yenilenmiyor, sonra üzerine yazılabiliyor | Açık |
+| B-02 | Kritik | Tek bir bozuk kayıt uygulamayı açılmaz hale getiriyor | Açık |
+| B-03 | Kritik | AI özelliği commit edilmemiş, yalnızca bu bilgisayarda | Çözüldü (2026-12-23, a2bd76f) |
+| B-04 | Yüksek | Bazı alanlar virgüllü sayıyı kabul etmiyor | Açık |
+| B-05 | Yüksek | Gece yarısından sonra uygulama eski günde kalıyor | Açık |
+| B-06 | Yüksek | Düzenlerken miktar tek ondalığa yuvarlanıyor (0,25 -> 0,3) | Açık |
+| B-07 | Yüksek | Favori öğünü düzenlemek kayıtlı besinin porsiyon değerini bozuyor | Açık |
+| B-08 | Yüksek | Takibi kapalı makro, öğün düzenlenince sıfırlanıyor | Açık |
+| B-09 | Yüksek | Özel besin öğeleri miktarla çarpılmıyor | Açık |
+| B-10 | Yüksek | Hedef değişikliği, kaydı başlamış bugüne yansımıyor | Açık |
+| B-11 | Orta | Bütün günler tek metin olarak saklanıyor | Açık |
+| B-12 | Orta | GitHub'dan çıkan iOS sürümünde AI yok, testler çalışmıyor | Açık |
+| B-13 | Orta | Öğün grubunda barkodun 100 g için olduğu söylenmiyor | Açık |
+| B-14 | Orta | Öğün grubu ve tariflerde özel besin öğeleri kayboluyor | Açık |
+| B-15 | Orta | Kilo yalnızca bugüne girilebiliyor, silinemiyor | Açık |
+| B-16 | Orta | Antrenman takibi kapalıyken Antrenman sekmesi duruyor | Açık |
+| B-17 | Orta | Barkod hataları yanlış mesaj gösteriyor | Açık |
+| B-18 | Orta | Bazı uyarılar açık pencerenin arkasında kalıyor | Açık |
+| B-19 | Düşük | Küçük hatalar | Açık |
+| B-20 | Düşük | Kod ve repo temizliği | Açık |
+
+## Kritik
+
+### B-01 Yedek yükleme eksik yenileniyor
+`providers/nutrition_provider.dart:226` yükleme sonrası yalnızca kendi `init()` metodunu çağırıyor. `FoodLibraryProvider` ve `WorkoutProvider` bellekte eski veriyi tutuyor. Yedekteki besinler ve antrenmanlar yeniden başlatana kadar görünmüyor; **yeniden başlatmadan bir besin ya da egzersiz eklenirse eski liste yedeğin üzerine yazılıyor.**
+- Ne zaman olur: yalnızca Ayarlar'dan JSON yedeği **yüklenince**. Uygulamayı güncellemek ya da yedek almak bu sorunu tetiklemez.
+- Geçici önlem: yedek yükledikten sonra başka bir şey yapmadan uygulamayı kapatıp aç.
+- Çözüm: yüklemeden sonra üç provider'ı da yenile.
+
+### B-02 Bozuk kayıt uygulamayı kilitliyor
+`main.dart:32-40` herhangi bir okuma hatasında "yeniden başlatın" ekranını gösteriyor, ama yeniden başlatmak aynı hatayı verir. Ekranda veriyi dışa aktarma ya da kurtarma yolu yok. `importDataFromJson` yalnızca `version` alanına bakıp içeriği doğrulamadan yazdığı için hatalı bir yedek dosyası da bu duruma sokabilir.
+- Çözüm: yedeği önce modellerle çözümle, sonra yaz; yüklemeden önce mevcut verinin kopyasını al; bozuk günü atlayıp ham halini sakla; hata ekranına "ham veriyi dışa aktar" ekle.
+
+### B-03 Commit edilmemiş AI çalışması
+Son commit 29 Ağustos 2026. AI özelliği 10 Eylül 2026 tarihli ve commit edilmemiş. İzlenmeyenler: `ai_proxy/`, `services/ai_food_service.dart`, `widgets/ai_prompt_card.dart`, `test/services/ai_food_service_test.dart`, `AGENTS.md`. Değişenler arasında iki öğün ekranı, altı dil dosyası, `pubspec.yaml`, `pubspec.lock` ve `Info.plist` var.
+- Çözüm: `flutter analyze` ve `flutter test` geçtikten sonra commit ve push.
+
+## Yüksek
+
+### B-04 Virgüllü sayılar
+Besin ekleme formunda kalori, makrolar ve özel besin öğeleri (`screens/add_edit_meal_screen.dart:147, 230-239, 661, 675`), ayarlarda hedefler ve kilo (`screens/settings_screen.dart:68-71, 269, 682`) virgülü noktaya çevirmiyor. "72,5" geçersiz sayılıyor. Miktar alanı ve öğün grubu formu çeviriyor. Kayıtlı besin ekranında ana değerler çevriliyor, özel besin öğeleri çevrilmiyor: "2,5" doğrulamadan geçiyor ama sessizce kaydedilmiyor. Ondalık tuşu yalnızca virgül olan telefon klavyelerinde bu alanlara ondalık girilemez.
+- Çözüm: tek bir `parseDecimal` yardımcısı, bütün formlarda.
+
+### B-05 Gece yarısı
+Seçili tarih uygulama açılırken bir kez belirleniyor ve öne gelişte denetlenmiyor (kodda yaşam döngüsü dinleyicisi yok). Uygulama arka planda kalırsa sabah eklenen kahvaltı düne yazılır. `NutritionProvider` ve `WorkoutProvider` ikisinde de var.
+- Çözüm: uygulama öne gelince gün değiştiyse ve seçili gün eski "bugün" ise yeni güne geç, seriyi yeniden hesapla.
+
+### B-06 Miktar yuvarlanıyor
+`_formatNum` tek ondalık yazıyor ve düzenleme alanlarını doldurmak için de kullanılıyor: `add_meal_group_screen.dart:417`, `recipe_edit_screen.dart:262`, `use_recipe_sheet.dart:43`. 0,25 -> 0,3, 0,75 -> 0,8, 1,25 -> 1,3. Tariften eklerken hiç dokunmasan bile öğün yuvarlanmış miktarla kaydedilir; çeyrek porsiyonda fark %20. Worker'daki `num()` da AI miktarını aynı şekilde yuvarlıyor (doğrulandı: 0,25 -> 0,3).
+- Çözüm: miktar için en az iki ondalık, gösterim ile düzenleme biçimini ayır.
+
+### B-07 Favori düzenleme porsiyonu bozuyor
+Düzenleme formu öğünün **toplam** değerlerini gösterir. Favori işaretliyse `_save` (`add_edit_meal_screen.dart:269-282`) bu toplamı 1 porsiyon değeri olarak kütüphaneye yazar; aynı adlı besin güncellenir. Örnek: 78 kcal'lik yumurta x2, favori işaretli kaydedilir; sonra yalnızca saati değiştirilirse kütüphanedeki yumurta 156 kcal olur.
+- Çözüm: düzenlemede kütüphaneye yazma ya da değeri miktara böl.
+
+### B-08 Kapalı makro ve silinen besin öğesi
+Protein, karbonhidrat ya da yağ takibi kapalıyken bir öğün düzenlenip kaydedilirse o değer 0 olur (`add_edit_meal_screen.dart:231-239`). Listeden çıkarılmış özel besin öğeleri de aynı şekilde silinir (`:240`, `saved_food_edit_screen.dart` `_save`).
+- Çözüm: ekranda gösterilmeyen değerleri eski kayıttan taşı.
+
+### B-09 Özel besin öğeleri çarpılmıyor
+Yeni öğünde kalori ve makrolar miktarla çarpılıyor, `extraNutrients` çarpılmıyor (`add_edit_meal_screen.dart:250-260`). 5 g lifli besinden 2 porsiyon eklenince lif 5 g yazılır.
+
+### B-10 Hedef bugüne yansımıyor
+Her gün kendi hedef kopyasını taşır. `updateDefaultGoals` yalnızca varsayılanı değiştirir. Bugün su ya da öğün eklendiyse ana ekran ve seri eski hedefle devam eder.
+- Çözüm: bugünün kaydını da güncelle, geçmiş günlere dokunma.
+
+## Orta
+
+### B-11 Tek parça kayıt
+`daily_logs` bütün geçmişi tek JSON'da tutar. Her öğünde ve her "+250 ml" dokunuşunda hepsi yeniden yazılır. Kaba tahmin: günde 6 öğünle yılda yaklaşık 550 KB. Bugün sorun olmayabilir, geçmiş büyüdükçe yavaşlar; ayrıca tek hata bütün geçmişi etkiler (B-02).
+- Çözüm: SQLite'a geçiş. Önce B-01 ve B-02 bitmeli, geçişten önce otomatik yedek alınmalı.
+
+### B-12 iOS derleme akışı
+`.github/workflows/ios_build.yml` `AI_PROXY_URL` vermiyor, bu yüzden çıkan IPA'da AI kartı gizli. `flutter analyze` ve `flutter test` adımları yok, Flutter sürümü sabit değil.
+
+### B-13 Grupta barkod birimi
+Tek besin formu değerin 100 g için olduğunu gösterir, `_ItemEditorSheet` göstermez. Miktar 1 bırakılırsa 100 g kaydedilir.
+- Kalıcı çözüm: gram ile giriş (yol haritasında).
+
+### B-14 Grupta özel besin öğeleri
+`MealItem` ve `RecipeIngredient` modellerinde `extraNutrients` yok. Kayıtlı besinden gruba ya da tarife eklenen lif, sodyum gibi değerler günlük toplama girmez.
+
+### B-15 Kilo kaydı
+`addOrUpdateWeight` yalnızca bugüne yazar. Geçmiş güne ekleme, düzeltme ve silme yok. Kilo grafiği günleri eşit aralıklı çizer, aradaki boşluklar görünmez.
+
+### B-16 Antrenman sekmesi
+Ayar yalnızca ana ekrandaki etiketi gizler, alt menüdeki sekme her zaman durur.
+
+### B-17 Barkod hata mesajları
+Open Food Facts'in 429 ve 5xx yanıtları "ürün bulunamadı" olarak gösteriliyor. Besin değeri metin olarak gelirse dönüşüm hatası "bağlantı hatası" oluyor (`open_food_facts_service.dart:54, 67-70, 139`).
+
+### B-18 Görünmeyen uyarılar
+Öğün grubundaki besin formunda "ürün bulunamadı" ve "bağlantı hatası" mesajları alttaki sayfada çıkıyor, açık pencere üstünü kapatıyor (`add_meal_group_screen.dart:485-498`).
+
+## Düşük
+
+### B-19 Küçük hatalar
+- Kalori grafiğinin üst sınırı hedefin 1,3 katı; daha yüksek günler taşar (`stats_screen.dart:275-279`).
+- Alfabetik kategori sıralaması Türkçe değil; ç, ş, ö, ü ile başlayanlar z'den sonra gelir.
+- CSV'de özel besin öğeleri yok; dosyada BOM olmadığı için Excel Türkçe harfleri bozabilir.
+- Aynı adlı besin barkodsuz yeniden kaydedilirse eski barkodu silinir (`food_library_provider.dart:145-171`).
+- Kaydet düğmesine hızlı iki dokunuş öğünü iki kez ekleyebilir.
+- Kayıtlı egzersiz uzun basınca onaysız silinir.
+- Yaz saati kullanan ülkelerde gün hesabı (`Duration(days: 1)`) kayabilir, Türkiye'yi etkilemez.
+- Açılış hata ekranı ve CSV paylaşım başlığı sabit Türkçe.
+
+### B-20 Temizlik
+- Kullanılmayan kod: `_FavoritesBar`, `_FavoriteChip`, iki adet `_FoodPickerSheet`, yalnızca Türkçe `displayName` uzantıları.
+- Aynı kod birden çok yerde: `_formatNum` / `_formatQty` 8 dosyada, `_dateKey` 2 provider'da, sayı alanı ve barkod akışı 2 ekranda, su hedefi (2000 ml) 2 yerde sabit.
+- Büyük dosyalar: `stats_screen` 1327, `dashboard_screen` 1170, `add_edit_meal_screen` 935, `settings_screen` 914 satır.
+- `graphify-out/` için 240 önbellek dosyası repoda izleniyor.
+- `README.md` ve `pubspec.yaml` açıklaması hâlâ Flutter şablonu.
+- Widget testi yok. Yukarıdaki form hatalarını (B-04, B-06, B-07, B-08, B-09) hiçbir test yakalamıyor.
+
+## Bilinen sınırlar
+
+- AI anahtarı (`X-App-Key`) uygulama dosyasından çıkarılabilir; kişisel kullanım için kabul edilebilir, herkese açık yayından önce gerçek kimlik doğrulama gerekir. Kaynak: `ai_proxy/README.md`.
+- Otomatik yedek yok. Uygulama silinirse veri yalnızca elle alınmış JSON yedeğinden döner.

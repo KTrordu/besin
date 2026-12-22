@@ -1,0 +1,50 @@
+# Proje Günlüğü
+
+En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki iş yazılır.
+
+## Kararlar
+
+| Tarih | Karar | Gerekçe |
+|---|---|---|
+| 2026-12-22 | Proje dokümanlarının ana kopyası repodaki `docs/` klasörü | Kodla birlikte sürümlenir, Claude ve Codex aynı kaynağı okur |
+| 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
+
+## 2026-12-23: P0, AI çalışması commit edildi
+
+- `flutter analyze` temiz, 118 test geçti, `ai_proxy` typecheck temiz. Anahtar taramasında bir şey çıkmadı (B-03, `a2bd76f`).
+- `.codex/`, `.vscode/` ve `graphify-out/` commit'e katılmadı.
+
+## 2026-12-23: Prompt planı
+
+- Uygulama şu an Android'de kullanılıyor. Maikrev güncellemelerde ve yedekte bugüne kadar veri kaybı yaşamadı.
+- B-01'in yalnızca yedek **yüklenince** ortaya çıktığı not edildi; günlük kullanım hataları öne alındı.
+- P0-P7 promptları yazıldı. Sıradaki iş: toplu prompt (P0-P4).
+
+## 2026-12-22: İlk analiz ve haritalama
+
+**Yapılanlar**
+- `lib/`, `test/`, `ai_proxy/`, CI ve Android / iOS ayarları incelendi.
+- `docs/` altında harita, sorun listesi, yol haritası ve bu günlük oluşturuldu.
+- `CLAUDE.md` ve `AGENTS.md` dosyalarına dokümanları gösteren bölüm eklendi.
+- Uygulama kodu değiştirilmedi, commit atılmadı.
+
+**Doğrulama sınırı**
+- Bulgular kod okumasına dayanıyor. `flutter analyze` ve `flutter test` bu oturumda çalıştırılamadı.
+- Worker ayrı bir ortamda sahte Gemini yanıtıyla denendi: yetki, boş istek ve miktar yuvarlama (B-06) davranışları görüldü.
+
+**Sıradaki iş**
+- Aşama 0: yedek al, testleri çalıştır, AI çalışmasını commit et.
+
+## Önceki dönem (git geçmişinden)
+
+| Tarih | Gelişme |
+|---|---|
+| 2026-04-22 | Proje başladı: modeller, kayıt, ekranlar, seri |
+| 2026-05-04 | "Besin :3" adı, miktar çarpanı, antrenman etiketleri |
+| 2026-05-10 | Cheat day, barkod, su, CSV, iOS derleme akışı |
+| 2026-05-17 | Open Food Facts, özel besin öğeleri, seri kuralları, ilk testler |
+| 2026-05-18 | 6 dil, mağaza hazırlıkları, JSON yedek |
+| 2026-05-25 | Esnek makro günü, görsel iyileştirmeler |
+| 2026-07-09 / 10 | İki büyük güncelleme (commit mesajlarında ayrıntı yok) |
+| 2026-08-29 | Kategori sıralaması, Full Body türü |
+| 2026-09-10 | AI ile doldurma ve Worker (commit edilmedi) |
