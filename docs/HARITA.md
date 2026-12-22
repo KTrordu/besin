@@ -16,7 +16,7 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
 | Diller | en, tr, fr, de, es, pt (264 anahtar, altısında da tam) |
-| Test | 117 birim testi + 1 boş widget testi |
+| Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
 
@@ -55,6 +55,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | Barkod sonucunun yorumlanması | `services/open_food_facts_service.dart` |
 | AI kartı / uygulama tarafı / prompt ve model | `widgets/ai_prompt_card.dart` / `services/ai_food_service.dart` / `ai_proxy/src/index.ts`, `ai_proxy/wrangler.toml` |
 | Kayıt anahtarları, yedek dosyası biçimi | `services/storage_service.dart` |
+| Sayı alanlarını okuma ve doldurma (virgül, yuvarlama) | `utils/number_input.dart` (`parseDecimal`, `formatQuantity`, `formatNutrient`, `DecimalController`) |
 | Tarih seçici (ana ekran + antrenman) | `widgets/date_selector.dart` |
 | Tema | `main.dart` (ana renk), `theme/app_colors.dart` (sabit renkler) |
 | Metinler | `l10n/app_*.arb` |
@@ -81,6 +82,8 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 - **`WorkoutType` ve `MealType` diske sıra numarasıyla yazılır.** Yeni değer yalnızca sona eklenir. Araya ekleme ya da sıra değişikliği eski kayıtları bozar.
 - **Kategorisi `null` olan besin** "Genel" grubundadır. Bu grup sanaldır, silinemez.
 - **Barkod değerleri** çoğunlukla 100 g içindir: 150 g için miktar 1,5 girilir.
+
+**Sayı alanları** `DecimalController` kullanır: metne dokunulmadıysa kayıttaki tam değeri geri verir, aç-kaydet yuvarlama yapmaz. `double.tryParse` formlarda doğrudan kullanılmaz.
 
 Toplam / 1 porsiyon farkı bu projedeki en kolay hata kaynağıdır (B-06 ve B-07 buradan çıkıyor).
 

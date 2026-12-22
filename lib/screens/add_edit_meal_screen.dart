@@ -8,14 +8,10 @@ import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../services/ai_food_service.dart';
 import '../services/open_food_facts_service.dart';
+import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/saved_food_picker_sheet.dart';
-
-/// Formats a quantity value removing unnecessary trailing zeros.
-/// 0.92 → "0.92", 1.50 → "1.5", 2.00 → "2"
-String _formatQty(double v) =>
-    v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
 
 class AddEditMealScreen extends StatefulWidget {
   const AddEditMealScreen({super.key, this.meal});
@@ -30,20 +26,20 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameCtrl;
-  late final TextEditingController _caloriesCtrl;
-  late final TextEditingController _proteinCtrl;
-  late final TextEditingController _carbsCtrl;
-  late final TextEditingController _fatCtrl;
+  late final DecimalController _caloriesCtrl;
+  late final DecimalController _proteinCtrl;
+  late final DecimalController _carbsCtrl;
+  late final DecimalController _fatCtrl;
   late MealType _selectedType;
   late bool _addToFavorites;
-  late TextEditingController _quantityCtrl;
+  late final DecimalController _quantityCtrl;
   late TimeOfDay _mealTime;
   String? _barcode;
   bool _isSearchingBarcode = false;
   String? _scanReferenceInfo;
 
   Map<String, double> _extraNutrients = {};
-  final Map<String, TextEditingController> _extraCtrl = {};
+  final Map<String, DecimalController> _extraCtrl = {};
 
   bool get _isEditing => widget.meal != null;
 
@@ -54,32 +50,22 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
     super.initState();
     final m = widget.meal;
     _nameCtrl = TextEditingController(text: m?.name ?? '');
-    _caloriesCtrl = TextEditingController(
-      text: m != null ? m.calories.toStringAsFixed(0) : '',
-    );
-    _proteinCtrl = TextEditingController(
-      text: m != null ? m.protein.toStringAsFixed(1) : '',
-    );
-    _carbsCtrl = TextEditingController(
-      text: m != null ? m.carbs.toStringAsFixed(1) : '',
-    );
-    _fatCtrl = TextEditingController(
-      text: m != null ? m.fat.toStringAsFixed(1) : '',
-    );
+    _caloriesCtrl = DecimalController(m?.calories);
+    _proteinCtrl = DecimalController(m?.protein);
+    _carbsCtrl = DecimalController(m?.carbs);
+    _fatCtrl = DecimalController(m?.fat);
     _selectedType = m?.mealType ?? MealType.breakfast;
     _addToFavorites = m?.isFavorite ?? false;
     _barcode = m?.barcode;
     _extraNutrients = Map<String, double>.from(m?.extraNutrients ?? {});
     _mealTime = m?.mealTime ?? TimeOfDay.now();
-    _quantityCtrl = TextEditingController(text: '1');
+    _quantityCtrl = DecimalController(1, formatQuantity);
   }
 
-  TextEditingController _getExtraCtrl(String key) {
+  DecimalController _getExtraCtrl(String key) {
     return _extraCtrl.putIfAbsent(key, () {
       final val = _extraNutrients[key];
-      return TextEditingController(
-        text: (val != null && val > 0) ? val.toStringAsFixed(1) : '',
-      );
+      return DecimalController(val != null && val > 0 ? val : null);
     });
   }
 
@@ -100,19 +86,17 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
   void _fillFromFood(SavedFood food, {String? referenceInfo}) {
     setState(() {
       _nameCtrl.text = food.name;
-      _caloriesCtrl.text = food.calories.toStringAsFixed(0);
-      _proteinCtrl.text = food.protein.toStringAsFixed(1);
-      _carbsCtrl.text = food.carbs.toStringAsFixed(1);
-      _fatCtrl.text = food.fat.toStringAsFixed(1);
-      _quantityCtrl.text = '1';
+      _caloriesCtrl.number = food.calories;
+      _proteinCtrl.number = food.protein;
+      _carbsCtrl.number = food.carbs;
+      _fatCtrl.number = food.fat;
+      _quantityCtrl.number = 1;
       _barcode = food.barcode;
       _scanReferenceInfo = referenceInfo;
       _extraNutrients = Map<String, double>.from(food.extraNutrients);
       for (final entry in _extraCtrl.entries) {
         final val = _extraNutrients[entry.key];
-        entry.value.text = (val != null && val > 0)
-            ? val.toStringAsFixed(1)
-            : '';
+        entry.value.number = val != null && val > 0 ? val : null;
       }
     });
   }
@@ -121,11 +105,11 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
   void _fillFromAi(AiFoodEstimate estimate) {
     setState(() {
       _nameCtrl.text = estimate.name;
-      _caloriesCtrl.text = estimate.totalCalories.toStringAsFixed(0);
-      _proteinCtrl.text = estimate.totalProtein.toStringAsFixed(1);
-      _carbsCtrl.text = estimate.totalCarbs.toStringAsFixed(1);
-      _fatCtrl.text = estimate.totalFat.toStringAsFixed(1);
-      _quantityCtrl.text = '1';
+      _caloriesCtrl.number = estimate.totalCalories;
+      _proteinCtrl.number = estimate.totalProtein;
+      _carbsCtrl.number = estimate.totalCarbs;
+      _fatCtrl.number = estimate.totalFat;
+      _quantityCtrl.number = 1;
       if (estimate.mealType != null) _selectedType = estimate.mealType!;
       _barcode = null;
       _scanReferenceInfo = _l10n.aiEstimateBanner;
@@ -144,7 +128,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
   Map<String, double> _collectExtraNutrients(List<String> activeKeys) {
     final result = <String, double>{};
     for (final key in activeKeys) {
-      final v = double.tryParse(_extraCtrl[key]?.text.trim() ?? '');
+      final v = _getExtraCtrl(key).number;
       if (v != null && v > 0) result[key] = v;
     }
     return result;
@@ -162,7 +146,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
     if (saved != null) {
       _fillFromFood(
         saved,
-        referenceInfo: l10n.scanRefFromFavorites(_formatQty(1)),
+        referenceInfo: l10n.scanRefFromFavorites(formatQuantity(1)),
       );
       return;
     }
@@ -180,10 +164,10 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
       case BarcodeFound(:final product):
         setState(() {
           _nameCtrl.text = product.name;
-          _caloriesCtrl.text = product.calories.toStringAsFixed(0);
-          _proteinCtrl.text = product.protein.toStringAsFixed(1);
-          _carbsCtrl.text = product.carbs.toStringAsFixed(1);
-          _fatCtrl.text = product.fat.toStringAsFixed(1);
+          _caloriesCtrl.number = product.calories;
+          _proteinCtrl.number = product.protein;
+          _carbsCtrl.number = product.carbs;
+          _fatCtrl.number = product.fat;
           _isSearchingBarcode = false;
           _scanReferenceInfo = switch (product.referenceSize) {
             ReferenceSize.per100g => l10n.scanRefFromApi,
@@ -227,22 +211,17 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
     if (!_formKey.currentState!.validate()) return;
     final provider = context.read<NutritionProvider>();
 
-    final baseCalories = double.parse(_caloriesCtrl.text);
+    final baseCalories = _caloriesCtrl.number!;
     final baseProtein = provider.trackProtein
-        ? (double.tryParse(_proteinCtrl.text) ?? 0.0)
+        ? (_proteinCtrl.number ?? 0.0)
         : 0.0;
-    final baseCarbs = provider.trackCarbs
-        ? (double.tryParse(_carbsCtrl.text) ?? 0.0)
-        : 0.0;
-    final baseFat = provider.trackFat
-        ? (double.tryParse(_fatCtrl.text) ?? 0.0)
-        : 0.0;
+    final baseCarbs = provider.trackCarbs ? (_carbsCtrl.number ?? 0.0) : 0.0;
+    final baseFat = provider.trackFat ? (_fatCtrl.number ?? 0.0) : 0.0;
     final extraNutrients = _collectExtraNutrients(provider.customNutrients);
 
     final qty = _isEditing
         ? (widget.meal?.quantity ?? 1.0)
-        : (double.tryParse(_quantityCtrl.text.trim().replaceAll(',', '.')) ??
-              1.0);
+        : _quantityCtrl.number!;
 
     final meal = Meal(
       id: widget.meal?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
@@ -294,14 +273,10 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
       SavedFood(
         id: 'fav_${DateTime.now().millisecondsSinceEpoch}',
         name: _nameCtrl.text.trim(),
-        calories: double.parse(_caloriesCtrl.text),
-        protein: provider.trackProtein
-            ? (double.tryParse(_proteinCtrl.text) ?? 0.0)
-            : 0.0,
-        carbs: provider.trackCarbs
-            ? (double.tryParse(_carbsCtrl.text) ?? 0.0)
-            : 0.0,
-        fat: provider.trackFat ? (double.tryParse(_fatCtrl.text) ?? 0.0) : 0.0,
+        calories: _caloriesCtrl.number!,
+        protein: provider.trackProtein ? (_proteinCtrl.number ?? 0.0) : 0.0,
+        carbs: provider.trackCarbs ? (_carbsCtrl.number ?? 0.0) : 0.0,
+        fat: provider.trackFat ? (_fatCtrl.number ?? 0.0) : 0.0,
         barcode: _barcode,
         extraNutrients: extraNutrients,
         createdAt: DateTime.now(),
@@ -370,107 +345,112 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
+        // Not a lazy ListView: fields scrolled out of view must stay mounted
+        // so that validation covers them.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          children: [
-            if (favorites.isNotEmpty) ...[
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.folder_outlined),
-                  title: Text(l10n.pickFromFoods),
-                  subtitle: Text(l10n.foodCount(favorites.length)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: _pickFromLibrary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (favorites.isNotEmpty) ...[
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.folder_outlined),
+                    title: Text(l10n.pickFromFoods),
+                    subtitle: Text(l10n.foodCount(favorites.length)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _pickFromLibrary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-            ],
+                const SizedBox(height: 8),
+              ],
 
-            if (!_isEditing && AiFoodService.isConfigured) ...[
-              AiPromptCard(mode: AiFoodMode.single, onResult: _fillFromAi),
-              const SizedBox(height: 8),
-            ],
+              if (!_isEditing && AiFoodService.isConfigured) ...[
+                AiPromptCard(mode: AiFoodMode.single, onResult: _fillFromAi),
+                const SizedBox(height: 8),
+              ],
 
-            _buildBarcodeRow(),
-            if (_scanReferenceInfo != null) ...[
-              const SizedBox(height: 8),
-              _ScanReferenceInfoBanner(message: _scanReferenceInfo!),
-            ],
-            const SizedBox(height: 12),
+              _buildBarcodeRow(),
+              if (_scanReferenceInfo != null) ...[
+                const SizedBox(height: 8),
+                _ScanReferenceInfoBanner(message: _scanReferenceInfo!),
+              ],
+              const SizedBox(height: 12),
 
-            _buildNameField(),
-            const SizedBox(height: 16),
-            _buildMealTypeSelector(),
-            const SizedBox(height: 16),
-            _buildMealTimePicker(),
-            const SizedBox(height: 16),
-
-            if (!_isEditing) ...[
-              _buildQuantityField(),
+              _buildNameField(),
               const SizedBox(height: 16),
-            ],
+              _buildMealTypeSelector(),
+              const SizedBox(height: 16),
+              _buildMealTimePicker(),
+              const SizedBox(height: 16),
 
-            if (hasMacros || customNutrients.isNotEmpty) ...[
-              Text(
-                l10n.nutritionValues,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
+              if (!_isEditing) ...[
+                _buildQuantityField(),
+                const SizedBox(height: 16),
+              ],
+
+              if (hasMacros || customNutrients.isNotEmpty) ...[
+                Text(
+                  l10n.nutritionValues,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-            ],
+                const SizedBox(height: 8),
+              ],
 
-            _buildCaloriesField(),
-            const SizedBox(height: 12),
-
-            if (hasMacros) ...[
-              _buildMacroRow(tp, tc, tf),
+              _buildCaloriesField(),
               const SizedBox(height: 12),
-            ],
 
-            for (final key in customNutrients) ...[
-              _buildExtraNutrientField(key),
-              const SizedBox(height: 12),
-            ],
+              if (hasMacros) ...[
+                _buildMacroRow(tp, tc, tf),
+                const SizedBox(height: 12),
+              ],
 
-            const SizedBox(height: 8),
+              for (final key in customNutrients) ...[
+                _buildExtraNutrientField(key),
+                const SizedBox(height: 12),
+              ],
 
-            Card(
-              margin: const EdgeInsets.symmetric(vertical: 8),
-              child: SwitchListTile(
-                value: _addToFavorites,
-                onChanged: (v) => setState(() => _addToFavorites = v),
-                secondary: Icon(
-                  _addToFavorites ? Icons.star_rounded : Icons.star_outline,
-                  color: _addToFavorites ? Colors.amber : null,
-                ),
-                title: Text(l10n.addToFavorites),
-                subtitle: Text(l10n.addToFavoritesSub),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _save,
-              icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
-              label: Text(_isEditing ? l10n.save : l10n.add),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-              ),
-            ),
-
-            if (!_isEditing) ...[
               const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: _saveToFavoritesOnly,
-                icon: const Icon(Icons.star_outline),
-                label: Text(l10n.saveToFavoritesOnly),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
+
+              Card(
+                margin: const EdgeInsets.symmetric(vertical: 8),
+                child: SwitchListTile(
+                  value: _addToFavorites,
+                  onChanged: (v) => setState(() => _addToFavorites = v),
+                  secondary: Icon(
+                    _addToFavorites ? Icons.star_rounded : Icons.star_outline,
+                    color: _addToFavorites ? Colors.amber : null,
+                  ),
+                  title: Text(l10n.addToFavorites),
+                  subtitle: Text(l10n.addToFavoritesSub),
                 ),
               ),
+
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _save,
+                icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
+                label: Text(_isEditing ? l10n.save : l10n.add),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+              ),
+
+              if (!_isEditing) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _saveToFavoritesOnly,
+                  icon: const Icon(Icons.star_outline),
+                  label: Text(l10n.saveToFavoritesOnly),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -553,10 +533,9 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
 
   Widget _buildQuantityField() {
     final l10n = _l10n;
-    final raw = _quantityCtrl.text.replaceAll(',', '.');
-    final qty = double.tryParse(raw) ?? 1.0;
+    final qty = _quantityCtrl.number ?? 1.0;
     final hint = qty != 1.0
-        ? l10n.quantityMultiplied(_formatQty(qty))
+        ? l10n.quantityMultiplied(formatQuantity(qty))
         : l10n.singleServing;
     return TextFormField(
       controller: _quantityCtrl,
@@ -572,7 +551,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
         if (v == null || v.trim().isEmpty) {
           return l10n.fieldRequired(l10n.quantityLabel);
         }
-        final n = double.tryParse(v.trim().replaceAll(',', '.'));
+        final n = parseDecimal(v);
         if (n == null) return l10n.invalidNumber;
         if (n <= 0) return l10n.negativeNotAllowed;
         if (n > 999.99) return l10n.invalidValue;
@@ -658,7 +637,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
       ),
       validator: (v) {
         if (v == null || v.trim().isEmpty) return null;
-        final n = double.tryParse(v.trim());
+        final n = parseDecimal(v);
         if (n == null || n < 0) return l10n.invalidNumber;
         return null;
       },
@@ -672,7 +651,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
     required String negativeError,
   }) {
     if (v == null || v.trim().isEmpty) return emptyError;
-    final n = double.tryParse(v.trim());
+    final n = parseDecimal(v);
     if (n == null) return invalidError;
     if (n < 0) return negativeError;
     return null;

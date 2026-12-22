@@ -8,13 +8,11 @@ import '../models/streak.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/number_input.dart';
 import '../widgets/date_selector.dart';
 import 'add_edit_meal_screen.dart';
 import 'add_meal_group_screen.dart';
 import 'use_recipe_sheet.dart';
-
-String _formatQty(double v) =>
-    v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -576,7 +574,7 @@ class _MealTile extends StatelessWidget {
         title: Text(meal.name, style: Theme.of(context).textTheme.bodyLarge),
         subtitle: Text(
           '${meal.items.isNotEmpty ? "${l10n.mealGroupItems(meal.items.length)}  " : ""}'
-          '${meal.quantity != 1.0 ? "×${_formatQty(meal.quantity)}  " : ""}'
+          '${meal.quantity != 1.0 ? "×${formatQuantity(meal.quantity)}  " : ""}'
           '${l10n.protein.substring(0, 1)}: ${meal.protein.toStringAsFixed(1)}g  '
           '${l10n.carbs.substring(0, 1)}: ${meal.carbs.toStringAsFixed(1)}g  '
           '${l10n.fat.substring(0, 1)}: ${meal.fat.toStringAsFixed(1)}g',

@@ -161,6 +161,14 @@ function num(v: unknown, max: number): number {
   return Math.round(Math.min(n, max) * 10) / 10;
 }
 
+// Serving multiplier: 2 decimals (0.25 must survive). A tiny positive amount
+// stays at the smallest step instead of rounding to 0 and becoming 1.
+function quantity(v: unknown): number {
+  const n = typeof v === "number" ? v : Number(v);
+  if (!Number.isFinite(n) || n <= 0) return 1;
+  return Math.max(0.01, Math.round(Math.min(n, 100) * 100) / 100);
+}
+
 function str(v: unknown, maxLen: number): string {
   return typeof v === "string" ? v.trim().slice(0, maxLen) : "";
 }
@@ -183,7 +191,7 @@ function normalize(raw: unknown, mode: Mode): AnalyzeResponse {
         protein: num(i.protein, 500),
         carbs: num(i.carbs, 500),
         fat: num(i.fat, 500),
-        quantity: num(i.quantity, 100) || 1,
+        quantity: quantity(i.quantity),
       };
     })
     .filter((i) => i.name.length > 0);

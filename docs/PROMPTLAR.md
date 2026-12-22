@@ -7,7 +7,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | No | İş | Maddeler | Durum |
 |---|---|---|---|
 | P0 | Mevcut AI çalışmasını doğrula ve commit et | B-03 | Bitti (2026-12-23) |
-| P1 | Sayı girişi ve miktar yuvarlama | B-04, B-06 | Bekliyor |
+| P1 | Sayı girişi ve miktar yuvarlama | B-04, B-06 | Bitti (2026-12-23) |
 | P2 | Öğün düzenleme formu | B-07, B-08, B-09 | Bekliyor |
 | P3 | Gece yarısı ve bugünün hedefi | B-05, B-10 | Bekliyor |
 | P4 | Yedek yükleme ve bozuk kayıt | B-01, B-02 | Bekliyor |

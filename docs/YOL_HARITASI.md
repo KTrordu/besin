@@ -7,7 +7,7 @@ Son güncelleme: 2026-12-23. B numaraları [SORUNLAR.md](SORUNLAR.md) içindedir
 Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. Hazır promptlar: [PROMPTLAR.md](PROMPTLAR.md).
 
 - [x] P0: AI çalışmasını commit et (B-03)
-- [ ] P1: Sayı girişi ve miktar (B-04, B-06)
+- [x] P1: Sayı girişi ve miktar (B-04, B-06)
 - [ ] P2: Öğün düzenleme (B-07, B-08, B-09)
 - [ ] P3: Gün geçişi ve hedef (B-05, B-10)
 - [ ] P4: Yedek yükleme ve bozuk kayıt (B-01, B-02)

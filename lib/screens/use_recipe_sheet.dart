@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../models/meal.dart';
 import '../models/recipe.dart';
 import '../providers/nutrition_provider.dart';
+import '../utils/number_input.dart';
 
 String _formatNum(double v) =>
     v.toStringAsFixed(1).replaceAll(RegExp(r'\.?0+$'), '');
@@ -31,7 +32,7 @@ class UseRecipeSheet extends StatefulWidget {
 }
 
 class _UseRecipeSheetState extends State<UseRecipeSheet> {
-  late final List<TextEditingController> _qtyCtrls;
+  late final List<DecimalController> _qtyCtrls;
   MealType _selectedType = MealType.breakfast;
   TimeOfDay _mealTime = TimeOfDay.now();
 
@@ -40,7 +41,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> {
     super.initState();
     _qtyCtrls = [
       for (final ing in widget.recipe.ingredients)
-        TextEditingController(text: _formatNum(ing.quantity)),
+        DecimalController(ing.quantity, formatQuantity),
     ];
     for (final c in _qtyCtrls) {
       c.addListener(() => setState(() {}));
@@ -55,10 +56,16 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> {
     super.dispose();
   }
 
-  double _qtyAt(int i) {
-    final v = double.tryParse(_qtyCtrls[i].text.trim().replaceAll(',', '.'));
-    return (v == null || v < 0) ? 0 : v;
+  /// Quantity of ingredient [i]; 0 leaves it out, and so does an empty field.
+  double _qtyAt(int i) => _qtyErrorAt(i) ? 0 : _qtyCtrls[i].number ?? 0;
+
+  bool _qtyErrorAt(int i) {
+    final ctrl = _qtyCtrls[i];
+    return ctrl.text.trim().isNotEmpty && (ctrl.number ?? -1) < 0;
   }
+
+  bool get _hasQtyError =>
+      List.generate(_qtyCtrls.length, _qtyErrorAt).contains(true);
 
   double get _totalCalories {
     var sum = 0.0;
@@ -238,6 +245,9 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> {
                           textAlign: TextAlign.center,
                           decoration: InputDecoration(
                             labelText: l10n.quantityLabel,
+                            errorText:
+                                _qtyErrorAt(i) ? l10n.invalidNumber : null,
+                            errorMaxLines: 3,
                             border: const OutlineInputBorder(),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 10),
@@ -281,7 +291,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> {
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: _totalCalories <= 0 ? null : _log,
+                onPressed: _totalCalories <= 0 || _hasQtyError ? null : _log,
                 icon: const Icon(Icons.add),
                 label: Text(l10n.logRecipe),
                 style: FilledButton.styleFrom(

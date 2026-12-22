@@ -9,6 +9,15 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-22 | Proje dokümanlarının ana kopyası repodaki `docs/` klasörü | Kodla birlikte sürümlenir, Claude ve Codex aynı kaynağı okur |
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 
+## 2026-12-23: P1, sayı girişi ve miktar (B-04, B-06)
+
+- Bütün sayı alanları `lib/utils/number_input.dart` üzerinden okunuyor. Virgül ve nokta kabul ediliyor, doğrulama ile kaydetme aynı değeri kullanıyor.
+- Dokunulmayan alan kayıttaki tam değeri korur (1/3 gibi miktarlar dahil). Listelerde miktar 3 ondalığa kadar görünür.
+- Miktar 0 artık sessizce 1 olmuyor, form uyarıyor. Tariften eklerken okunamayan miktar uyarı veriyor; 0 ya da boş yine malzemeyi atlar.
+- Öğün ve kayıtlı besin formlarında ekrandan kayan alanlar da doğrulanıyor.
+- Worker miktarı 2 ondalıkla yuvarlıyor, en küçük değer 0,01. **Etkili olması için `ai_proxy` yeniden deploy edilmeli.**
+- Testler: `test/utils/number_input_test.dart`, `test/screens/number_input_forms_test.dart`.
+
 ## 2026-12-23: P0, AI çalışması commit edildi
 
 - `flutter analyze` temiz, 118 test geçti, `ai_proxy` typecheck temiz. Anahtar taramasında bir şey çıkmadı (B-03, `a2bd76f`).

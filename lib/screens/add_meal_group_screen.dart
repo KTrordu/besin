@@ -8,6 +8,7 @@ import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../services/ai_food_service.dart';
 import '../services/open_food_facts_service.dart';
+import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/saved_food_picker_sheet.dart';
@@ -298,7 +299,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
                   ' · ${l10n.protein.substring(0, 1)} ${_formatNum(item.protein * item.quantity)}'
                   ' · ${l10n.carbs.substring(0, 1)} ${_formatNum(item.carbs * item.quantity)}'
                   ' · ${l10n.fat.substring(0, 1)} ${_formatNum(item.fat * item.quantity)}'
-                  '${item.quantity != 1.0 ? '  (×${_formatNum(item.quantity)})' : ''}',
+                  '${item.quantity != 1.0 ? '  (×${formatQuantity(item.quantity)})' : ''}',
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.close, size: 18),
@@ -391,11 +392,11 @@ class _ItemEditorSheet extends StatefulWidget {
 class _ItemEditorSheetState extends State<_ItemEditorSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameCtrl;
-  late final TextEditingController _caloriesCtrl;
-  late final TextEditingController _proteinCtrl;
-  late final TextEditingController _carbsCtrl;
-  late final TextEditingController _fatCtrl;
-  late final TextEditingController _quantityCtrl;
+  late final DecimalController _caloriesCtrl;
+  late final DecimalController _proteinCtrl;
+  late final DecimalController _carbsCtrl;
+  late final DecimalController _fatCtrl;
+  late final DecimalController _quantityCtrl;
   bool _isSearchingBarcode = false;
 
   @override
@@ -403,19 +404,11 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
     super.initState();
     final i = widget.item;
     _nameCtrl = TextEditingController(text: i?.name ?? '');
-    _caloriesCtrl = TextEditingController(
-      text: i != null ? _formatNum(i.calories) : '',
-    );
-    _proteinCtrl = TextEditingController(
-      text: i != null ? _formatNum(i.protein) : '',
-    );
-    _carbsCtrl = TextEditingController(
-      text: i != null ? _formatNum(i.carbs) : '',
-    );
-    _fatCtrl = TextEditingController(text: i != null ? _formatNum(i.fat) : '');
-    _quantityCtrl = TextEditingController(
-      text: i != null ? _formatNum(i.quantity) : '1',
-    );
+    _caloriesCtrl = DecimalController(i?.calories);
+    _proteinCtrl = DecimalController(i?.protein);
+    _carbsCtrl = DecimalController(i?.carbs);
+    _fatCtrl = DecimalController(i?.fat);
+    _quantityCtrl = DecimalController(i?.quantity ?? 1, formatQuantity);
   }
 
   @override
@@ -429,9 +422,6 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
     super.dispose();
   }
 
-  double _parse(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.')) ?? 0;
-
   void _fillFields({
     required String name,
     required double calories,
@@ -441,10 +431,10 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
   }) {
     setState(() {
       _nameCtrl.text = name;
-      _caloriesCtrl.text = calories.toStringAsFixed(0);
-      _proteinCtrl.text = _formatNum(protein);
-      _carbsCtrl.text = _formatNum(carbs);
-      _fatCtrl.text = _formatNum(fat);
+      _caloriesCtrl.number = calories;
+      _proteinCtrl.number = protein;
+      _carbsCtrl.number = carbs;
+      _fatCtrl.number = fat;
     });
   }
 
@@ -506,11 +496,11 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
       MealItem(
         id: widget.item?.id ?? 'item_${DateTime.now().millisecondsSinceEpoch}',
         name: _nameCtrl.text.trim(),
-        calories: _parse(_caloriesCtrl),
-        protein: _parse(_proteinCtrl),
-        carbs: _parse(_carbsCtrl),
-        fat: _parse(_fatCtrl),
-        quantity: _parse(_quantityCtrl) <= 0 ? 1.0 : _parse(_quantityCtrl),
+        calories: _caloriesCtrl.number!,
+        protein: _proteinCtrl.number ?? 0,
+        carbs: _carbsCtrl.number ?? 0,
+        fat: _fatCtrl.number ?? 0,
+        quantity: _quantityCtrl.number ?? 1,
       ),
     );
   }
@@ -536,9 +526,10 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
         if (v == null || v.trim().isEmpty) {
           return required ? l10n.fieldRequired(label) : null;
         }
-        final n = double.tryParse(v.trim().replaceAll(',', '.'));
+        final n = parseDecimal(v);
         if (n == null) return l10n.invalidNumber;
         if (n < 0) return l10n.negativeNotAllowed;
+        if (n == 0 && ctrl == _quantityCtrl) return l10n.invalidValue;
         return null;
       },
     );

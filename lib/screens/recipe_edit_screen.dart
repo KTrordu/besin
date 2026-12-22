@@ -4,10 +4,8 @@ import '../l10n/app_localizations.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
+import '../utils/number_input.dart';
 import '../widgets/saved_food_picker_sheet.dart';
-
-String _formatNum(double v) =>
-    v.toStringAsFixed(1).replaceAll(RegExp(r'\.?0+$'), '');
 
 /// Create or edit a recipe: a named list of ingredients (snapshots of saved
 /// foods, or manually entered) each with a serving multiplier.
@@ -148,7 +146,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> {
                 title: Text(ing.name),
                 subtitle: Text(
                   '${(ing.calories * ing.quantity).toStringAsFixed(0)} kcal'
-                  '${ing.quantity != 1.0 ? '  (×${_formatNum(ing.quantity)})' : ''}',
+                  '${ing.quantity != 1.0 ? '  (×${formatQuantity(ing.quantity)})' : ''}',
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.close, size: 18),
@@ -237,30 +235,22 @@ class _IngredientEditorSheet extends StatefulWidget {
 class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameCtrl;
-  late final TextEditingController _caloriesCtrl;
-  late final TextEditingController _proteinCtrl;
-  late final TextEditingController _carbsCtrl;
-  late final TextEditingController _fatCtrl;
-  late final TextEditingController _quantityCtrl;
+  late final DecimalController _caloriesCtrl;
+  late final DecimalController _proteinCtrl;
+  late final DecimalController _carbsCtrl;
+  late final DecimalController _fatCtrl;
+  late final DecimalController _quantityCtrl;
 
   @override
   void initState() {
     super.initState();
     final i = widget.ingredient;
     _nameCtrl = TextEditingController(text: i?.name ?? '');
-    _caloriesCtrl = TextEditingController(
-      text: i != null ? _formatNum(i.calories) : '',
-    );
-    _proteinCtrl = TextEditingController(
-      text: i != null ? _formatNum(i.protein) : '',
-    );
-    _carbsCtrl = TextEditingController(
-      text: i != null ? _formatNum(i.carbs) : '',
-    );
-    _fatCtrl = TextEditingController(text: i != null ? _formatNum(i.fat) : '');
-    _quantityCtrl = TextEditingController(
-      text: i != null ? _formatNum(i.quantity) : '1',
-    );
+    _caloriesCtrl = DecimalController(i?.calories);
+    _proteinCtrl = DecimalController(i?.protein);
+    _carbsCtrl = DecimalController(i?.carbs);
+    _fatCtrl = DecimalController(i?.fat);
+    _quantityCtrl = DecimalController(i?.quantity ?? 1, formatQuantity);
   }
 
   @override
@@ -274,12 +264,8 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
     super.dispose();
   }
 
-  double _parse(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.')) ?? 0;
-
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final qty = _parse(_quantityCtrl);
     Navigator.pop(
       context,
       RecipeIngredient(
@@ -288,11 +274,11 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
             'ing_${DateTime.now().millisecondsSinceEpoch}',
         foodId: widget.ingredient?.foodId,
         name: _nameCtrl.text.trim(),
-        calories: _parse(_caloriesCtrl),
-        protein: _parse(_proteinCtrl),
-        carbs: _parse(_carbsCtrl),
-        fat: _parse(_fatCtrl),
-        quantity: qty <= 0 ? 1.0 : qty,
+        calories: _caloriesCtrl.number!,
+        protein: _proteinCtrl.number ?? 0,
+        carbs: _carbsCtrl.number ?? 0,
+        fat: _fatCtrl.number ?? 0,
+        quantity: _quantityCtrl.number ?? 1,
       ),
     );
   }
@@ -318,9 +304,10 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
         if (v == null || v.trim().isEmpty) {
           return required ? l10n.fieldRequired(label) : null;
         }
-        final n = double.tryParse(v.trim().replaceAll(',', '.'));
+        final n = parseDecimal(v);
         if (n == null) return l10n.invalidNumber;
         if (n < 0) return l10n.negativeNotAllowed;
+        if (n == 0 && ctrl == _quantityCtrl) return l10n.invalidValue;
         return null;
       },
     );

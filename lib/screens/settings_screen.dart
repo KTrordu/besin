@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../models/daily_log.dart';
 import '../providers/nutrition_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/number_input.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -21,11 +22,11 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _caloriesCtrl = TextEditingController();
-  final _proteinCtrl = TextEditingController();
-  final _carbsCtrl = TextEditingController();
-  final _fatCtrl = TextEditingController();
-  final _weightCtrl = TextEditingController();
+  final _caloriesCtrl = DecimalController();
+  final _proteinCtrl = DecimalController();
+  final _carbsCtrl = DecimalController();
+  final _fatCtrl = DecimalController();
+  final _weightCtrl = DecimalController();
   final _customNutrientCtrl = TextEditingController();
 
   bool _goalsSaved = false;
@@ -40,14 +41,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     final provider = Provider.of<NutritionProvider>(context, listen: false);
     final goals = provider.defaultGoals;
-    _caloriesCtrl.text = goals.calories.toStringAsFixed(0);
-    _proteinCtrl.text = goals.protein.toStringAsFixed(0);
-    _carbsCtrl.text = goals.carbs.toStringAsFixed(0);
-    _fatCtrl.text = goals.fat.toStringAsFixed(0);
+    _caloriesCtrl.number = goals.calories;
+    _proteinCtrl.number = goals.protein;
+    _carbsCtrl.number = goals.carbs;
+    _fatCtrl.number = goals.fat;
 
     final weights = provider.weightLogs;
     if (weights.isNotEmpty) {
-      _weightCtrl.text = weights.last.weightKg.toStringAsFixed(1);
+      _weightCtrl.number = weights.last.weightKg;
     }
   }
 
@@ -65,10 +66,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _saveGoals() async {
     if (!_formKey.currentState!.validate()) return;
     final goals = DailyGoals(
-      calories: double.parse(_caloriesCtrl.text),
-      protein: double.parse(_proteinCtrl.text),
-      carbs: double.parse(_carbsCtrl.text),
-      fat: double.parse(_fatCtrl.text),
+      calories: _caloriesCtrl.number!,
+      protein: _proteinCtrl.number!,
+      carbs: _carbsCtrl.number!,
+      fat: _fatCtrl.number!,
     );
     await context.read<NutritionProvider>().updateDefaultGoals(goals);
     if (!mounted) return;
@@ -234,13 +235,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         // Sync form controllers with the newly restored goals / weight
         final goals = provider.defaultGoals;
-        _caloriesCtrl.text = goals.calories.toStringAsFixed(0);
-        _proteinCtrl.text = goals.protein.toStringAsFixed(0);
-        _carbsCtrl.text = goals.carbs.toStringAsFixed(0);
-        _fatCtrl.text = goals.fat.toStringAsFixed(0);
+        _caloriesCtrl.number = goals.calories;
+        _proteinCtrl.number = goals.protein;
+        _carbsCtrl.number = goals.carbs;
+        _fatCtrl.number = goals.fat;
         final weights = provider.weightLogs;
-        _weightCtrl.text =
-            weights.isNotEmpty ? weights.last.weightKg.toStringAsFixed(1) : '';
+        _weightCtrl.number =
+            weights.isNotEmpty ? weights.last.weightKg : null;
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.restoreSuccess)),
@@ -265,8 +266,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _saveWeight() async {
     final l10n = AppLocalizations.of(context)!;
-    final text = _weightCtrl.text.trim();
-    final value = double.tryParse(text);
+    final value = _weightCtrl.number;
     if (value == null || value <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.invalidWeightValue)),
@@ -679,7 +679,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       validator: (v) {
         if (v == null || v.trim().isEmpty) return l10n.cannotBeEmpty;
-        final n = double.tryParse(v.trim());
+        final n = parseDecimal(v);
         if (n == null || n <= 0) return l10n.invalidValue;
         return null;
       },

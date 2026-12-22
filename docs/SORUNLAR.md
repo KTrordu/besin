@@ -11,9 +11,9 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-01 | Kritik | Yedek yükleyince besinler, tarifler ve antrenmanlar yenilenmiyor, sonra üzerine yazılabiliyor | Açık |
 | B-02 | Kritik | Tek bir bozuk kayıt uygulamayı açılmaz hale getiriyor | Açık |
 | B-03 | Kritik | AI özelliği commit edilmemiş, yalnızca bu bilgisayarda | Çözüldü (2026-12-23, a2bd76f) |
-| B-04 | Yüksek | Bazı alanlar virgüllü sayıyı kabul etmiyor | Açık |
+| B-04 | Yüksek | Bazı alanlar virgüllü sayıyı kabul etmiyor | Çözüldü (2026-12-23, P1) |
 | B-05 | Yüksek | Gece yarısından sonra uygulama eski günde kalıyor | Açık |
-| B-06 | Yüksek | Düzenlerken miktar tek ondalığa yuvarlanıyor (0,25 -> 0,3) | Açık |
+| B-06 | Yüksek | Düzenlerken miktar tek ondalığa yuvarlanıyor (0,25 -> 0,3) | Çözüldü (2026-12-23, P1) |
 | B-07 | Yüksek | Favori öğünü düzenlemek kayıtlı besinin porsiyon değerini bozuyor | Açık |
 | B-08 | Yüksek | Takibi kapalı makro, öğün düzenlenince sıfırlanıyor | Açık |
 | B-09 | Yüksek | Özel besin öğeleri miktarla çarpılmıyor | Açık |
@@ -111,6 +111,7 @@ Open Food Facts'in 429 ve 5xx yanıtları "ürün bulunamadı" olarak gösterili
 - Aynı adlı besin barkodsuz yeniden kaydedilirse eski barkodu silinir (`food_library_provider.dart:145-171`).
 - Kaydet düğmesine hızlı iki dokunuş öğünü iki kez ekleyebilir.
 - Kayıtlı egzersiz uzun basınca onaysız silinir.
+- Antrenman listesinde ve egzersiz grafiğinde ağırlık tek ondalıkla gösterilir (61,25 kg -> 61,3). Kayıt doğrudur, yalnızca gösterim.
 - Yaz saati kullanan ülkelerde gün hesabı (`Duration(days: 1)`) kayabilir, Türkiye'yi etkilemez.
 - Açılış hata ekranı ve CSV paylaşım başlığı sabit Türkçe.
 

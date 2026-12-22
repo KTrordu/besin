@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/exercise_log.dart';
 import '../providers/workout_provider.dart';
+import '../utils/number_input.dart';
 import '../widgets/date_selector.dart';
 import 'exercise_stats_screen.dart';
 
@@ -424,7 +425,7 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
     final reps =
         int.tryParse(_repsCtrl.text.trim()) ?? 0;
     final weight =
-        double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ?? 0;
+        parseDecimal(_weightCtrl.text) ?? 0;
     Navigator.pop(
       context,
       ExerciseEntry(
@@ -528,7 +529,7 @@ class _AddExerciseSheetState extends State<_AddExerciseSheet> {
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return null;
                       final n =
-                          double.tryParse(v.trim().replaceAll(',', '.'));
+                          parseDecimal(v);
                       if (n == null) return l10n.invalidNumber;
                       if (n < 0) return l10n.negativeNotAllowed;
                       return null;
@@ -579,8 +580,7 @@ class _SetEditorSheetState extends State<_SetEditorSheet> {
       ExerciseSet(
         reps: int.tryParse(_repsCtrl.text.trim()) ?? 0,
         weightKg:
-            double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ??
-                0,
+            parseDecimal(_weightCtrl.text) ?? 0,
       ),
     );
   }
@@ -645,7 +645,7 @@ class _SetEditorSheetState extends State<_SetEditorSheet> {
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return null;
                       final n =
-                          double.tryParse(v.trim().replaceAll(',', '.'));
+                          parseDecimal(v);
                       if (n == null) return l10n.invalidNumber;
                       if (n < 0) return l10n.negativeNotAllowed;
                       return null;
