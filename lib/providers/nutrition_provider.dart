@@ -262,10 +262,10 @@ class NutritionProvider extends ChangeNotifier {
 
   Future<void> exportBackup() => _storage.exportDataAsJson();
 
-  Future<void> importBackup(String jsonString) async {
-    await _storage.importDataFromJson(jsonString);
-    await init();
-  }
+  /// Writes the backup to storage only; see `restoreBackup`, which also
+  /// reloads the providers.
+  Future<void> importBackup(String jsonString) =>
+      _storage.importDataFromJson(jsonString);
 
   Future<void> addOrUpdateWeight(double weightKg) async {
     final todayKey = _dateKey(_today());

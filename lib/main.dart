@@ -14,6 +14,16 @@ import 'screens/workout_screen.dart';
 import 'services/storage_service.dart';
 import 'widgets/day_change_watcher.dart';
 
+// English first: it is the fallback for unsupported device languages.
+const _supportedLocales = [
+  Locale('en'),
+  Locale('tr'),
+  Locale('fr'),
+  Locale('de'),
+  Locale('es'),
+  Locale('pt'),
+];
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Future.wait([
@@ -42,9 +52,10 @@ void main() async {
 
   runApp(
     initFailed
-        ? const _InitErrorApp()
+        ? InitErrorApp(onExportRawData: storage.exportRawData)
         : MultiProvider(
             providers: [
+              Provider<StorageService>.value(value: storage),
               ChangeNotifierProvider.value(value: nutritionProvider),
               ChangeNotifierProvider.value(value: foodLibraryProvider),
               ChangeNotifierProvider.value(value: workoutProvider),
@@ -58,13 +69,17 @@ void main() async {
 // Startup error screen (storage / SharedPreferences failure)
 // ──────────────────────────────────────────────────
 
-class _InitErrorApp extends StatelessWidget {
-  const _InitErrorApp();
+class InitErrorApp extends StatelessWidget {
+  const InitErrorApp({super.key, required this.onExportRawData});
+
+  final Future<void> Function() onExportRawData;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: _supportedLocales,
       themeMode: ThemeMode.system,
       theme: ThemeData(
         useMaterial3: true,
@@ -77,23 +92,56 @@ class _InitErrorApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.error_outline, size: 64, color: Colors.red),
-                  SizedBox(height: 20),
-                  Text(
-                    'Veriler yüklenirken bir sorun oluştu.\nLütfen uygulamayı yeniden başlatın.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, height: 1.5),
-                  ),
-                ],
-              ),
+      home: _InitErrorPage(onExportRawData: onExportRawData),
+    );
+  }
+}
+
+class _InitErrorPage extends StatelessWidget {
+  const _InitErrorPage({required this.onExportRawData});
+
+  final Future<void> Function() onExportRawData;
+
+  Future<void> _export(BuildContext context) async {
+    try {
+      await onExportRawData();
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.exportFailed(e.toString()),
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                const SizedBox(height: 20),
+                Text(
+                  l10n.initErrorBody,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, height: 1.5),
+                ),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: () => _export(context),
+                  icon: const Icon(Icons.ios_share),
+                  label: Text(l10n.exportRawData),
+                ),
+              ],
             ),
           ),
         ),
@@ -122,14 +170,7 @@ class KaloriTakipApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('en'),
-        Locale('tr'),
-        Locale('fr'),
-        Locale('de'),
-        Locale('es'),
-        Locale('pt'),
-      ],
+      supportedLocales: _supportedLocales,
       themeMode: ThemeMode.system,
       theme: ThemeData(
         useMaterial3: true,
@@ -162,6 +203,32 @@ class _MainNavigationState extends State<_MainNavigation> {
 
   // Only build a tab on first visit; keep it alive in Offstage afterwards.
   final Set<int> _builtTabs = {0};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reportDamaged());
+  }
+
+  void _reportDamaged() {
+    if (!mounted) return;
+    final count = context.read<StorageService>().takeNewlyDamagedCount();
+    if (count == 0) return;
+    final l10n = AppLocalizations.of(context)!;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.damagedRecordsTitle),
+        content: Text(l10n.damagedRecordsBody(count)),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+          ),
+        ],
+      ),
+    );
+  }
 
   static const _tabWidgets = [
     DashboardScreen(),

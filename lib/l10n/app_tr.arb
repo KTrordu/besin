@@ -284,5 +284,10 @@
   "aiRateLimited": "Çok fazla istek gönderildi. Bir dakika sonra tekrar deneyin.",
   "aiServiceError": "AI servisi şu an yanıt vermiyor. Daha sonra tekrar deneyin.",
   "aiImagePickFailed": "Fotoğraf alınamadı. Kamera ve fotoğraf izinlerini kontrol edin.",
-  "aiItemsAdded": "{count} besin eklendi. Kaydetmeden önce kontrol edin."
+  "aiItemsAdded": "{count} besin eklendi. Kaydetmeden önce kontrol edin.",
+  "restoreTooNew": "Bu yedek Besin'in daha yeni bir sürümüyle oluşturulmuş. Uygulamayı güncelleyip tekrar deneyin.",
+  "initErrorBody": "Verileriniz okunamadı ama silinmedi. Uygulamayı kaldırmayın ve verilerini temizlemeyin. Ham veriyi dışa aktarıp dosyayı güvenli bir yerde saklayın.",
+  "exportRawData": "Ham veriyi dışa aktar",
+  "damagedRecordsTitle": "Bazı kayıtlar okunamadı",
+  "damagedRecordsBody": "{count} bozuk kayıt atlandı, geri kalan her şey yüklendi. Bozuk kayıtların ham hali saklanıyor ve JSON yedeklerinize ekleniyor."
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -14,19 +15,160 @@ import '../models/saved_food.dart';
 import '../models/streak.dart';
 import '../models/weight_log.dart';
 
+/// The backup was written by a newer app version than this one.
+class BackupTooNewException implements Exception {
+  const BackupTooNewException();
+}
+
+/// How the JSON stored under one key is divided into records. Each record is
+/// decoded on its own, so a damaged one never takes the others down with it.
+enum _Shape { object, list, map, mapOfLists }
+
+/// One JSON section, stored under [key] and called [backupKey] in backups.
+class _Section {
+  const _Section(this.key, this.backupKey, this.shape, this.decode);
+
+  final String key;
+  final String backupKey;
+  final _Shape shape;
+
+  /// Decodes one record and throws when it is damaged. [id] is its map key,
+  /// or empty when the record has none.
+  final Object? Function(String id, dynamic json) decode;
+}
+
+/// A record that could not be decoded, kept exactly as it was found.
+typedef _Damaged = ({String id, dynamic raw});
+
 class StorageService {
-  static const _dailyLogsKey = 'daily_logs';
-  static const _weightLogsKey = 'weight_logs';
-  static const _defaultGoalsKey = 'default_goals';
-  static const _favoriteMealsKey = 'favorite_meals'; // legacy, migration only
-  static const _streakDataKey = 'streak_data';
-  static const _savedFoodsKey = 'saved_foods';
-  static const _foodCategoriesKey = 'food_categories';
-  static const _foodCategorySortPresetsKey = 'food_category_sort_presets';
-  static const _foodCategorySortSelectionKey = 'food_category_sort_selection';
-  static const _recipesKey = 'recipes';
-  static const _exerciseLogsKey = 'exercise_logs';
-  static const _savedExercisesKey = 'saved_exercises';
+  StorageService({this.documentsDirectory = getApplicationDocumentsDirectory});
+
+  /// Where the safety copy is written before a backup is restored.
+  final Future<Directory> Function() documentsDirectory;
+
+  static const _backupVersion = 2;
+
+  static final _dailyLogs = _Section(
+    'daily_logs',
+    'dailyLogs',
+    _Shape.map,
+    (_, json) => DailyLog.fromJson(json as Map<String, dynamic>),
+  );
+  static final _weightLogs = _Section(
+    'weight_logs',
+    'weightLogs',
+    _Shape.list,
+    (_, json) => WeightLog.fromJson(json as Map<String, dynamic>),
+  );
+  static final _defaultGoals = _Section(
+    'default_goals',
+    'defaultGoals',
+    _Shape.object,
+    (_, json) => DailyGoals.fromJson(json as Map<String, dynamic>),
+  );
+  // Legacy, migration only.
+  static final _favoriteMeals = _Section(
+    'favorite_meals',
+    'favoriteMeals',
+    _Shape.list,
+    (_, json) => Meal.fromJson(json as Map<String, dynamic>),
+  );
+  static final _streakData = _Section(
+    'streak_data',
+    'streakData',
+    _Shape.object,
+    (_, json) => StreakData.fromJson(json as Map<String, dynamic>),
+  );
+  static final _customNutrients = _Section(
+    'custom_nutrients',
+    'customNutrients',
+    _Shape.object,
+    (_, json) => List<String>.from(json as List<dynamic>),
+  );
+  static final _savedFoods = _Section(
+    'saved_foods',
+    'savedFoods',
+    _Shape.list,
+    (_, json) => SavedFood.fromJson(json as Map<String, dynamic>),
+  );
+  static final _foodCategories = _Section(
+    'food_categories',
+    'foodCategories',
+    _Shape.list,
+    (_, json) => FoodCategory.fromJson(json as Map<String, dynamic>),
+  );
+  static final _foodCategorySortPresets = _Section(
+    'food_category_sort_presets',
+    'foodCategorySortPresets',
+    _Shape.list,
+    (_, json) {
+      final preset = FoodCategorySortPreset.fromJson(
+        json as Map<String, dynamic>,
+      );
+      preset.categoryIds.toList(); // the cast is lazy; force it here
+      return preset;
+    },
+  );
+  static final _foodCategorySortSelection = _Section(
+    'food_category_sort_selection',
+    'foodCategorySortSelection',
+    _Shape.object,
+    (_, json) =>
+        FoodCategorySortSelection.fromJson(json as Map<String, dynamic>),
+  );
+  static final _recipes = _Section(
+    'recipes',
+    'recipes',
+    _Shape.list,
+    (_, json) => Recipe.fromJson(json as Map<String, dynamic>),
+  );
+  static final _exerciseLogs = _Section(
+    'exercise_logs',
+    'exerciseLogs',
+    _Shape.mapOfLists,
+    (day, json) {
+      DateTime.parse(day);
+      return ExerciseEntry.fromJson(json as Map<String, dynamic>);
+    },
+  );
+  static final _savedExercises = _Section(
+    'saved_exercises',
+    'savedExercises',
+    _Shape.list,
+    (_, json) => SavedExercise.fromJson(json as Map<String, dynamic>),
+  );
+
+  static final _sections = [
+    _dailyLogs,
+    _weightLogs,
+    _defaultGoals,
+    _favoriteMeals,
+    _streakData,
+    _customNutrients,
+    _savedFoods,
+    _foodCategories,
+    _foodCategorySortPresets,
+    _foodCategorySortSelection,
+    _recipes,
+    _exerciseLogs,
+    _savedExercises,
+  ];
+
+  /// Backup name → (preferences key, default) of the on/off settings.
+  static const _boolSettings = {
+    'enableWorkoutTracking': (_enableWorkoutTrackingKey, true),
+    'trackProtein': (_trackProteinKey, true),
+    'trackCarbs': (_trackCarbsKey, true),
+    'trackFat': (_trackFatKey, true),
+    'streakRequireCalories': (_streakRequireCaloriesKey, true),
+    'streakRequireProtein': (_streakRequireProteinKey, true),
+    'streakRequireCarbs': (_streakRequireCarbsKey, false),
+    'streakRequireFat': (_streakRequireFatKey, false),
+  };
+
+  /// Raw copies of damaged records, one JSON string each. Only ever added to.
+  static const _corruptRecordsKey = 'corrupt_records';
+  static const _corruptRecordsBackupKey = 'corruptRecords';
 
   late SharedPreferences _prefs;
 
@@ -36,12 +178,121 @@ class StorageService {
     _prefs = await SharedPreferences.getInstance();
   }
 
+  // ── Damaged records ───────────────────────────
+
+  int _newlyDamaged = 0;
+
+  /// Number of damaged records first seen since the last call. They were left
+  /// out while loading, but their raw form is kept.
+  int takeNewlyDamagedCount() {
+    final count = _newlyDamaged;
+    _newlyDamaged = 0;
+    return count;
+  }
+
+  /// Divides [json] into the records that decode and those that do not.
+  /// Throws when the section as a whole does not have the expected shape.
+  static ({dynamic valid, List<_Damaged> damaged}) _split(
+    _Section section,
+    dynamic json,
+  ) {
+    final damaged = <_Damaged>[];
+    bool decodes(String id, dynamic record, {String? damagedId}) {
+      try {
+        section.decode(id, record);
+        return true;
+      } catch (_) {
+        damaged.add((id: damagedId ?? id, raw: record));
+        return false;
+      }
+    }
+
+    switch (section.shape) {
+      case _Shape.object:
+        return (valid: decodes('', json) ? json : null, damaged: damaged);
+      case _Shape.list:
+        final valid = [
+          for (final (i, record) in (json as List<dynamic>).indexed)
+            if (decodes('', record, damagedId: '$i')) record,
+        ];
+        return (valid: valid, damaged: damaged);
+      case _Shape.map:
+        final valid = {
+          for (final e in (json as Map<String, dynamic>).entries)
+            if (decodes(e.key, e.value)) e.key: e.value,
+        };
+        return (valid: valid, damaged: damaged);
+      case _Shape.mapOfLists:
+        final valid = <String, dynamic>{};
+        for (final e in (json as Map<String, dynamic>).entries) {
+          final records = e.value;
+          if (records is! List<dynamic>) {
+            damaged.add((id: e.key, raw: records));
+            continue;
+          }
+          final kept = records.where((r) => decodes(e.key, r)).toList();
+          if (kept.isNotEmpty || records.isEmpty) valid[e.key] = kept;
+        }
+        return (valid: valid, damaged: damaged);
+    }
+  }
+
+  /// The readable part of [section], or null when nothing is stored. Damaged
+  /// records are copied to [_corruptRecordsKey] first: once this returns, the
+  /// section may be overwritten without losing anything. Throws when a whole
+  /// collection is unreadable.
+  Future<dynamic> _read(_Section section) async {
+    final raw = _prefs.getString(section.key);
+    if (raw == null) return null;
+    final dynamic json;
+    try {
+      json = jsonDecode(raw);
+    } on FormatException {
+      if (section.shape != _Shape.object) rethrow;
+      await _keepDamaged(section, [(id: '', raw: raw)]);
+      return null;
+    }
+    final result = _split(section, json);
+    if (result.damaged.isNotEmpty) await _keepDamaged(section, result.damaged);
+    return result.valid;
+  }
+
+  Future<void> _keepDamaged(_Section section, List<_Damaged> records) async {
+    final added = await _addCorruptRecords([
+      for (final r in records)
+        jsonEncode({'key': section.key, 'id': r.id, 'raw': r.raw}),
+    ]);
+    _newlyDamaged += added;
+  }
+
+  /// Appends the [records] that are not kept yet and returns their number.
+  Future<int> _addCorruptRecords(List<String> records) async {
+    final kept = _prefs.getStringList(_corruptRecordsKey) ?? const [];
+    final added = records.toSet().difference(kept.toSet());
+    if (added.isEmpty) return 0;
+    await _write(_corruptRecordsKey, [...kept, ...added]);
+    return added.length;
+  }
+
+  /// Writes one value and throws unless it reached the disk.
+  Future<void> _write(String key, Object value) async {
+    if (!await writeValue(key, value)) throw StateError('write_failed: $key');
+  }
+
+  @visibleForTesting
+  Future<bool> writeValue(String key, Object value) => switch (value) {
+    final bool v => _prefs.setBool(key, v),
+    final int v => _prefs.setInt(key, v),
+    final double v => _prefs.setDouble(key, v),
+    final String v => _prefs.setString(key, v),
+    final List<String> v => _prefs.setStringList(key, v),
+    _ => throw ArgumentError.value(value, key),
+  };
+
   // ── Daily logs ────────────────────────────────
 
   Future<Map<String, DailyLog>> loadDailyLogs() async {
-    final raw = _prefs.getString(_dailyLogsKey);
-    if (raw == null) return {};
-    final map = jsonDecode(raw) as Map<String, dynamic>;
+    final map = await _read(_dailyLogs) as Map<String, dynamic>? ?? const {};
     return map.map(
       (k, v) => MapEntry(k, DailyLog.fromJson(v as Map<String, dynamic>)),
     );
@@ -49,7 +300,7 @@ class StorageService {
 
   Future<void> saveDailyLogs(Map<String, DailyLog> logs) async {
     await _prefs.setString(
-      _dailyLogsKey,
+      _dailyLogs.key,
       jsonEncode(logs.map((k, v) => MapEntry(k, v.toJson()))),
     );
   }
@@ -57,17 +308,16 @@ class StorageService {
   // ── Weight logs ───────────────────────────────
 
   Future<List<WeightLog>> loadWeightLogs() async {
-    final raw = _prefs.getString(_weightLogsKey);
-    if (raw == null) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
+    final list = await _read(_weightLogs) as List<dynamic>?;
     return list
-        .map((w) => WeightLog.fromJson(w as Map<String, dynamic>))
-        .toList();
+            ?.map((e) => WeightLog.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        [];
   }
 
   Future<void> saveWeightLogs(List<WeightLog> logs) async {
     await _prefs.setString(
-      _weightLogsKey,
+      _weightLogs.key,
       jsonEncode(logs.map((w) => w.toJson()).toList()),
     );
   }
@@ -75,27 +325,27 @@ class StorageService {
   // ── Default goals ─────────────────────────────
 
   Future<DailyGoals> loadDefaultGoals() async {
-    final raw = _prefs.getString(_defaultGoalsKey);
-    if (raw == null) return DailyGoals.defaultGoals;
-    return DailyGoals.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    final json = await _read(_defaultGoals) as Map<String, dynamic>?;
+    return json == null ? DailyGoals.defaultGoals : DailyGoals.fromJson(json);
   }
 
   Future<void> saveDefaultGoals(DailyGoals goals) async {
-    await _prefs.setString(_defaultGoalsKey, jsonEncode(goals.toJson()));
+    await _prefs.setString(_defaultGoals.key, jsonEncode(goals.toJson()));
   }
 
   // ── Favorite meals ────────────────────────────
 
   Future<List<Meal>> loadFavoriteMeals() async {
-    final raw = _prefs.getString(_favoriteMealsKey);
-    if (raw == null) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
-    return list.map((m) => Meal.fromJson(m as Map<String, dynamic>)).toList();
+    final list = await _read(_favoriteMeals) as List<dynamic>?;
+    return list
+            ?.map((e) => Meal.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        [];
   }
 
   Future<void> saveFavoriteMeals(List<Meal> meals) async {
     await _prefs.setString(
-      _favoriteMealsKey,
+      _favoriteMeals.key,
       jsonEncode(meals.map((m) => m.toJson()).toList()),
     );
   }
@@ -103,23 +353,22 @@ class StorageService {
   /// Removes the legacy favorites key after a successful migration to
   /// [saveSavedFoods].
   Future<void> clearLegacyFavorites() async {
-    await _prefs.remove(_favoriteMealsKey);
+    await _prefs.remove(_favoriteMeals.key);
   }
 
   // ── Saved foods (library) ─────────────────────
 
   Future<List<SavedFood>> loadSavedFoods() async {
-    final raw = _prefs.getString(_savedFoodsKey);
-    if (raw == null) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
+    final list = await _read(_savedFoods) as List<dynamic>?;
     return list
-        .map((f) => SavedFood.fromJson(f as Map<String, dynamic>))
-        .toList();
+            ?.map((e) => SavedFood.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        [];
   }
 
   Future<void> saveSavedFoods(List<SavedFood> foods) async {
     await _prefs.setString(
-      _savedFoodsKey,
+      _savedFoods.key,
       jsonEncode(foods.map((f) => f.toJson()).toList()),
     );
   }
@@ -129,55 +378,51 @@ class StorageService {
   /// Returns null when the key has never been written, so the caller can
   /// distinguish "first run, seed defaults" from "user deleted everything".
   Future<List<FoodCategory>?> loadFoodCategories() async {
-    final raw = _prefs.getString(_foodCategoriesKey);
-    if (raw == null) return null;
-    final list = jsonDecode(raw) as List<dynamic>;
+    final list = await _read(_foodCategories) as List<dynamic>?;
     return list
-        .map((c) => FoodCategory.fromJson(c as Map<String, dynamic>))
+        ?.map((e) => FoodCategory.fromJson(e as Map<String, dynamic>))
         .toList();
   }
 
   Future<void> saveFoodCategories(List<FoodCategory> categories) async {
     await _prefs.setString(
-      _foodCategoriesKey,
+      _foodCategories.key,
       jsonEncode(categories.map((c) => c.toJson()).toList()),
     );
   }
 
   Future<List<FoodCategorySortPreset>> loadFoodCategorySortPresets() async {
-    final raw = _prefs.getString(_foodCategorySortPresetsKey);
-    if (raw == null) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
+    final list = await _read(_foodCategorySortPresets) as List<dynamic>?;
     return list
-        .map(
-          (item) =>
-              FoodCategorySortPreset.fromJson(item as Map<String, dynamic>),
-        )
-        .toList();
+            ?.map(
+              (e) => FoodCategorySortPreset.fromJson(e as Map<String, dynamic>),
+            )
+            .toList() ??
+        [];
   }
 
   Future<void> saveFoodCategorySortPresets(
     List<FoodCategorySortPreset> presets,
   ) async {
     await _prefs.setString(
-      _foodCategorySortPresetsKey,
+      _foodCategorySortPresets.key,
       jsonEncode(presets.map((preset) => preset.toJson()).toList()),
     );
   }
 
   Future<FoodCategorySortSelection> loadFoodCategorySortSelection() async {
-    final raw = _prefs.getString(_foodCategorySortSelectionKey);
-    if (raw == null) return const FoodCategorySortSelection();
-    return FoodCategorySortSelection.fromJson(
-      jsonDecode(raw) as Map<String, dynamic>,
-    );
+    final json =
+        await _read(_foodCategorySortSelection) as Map<String, dynamic>?;
+    return json == null
+        ? const FoodCategorySortSelection()
+        : FoodCategorySortSelection.fromJson(json);
   }
 
   Future<void> saveFoodCategorySortSelection(
     FoodCategorySortSelection selection,
   ) async {
     await _prefs.setString(
-      _foodCategorySortSelectionKey,
+      _foodCategorySortSelection.key,
       jsonEncode(selection.toJson()),
     );
   }
@@ -185,15 +430,16 @@ class StorageService {
   // ── Recipes ───────────────────────────────────
 
   Future<List<Recipe>> loadRecipes() async {
-    final raw = _prefs.getString(_recipesKey);
-    if (raw == null) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
-    return list.map((r) => Recipe.fromJson(r as Map<String, dynamic>)).toList();
+    final list = await _read(_recipes) as List<dynamic>?;
+    return list
+            ?.map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        [];
   }
 
   Future<void> saveRecipes(List<Recipe> recipes) async {
     await _prefs.setString(
-      _recipesKey,
+      _recipes.key,
       jsonEncode(recipes.map((r) => r.toJson()).toList()),
     );
   }
@@ -201,9 +447,7 @@ class StorageService {
   // ── Exercise logs ─────────────────────────────
 
   Future<Map<String, List<ExerciseEntry>>> loadExerciseLogs() async {
-    final raw = _prefs.getString(_exerciseLogsKey);
-    if (raw == null) return {};
-    final map = jsonDecode(raw) as Map<String, dynamic>;
+    final map = await _read(_exerciseLogs) as Map<String, dynamic>? ?? const {};
     return map.map(
       (k, v) => MapEntry(
         k,
@@ -216,7 +460,7 @@ class StorageService {
 
   Future<void> saveExerciseLogs(Map<String, List<ExerciseEntry>> logs) async {
     await _prefs.setString(
-      _exerciseLogsKey,
+      _exerciseLogs.key,
       jsonEncode(
         logs.map((k, v) => MapEntry(k, v.map((e) => e.toJson()).toList())),
       ),
@@ -226,17 +470,16 @@ class StorageService {
   // ── Saved exercises (templates) ───────────────
 
   Future<List<SavedExercise>> loadSavedExercises() async {
-    final raw = _prefs.getString(_savedExercisesKey);
-    if (raw == null) return [];
-    final list = jsonDecode(raw) as List<dynamic>;
+    final list = await _read(_savedExercises) as List<dynamic>?;
     return list
-        .map((e) => SavedExercise.fromJson(e as Map<String, dynamic>))
-        .toList();
+            ?.map((e) => SavedExercise.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        [];
   }
 
   Future<void> saveSavedExercises(List<SavedExercise> exercises) async {
     await _prefs.setString(
-      _savedExercisesKey,
+      _savedExercises.key,
       jsonEncode(exercises.map((e) => e.toJson()).toList()),
     );
   }
@@ -244,13 +487,12 @@ class StorageService {
   // ── Streak data ───────────────────────────────
 
   Future<StreakData> loadStreakData() async {
-    final raw = _prefs.getString(_streakDataKey);
-    if (raw == null) return const StreakData();
-    return StreakData.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    final json = await _read(_streakData) as Map<String, dynamic>?;
+    return json == null ? const StreakData() : StreakData.fromJson(json);
   }
 
   Future<void> saveStreakData(StreakData data) async {
-    await _prefs.setString(_streakDataKey, jsonEncode(data.toJson()));
+    await _prefs.setString(_streakData.key, jsonEncode(data.toJson()));
   }
 
   // ── App settings ──────────────────────────────
@@ -283,16 +525,13 @@ class StorageService {
 
   // ── Custom nutrients ──────────────────────────
 
-  static const _customNutrientsKey = 'custom_nutrients';
-
   Future<List<String>> loadCustomNutrients() async {
-    final raw = _prefs.getString(_customNutrientsKey);
-    if (raw == null) return [];
-    return List<String>.from(jsonDecode(raw) as List<dynamic>);
+    final json = await _read(_customNutrients) as List<dynamic>?;
+    return json == null ? [] : List<String>.from(json);
   }
 
   Future<void> saveCustomNutrients(List<String> nutrients) async =>
-      _prefs.setString(_customNutrientsKey, jsonEncode(nutrients));
+      _prefs.setString(_customNutrients.key, jsonEncode(nutrients));
 
   // ── Streak rules ──────────────────────────────
 
@@ -333,101 +572,98 @@ class StorageService {
   // ── JSON backup / restore ─────────────────────
 
   /// Collects all persisted data into a structured Map.
-  /// Returns a plain-Dart object tree safe for JSON encoding.
+  /// Returns a plain-Dart object tree safe for JSON encoding. Damaged records
+  /// go into a section of their own, so the backup itself can be restored.
   Map<String, dynamic> buildBackupMap() {
-    dynamic parseKey(String key) {
-      final raw = _prefs.getString(key);
-      return raw != null ? jsonDecode(raw) : null;
+    final corrupt = _prefs.getStringList(_corruptRecordsKey) ?? const [];
+    final sections = <String, dynamic>{};
+    for (final section in _sections) {
+      final raw = _prefs.getString(section.key);
+      if (raw == null) continue;
+      final dynamic json;
+      try {
+        json = jsonDecode(raw);
+      } on FormatException {
+        if (section.shape != _Shape.object) rethrow;
+        continue; // kept raw since it was loaded
+      }
+      final valid = _split(section, json).valid;
+      if (valid != null) sections[section.backupKey] = valid;
     }
-
     return {
-      'version': 2,
+      'version': _backupVersion,
       'exportDate': DateTime.now().toIso8601String(),
-      if (parseKey(_dailyLogsKey) != null) 'dailyLogs': parseKey(_dailyLogsKey),
-      if (parseKey(_weightLogsKey) != null)
-        'weightLogs': parseKey(_weightLogsKey),
-      if (parseKey(_defaultGoalsKey) != null)
-        'defaultGoals': parseKey(_defaultGoalsKey),
-      if (parseKey(_favoriteMealsKey) != null)
-        'favoriteMeals': parseKey(_favoriteMealsKey),
-      if (parseKey(_streakDataKey) != null)
-        'streakData': parseKey(_streakDataKey),
-      if (parseKey(_customNutrientsKey) != null)
-        'customNutrients': parseKey(_customNutrientsKey),
-      if (parseKey(_savedFoodsKey) != null)
-        'savedFoods': parseKey(_savedFoodsKey),
-      if (parseKey(_foodCategoriesKey) != null)
-        'foodCategories': parseKey(_foodCategoriesKey),
-      if (parseKey(_foodCategorySortPresetsKey) != null)
-        'foodCategorySortPresets': parseKey(_foodCategorySortPresetsKey),
-      if (parseKey(_foodCategorySortSelectionKey) != null)
-        'foodCategorySortSelection': parseKey(_foodCategorySortSelectionKey),
-      if (parseKey(_recipesKey) != null) 'recipes': parseKey(_recipesKey),
-      if (parseKey(_exerciseLogsKey) != null)
-        'exerciseLogs': parseKey(_exerciseLogsKey),
-      if (parseKey(_savedExercisesKey) != null)
-        'savedExercises': parseKey(_savedExercisesKey),
-      'enableWorkoutTracking':
-          _prefs.getBool(_enableWorkoutTrackingKey) ?? true,
-      'trackProtein': _prefs.getBool(_trackProteinKey) ?? true,
-      'trackCarbs': _prefs.getBool(_trackCarbsKey) ?? true,
-      'trackFat': _prefs.getBool(_trackFatKey) ?? true,
-      'streakRequireCalories':
-          _prefs.getBool(_streakRequireCaloriesKey) ?? true,
-      'streakRequireProtein': _prefs.getBool(_streakRequireProteinKey) ?? true,
-      'streakRequireCarbs': _prefs.getBool(_streakRequireCarbsKey) ?? false,
-      'streakRequireFat': _prefs.getBool(_streakRequireFatKey) ?? false,
+      ...sections,
+      if (corrupt.isNotEmpty)
+        _corruptRecordsBackupKey: corrupt.map(jsonDecode).toList(),
+      for (final MapEntry(key: name, value: (key, fallback))
+          in _boolSettings.entries)
+        name: _prefs.getBool(key) ?? fallback,
       'streakThreshold': _prefs.getDouble(_streakThresholdKey) ?? 0.90,
     };
   }
 
-  /// Writes the contents of [data] (as produced by [buildBackupMap]) back into
-  /// SharedPreferences, overwriting any existing values.
-  Future<void> applyBackupMap(Map<String, dynamic> data) async {
-    void writeStr(String key, String mapKey) {
-      if (data.containsKey(mapKey)) {
-        _prefs.setString(key, jsonEncode(data[mapKey]));
+  /// Throws a [FormatException] unless every known part of [data] can be read
+  /// back by this app version.
+  static void _validateBackup(Map<String, dynamic> data) {
+    for (final section in _sections) {
+      if (!data.containsKey(section.backupKey)) continue;
+      final List<_Damaged> damaged;
+      try {
+        damaged = _split(section, data[section.backupKey]).damaged;
+      } catch (_) {
+        throw FormatException('damaged_section: ${section.backupKey}');
+      }
+      if (damaged.isNotEmpty) {
+        throw FormatException('damaged_section: ${section.backupKey}');
       }
     }
-
-    void writeBool(String key, String mapKey) {
-      if (data.containsKey(mapKey) && data[mapKey] is bool) {
-        _prefs.setBool(key, data[mapKey] as bool);
+    for (final name in _boolSettings.keys) {
+      if (data.containsKey(name) && data[name] is! bool) {
+        throw FormatException('damaged_setting: $name');
       }
     }
-
-    writeStr(_dailyLogsKey, 'dailyLogs');
-    writeStr(_weightLogsKey, 'weightLogs');
-    writeStr(_defaultGoalsKey, 'defaultGoals');
-    writeStr(_favoriteMealsKey, 'favoriteMeals');
-    writeStr(_streakDataKey, 'streakData');
-    writeStr(_customNutrientsKey, 'customNutrients');
-    writeStr(_savedFoodsKey, 'savedFoods');
-    writeStr(_foodCategoriesKey, 'foodCategories');
-    writeStr(_foodCategorySortPresetsKey, 'foodCategorySortPresets');
-    writeStr(_foodCategorySortSelectionKey, 'foodCategorySortSelection');
-    writeStr(_recipesKey, 'recipes');
-    writeStr(_exerciseLogsKey, 'exerciseLogs');
-    writeStr(_savedExercisesKey, 'savedExercises');
-    writeBool(_enableWorkoutTrackingKey, 'enableWorkoutTracking');
-    writeBool(_trackProteinKey, 'trackProtein');
-    writeBool(_trackCarbsKey, 'trackCarbs');
-    writeBool(_trackFatKey, 'trackFat');
-    writeBool(_streakRequireCaloriesKey, 'streakRequireCalories');
-    writeBool(_streakRequireProteinKey, 'streakRequireProtein');
-    writeBool(_streakRequireCarbsKey, 'streakRequireCarbs');
-    writeBool(_streakRequireFatKey, 'streakRequireFat');
-    if (data.containsKey('streakThreshold') && data['streakThreshold'] is num) {
-      await _prefs.setDouble(
-        _streakThresholdKey,
-        (data['streakThreshold'] as num).toDouble(),
-      );
+    if (data.containsKey('streakThreshold')) {
+      final threshold = data['streakThreshold'];
+      // The settings slider cannot show anything outside this range.
+      if (threshold is! num || threshold < 0.5 || threshold > 1) {
+        throw const FormatException('damaged_setting: streakThreshold');
+      }
+    }
+    if (data.containsKey(_corruptRecordsBackupKey) &&
+        data[_corruptRecordsBackupKey] is! List<dynamic>) {
+      throw const FormatException('damaged_section: corruptRecords');
     }
   }
 
-  /// Parses [jsonString], validates the backup format, then applies it.
-  /// Throws [FormatException] when the string is not valid JSON or lacks
-  /// the required `version` field.
+  /// Writes the contents of [data] (as produced by [buildBackupMap]) back into
+  /// SharedPreferences, overwriting any existing values. Sections missing from
+  /// [data] stay as they are. Throws as soon as a write fails.
+  Future<void> applyBackupMap(Map<String, dynamic> data) async {
+    for (final section in _sections) {
+      if (data.containsKey(section.backupKey)) {
+        await _write(section.key, jsonEncode(data[section.backupKey]));
+      }
+    }
+    for (final MapEntry(key: name, value: (key, _)) in _boolSettings.entries) {
+      if (data[name] case final bool value) await _write(key, value);
+    }
+    if (data['streakThreshold'] case final num value) {
+      await _write(_streakThresholdKey, value.toDouble());
+    }
+    if (data[_corruptRecordsBackupKey] case final List<dynamic> records) {
+      await _addCorruptRecords(records.map(jsonEncode).toList());
+    }
+  }
+
+  /// Restores the backup in [jsonString]. The whole file is checked and the
+  /// current data copied to the documents folder before anything is written;
+  /// if a write then fails, the previous values are put back.
+  ///
+  /// Throws [FormatException] when the file is not a readable backup and
+  /// [BackupTooNewException] when a newer app version wrote it. The providers
+  /// still hold the old data afterwards, so call `restoreBackup` instead of
+  /// using this directly.
   Future<void> importDataFromJson(String jsonString) async {
     dynamic decoded;
     try {
@@ -438,23 +674,86 @@ class StorageService {
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('not_an_object');
     }
-    if (decoded['version'] is! int) {
+    final version = decoded['version'];
+    if (version is! int || version < 1) {
       throw const FormatException('missing_version');
     }
-    await applyBackupMap(decoded);
+    if (version > _backupVersion) throw const BackupTooNewException();
+    _validateBackup(decoded);
+
+    final safetyCopy = await _writeSafetyCopy();
+    final before = {for (final key in _prefs.getKeys()) key: _prefs.get(key)!};
+    try {
+      await applyBackupMap(decoded);
+    } catch (error) {
+      await _rollBack(before, safetyCopy);
+      rethrow;
+    }
   }
+
+  Future<File> _writeSafetyCopy() async {
+    final json = jsonEncode(buildBackupMap());
+    final dir = await documentsDirectory();
+    final stamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+    final file = File('${dir.path}/besin_before_restore_$stamp.json');
+    return file.writeAsString(json, flush: true);
+  }
+
+  /// Puts every value in [before] back and removes keys that were not there.
+  Future<void> _rollBack(Map<String, Object> before, File safetyCopy) async {
+    var complete = true;
+    Future<void> attempt(Future<bool> Function() write) async {
+      try {
+        if (!await write()) complete = false;
+      } catch (_) {
+        complete = false;
+      }
+    }
+
+    for (final MapEntry(:key, :value) in before.entries) {
+      final previous = value is List ? List<String>.from(value) : value;
+      await attempt(() => writeValue(key, previous));
+    }
+    for (final key in _prefs.getKeys().difference(before.keys.toSet())) {
+      await attempt(() => _prefs.remove(key));
+    }
+    if (!complete) {
+      throw StateError('rollback_incomplete, copy: ${safetyCopy.path}');
+    }
+  }
+
+  /// Shares everything stored on the device exactly as it is, without decoding
+  /// it. Works when the data is too damaged for a normal backup.
+  Future<void> exportRawData() async {
+    await ensureInitialized();
+    await _shareJson(buildRawDump(), 'besin_raw_data', 'Besin Raw Data');
+  }
+
+  @visibleForTesting
+  Map<String, dynamic> buildRawDump() => {
+    'exportDate': DateTime.now().toIso8601String(),
+    'rawPreferences': {
+      for (final key in _prefs.getKeys()) key: _prefs.get(key),
+    },
+  };
 
   /// Serialises all data to a pretty-printed JSON file and opens the system
   /// share sheet so the user can save or send it.
-  Future<void> exportDataAsJson() async {
-    final data = buildBackupMap();
+  Future<void> exportDataAsJson() =>
+      _shareJson(buildBackupMap(), 'besin_backup', 'Besin Backup');
+
+  Future<void> _shareJson(
+    Map<String, dynamic> data,
+    String fileName,
+    String subject,
+  ) async {
     final json = const JsonEncoder.withIndent('  ').convert(data);
     final dir = await getTemporaryDirectory();
     final stamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
-    final file = File('${dir.path}/besin_backup_$stamp.json');
+    final file = File('${dir.path}/${fileName}_$stamp.json');
     await file.writeAsString(json, encoding: utf8);
     await Share.shareXFiles([
       XFile(file.path, mimeType: 'application/json'),
-    ], subject: 'Besin Backup');
+    ], subject: subject);
   }
 }

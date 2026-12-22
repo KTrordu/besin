@@ -9,6 +9,17 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-22 | Proje dokümanlarının ana kopyası repodaki `docs/` klasörü | Kodla birlikte sürümlenir, Claude ve Codex aynı kaynağı okur |
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 
+## 2026-12-23: P4, yedek yükleme ve bozuk kayıt (B-01, B-02)
+
+- Yedek yüklenince üç provider da yenileniyor. Yükleme sırasında ekran kilitli.
+- Yedek yazılmadan önce tamamı doğrulanıyor ve mevcut verinin kopyası uygulama belgeler klasörüne alınıyor. Yazma hatasında eski değerlere dönülüyor.
+- Daha yeni sürümün yedeği anlaşılır bir mesajla reddediliyor. Sürüm 1 ve 2 çalışıyor.
+- Bozuk tek kayıt açılışı durdurmuyor; ham hali `corrupt_records` anahtarında saklanıyor ve bir kez bildiriliyor.
+- Açılış hata ekranı telefonun dilinde ve ham veriyi dışa aktarabiliyor.
+- Güvenlik kopyaları otomatik silinmiyor ve uygulama içinden açılamıyor; gerekirse ayrıca ele alınmalı.
+- Testler: `test/services/backup_safety_test.dart`, `test/screens/startup_and_restore_test.dart`.
+- Gerçek cihazda ya da emülatörde deneme yapılmadı. Sıradaki iş: telefonda elle deneme, sonra push ve P5.
+
 ## 2026-12-23: P3, gün geçişi ve hedef (B-05, B-10)
 
 - Uygulama gece yarısında ve öne gelince yeni güne geçiyor, seriyi yeniden hesaplıyor. Bilerek seçilmiş başka bir gün değişmiyor.

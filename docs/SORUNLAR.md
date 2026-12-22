@@ -8,8 +8,8 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 
 | No | Önem | Sorun | Durum |
 |---|---|---|---|
-| B-01 | Kritik | Yedek yükleyince besinler, tarifler ve antrenmanlar yenilenmiyor, sonra üzerine yazılabiliyor | Açık |
-| B-02 | Kritik | Tek bir bozuk kayıt uygulamayı açılmaz hale getiriyor | Açık |
+| B-01 | Kritik | Yedek yükleyince besinler, tarifler ve antrenmanlar yenilenmiyor, sonra üzerine yazılabiliyor | Çözüldü (2026-12-23, P4) |
+| B-02 | Kritik | Tek bir bozuk kayıt uygulamayı açılmaz hale getiriyor | Çözüldü (2026-12-23, P4) |
 | B-03 | Kritik | AI özelliği commit edilmemiş, yalnızca bu bilgisayarda | Çözüldü (2026-12-23, a2bd76f) |
 | B-04 | Yüksek | Bazı alanlar virgüllü sayıyı kabul etmiyor | Çözüldü (2026-12-23, P1) |
 | B-05 | Yüksek | Gece yarısından sonra uygulama eski günde kalıyor | Çözüldü (2026-12-23, P3) |
@@ -113,7 +113,7 @@ Open Food Facts'in 429 ve 5xx yanıtları "ürün bulunamadı" olarak gösterili
 - Kayıtlı egzersiz uzun basınca onaysız silinir.
 - Antrenman listesinde ve egzersiz grafiğinde ağırlık tek ondalıkla gösterilir (61,25 kg -> 61,3). Kayıt doğrudur, yalnızca gösterim.
 - Yaz saati kullanan ülkelerde gün hesabı (`Duration(days: 1)`) kayabilir, Türkiye'yi etkilemez.
-- Açılış hata ekranı ve CSV paylaşım başlığı sabit Türkçe.
+- CSV paylaşım başlığı sabit Türkçe. (Açılış hata ekranı P4'te çözüldü.)
 
 ### B-20 Temizlik
 - Kullanılmayan kod: `_FavoritesBar`, `_FavoriteChip`, iki adet `_FoodPickerSheet`, yalnızca Türkçe `displayName` uzantıları.

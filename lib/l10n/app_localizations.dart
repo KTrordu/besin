@@ -1689,6 +1689,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} items added. Review them before saving.'**
   String aiItemsAdded(int count);
+
+  /// No description provided for @restoreTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was created by a newer version of Besin. Update the app and try again.'**
+  String get restoreTooNew;
+
+  /// No description provided for @initErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data could not be read, but it was not deleted. Do not uninstall the app or clear its data. Export the raw data and keep the file in a safe place.'**
+  String get initErrorBody;
+
+  /// No description provided for @exportRawData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export raw data'**
+  String get exportRawData;
+
+  /// No description provided for @damagedRecordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some records could not be read'**
+  String get damagedRecordsTitle;
+
+  /// No description provided for @damagedRecordsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged records left out: {count}. Everything else was loaded. Their original form is kept and is included in your JSON backups.'**
+  String damagedRecordsBody(int count);
 }
 
 class _AppLocalizationsDelegate

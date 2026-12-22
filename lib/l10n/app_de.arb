@@ -284,5 +284,10 @@
   "aiRateLimited": "Zu viele Anfragen. Bitte in einer Minute erneut versuchen.",
   "aiServiceError": "Der KI-Dienst antwortet gerade nicht. Bitte später erneut versuchen.",
   "aiImagePickFailed": "Foto konnte nicht geladen werden. Kamera- und Fotoberechtigungen prüfen.",
-  "aiItemsAdded": "{count} Lebensmittel hinzugefügt. Vor dem Speichern prüfen."
+  "aiItemsAdded": "{count} Lebensmittel hinzugefügt. Vor dem Speichern prüfen.",
+  "restoreTooNew": "Diese Sicherung wurde mit einer neueren Version von Besin erstellt. Bitte die App aktualisieren und erneut versuchen.",
+  "initErrorBody": "Deine Daten konnten nicht gelesen werden, wurden aber nicht gelöscht. Deinstalliere die App nicht und lösche ihre Daten nicht. Exportiere die Rohdaten und bewahre die Datei sicher auf.",
+  "exportRawData": "Rohdaten exportieren",
+  "damagedRecordsTitle": "Einige Einträge konnten nicht gelesen werden",
+  "damagedRecordsBody": "Ausgelassene beschädigte Einträge: {count}. Alles andere wurde geladen. Ihre Originalform bleibt erhalten und ist in deinen JSON-Sicherungen enthalten."
 }

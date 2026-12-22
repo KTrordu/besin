@@ -879,4 +879,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String aiItemsAdded(int count) {
     return '$count besin eklendi. Kaydetmeden önce kontrol edin.';
   }
+
+  @override
+  String get restoreTooNew =>
+      'Bu yedek Besin\'in daha yeni bir sürümüyle oluşturulmuş. Uygulamayı güncelleyip tekrar deneyin.';
+
+  @override
+  String get initErrorBody =>
+      'Verileriniz okunamadı ama silinmedi. Uygulamayı kaldırmayın ve verilerini temizlemeyin. Ham veriyi dışa aktarıp dosyayı güvenli bir yerde saklayın.';
+
+  @override
+  String get exportRawData => 'Ham veriyi dışa aktar';
+
+  @override
+  String get damagedRecordsTitle => 'Bazı kayıtlar okunamadı';
+
+  @override
+  String damagedRecordsBody(int count) {
+    return '$count bozuk kayıt atlandı, geri kalan her şey yüklendi. Bozuk kayıtların ham hali saklanıyor ve JSON yedeklerinize ekleniyor.';
+  }
 }

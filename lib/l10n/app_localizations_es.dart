@@ -887,4 +887,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String aiItemsAdded(int count) {
     return '$count alimentos añadidos. Revísalos antes de guardar.';
   }
+
+  @override
+  String get restoreTooNew =>
+      'Esta copia se creó con una versión más reciente de Besin. Actualiza la aplicación e inténtalo de nuevo.';
+
+  @override
+  String get initErrorBody =>
+      'No se pudieron leer tus datos, pero no se han borrado. No desinstales la aplicación ni borres sus datos. Exporta los datos sin procesar y guarda el archivo en un lugar seguro.';
+
+  @override
+  String get exportRawData => 'Exportar datos sin procesar';
+
+  @override
+  String get damagedRecordsTitle => 'No se pudieron leer algunos registros';
+
+  @override
+  String damagedRecordsBody(int count) {
+    return 'Registros dañados omitidos: $count. Todo lo demás se cargó. Su forma original se conserva y se incluye en tus copias JSON.';
+  }
 }

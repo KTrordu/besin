@@ -24,8 +24,9 @@ class TestApp {
   /// Call `SharedPreferences.setMockInitialValues` before this.
   static Future<TestApp> create({
     DateTime Function() clock = DateTime.now,
+    StorageService? storage,
   }) async {
-    final storage = StorageService();
+    storage ??= StorageService();
     final app = TestApp._(
       storage,
       NutritionProvider(storage: storage, clock: clock),

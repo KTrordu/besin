@@ -284,5 +284,10 @@
   "aiRateLimited": "Muitas solicitações. Tente novamente em um minuto.",
   "aiServiceError": "O serviço de IA não está respondendo agora. Tente mais tarde.",
   "aiImagePickFailed": "Não foi possível obter a foto. Verifique as permissões de câmera e fotos.",
-  "aiItemsAdded": "{count} alimentos adicionados. Confira antes de salvar."
+  "aiItemsAdded": "{count} alimentos adicionados. Confira antes de salvar.",
+  "restoreTooNew": "Este backup foi criado por uma versão mais recente do Besin. Atualize o aplicativo e tente novamente.",
+  "initErrorBody": "Não foi possível ler seus dados, mas eles não foram apagados. Não desinstale o aplicativo nem limpe os dados dele. Exporte os dados brutos e guarde o arquivo em um lugar seguro.",
+  "exportRawData": "Exportar dados brutos",
+  "damagedRecordsTitle": "Alguns registros não puderam ser lidos",
+  "damagedRecordsBody": "Registros danificados ignorados: {count}. Todo o resto foi carregado. A forma original deles é mantida e incluída nos seus backups JSON."
 }

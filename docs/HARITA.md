@@ -35,7 +35,7 @@ Ekranlar -> AiFoodService -> ai_proxy Worker -> Gemini
 
 Her değişiklik aynı yolu izler: ekran provider metodunu çağırır, provider belleği günceller, ilgili anahtarın **tamamını** diske yazar, `notifyListeners()` çağırır.
 
-Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'ın `init()` metodu birlikte beklenir. Biri hata verirse uygulama yerine `_InitErrorApp` gösterilir (bkz. B-02). Sekmeler ilk açıldıklarında kurulur, sonra `Offstage` içinde canlı kalır.
+Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'ın `init()` metodu birlikte beklenir. Bozuk tek kayıtlar atlanır ve kullanıcıya bildirilir. Bir koleksiyonun tamamı okunamıyorsa uygulama yerine `InitErrorApp` gösterilir: telefonun dilinde, "ham veriyi dışa aktar" düğmesiyle. Sekmeler ilk açıldıklarında kurulur, sonra `Offstage` içinde canlı kalır.
 
 ## 3. Ne nerede?
 
@@ -106,8 +106,16 @@ Toplam / 1 porsiyon farkı bu projedeki en kolay hata kaynağıdır (B-06 ve B-0
 | `custom_nutrients` | Özel besin öğesi adları |
 | `enable_workout_tracking`, `track_*`, `streak_require_*`, `streak_threshold` | Ayarlar |
 | `favorite_meals` | Eski biçim, yalnızca geçiş için okunur |
+| `corrupt_records` | Okunamayan kayıtların ham hali (metin listesi, yalnızca eklenir) |
 
-Yeni anahtar eklerken dört yer birlikte değişir: yükle / kaydet metotları, `buildBackupMap`, `applyBackupMap`, `storage_service_backup_test.dart`.
+Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla ve `_sections` listesine ekle (yedekleme, doğrulama ve bozuk kayıt ayıklama oradan çalışır), yükle / kaydet metotlarını yaz (`_read` kullan), `storage_service_backup_test.dart` dosyasını güncelle. Açık / kapalı ayarlar `_boolSettings` tablosundadır.
+
+### Yedek yükleme ve bozuk kayıtlar
+
+- Yükleme her zaman `providers/restore_backup.dart` içindeki `restoreBackup` ile yapılır: üç provider'ı da diskten yeniler.
+- Sıra: çözümle, sürümü denetle, bütün bölümleri modellerle doğrula, mevcut veriyi belgeler klasörüne `besin_before_restore_*.json` olarak kopyala, yaz. Yazma başarısızsa eski değerlere dönülür.
+- Okurken her kayıt ayrı çözümlenir. Bozuk olan önce `corrupt_records` anahtarına yazılır, sonra atlanır. JSON yedeğinde `corruptRecords` bölümüne girer.
+- Hedefler, seri, özel besin öğesi listesi ve sıralama seçimi gibi tek değerli anahtarlar bozuksa ham hali saklanır, varsayılan değer kullanılır.
 
 ## 6. Seri kuralı
 

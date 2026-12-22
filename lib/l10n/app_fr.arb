@@ -284,5 +284,10 @@
   "aiRateLimited": "Trop de requêtes. Réessayez dans une minute.",
   "aiServiceError": "Le service IA ne répond pas pour le moment. Réessayez plus tard.",
   "aiImagePickFailed": "Impossible d'obtenir la photo. Vérifiez les autorisations appareil photo et photos.",
-  "aiItemsAdded": "{count} aliments ajoutés. Vérifiez-les avant d'enregistrer."
+  "aiItemsAdded": "{count} aliments ajoutés. Vérifiez-les avant d'enregistrer.",
+  "restoreTooNew": "Cette sauvegarde a été créée avec une version plus récente de Besin. Mettez l'application à jour et réessayez.",
+  "initErrorBody": "Vos données n'ont pas pu être lues, mais elles n'ont pas été supprimées. Ne désinstallez pas l'application et n'effacez pas ses données. Exportez les données brutes et conservez le fichier en lieu sûr.",
+  "exportRawData": "Exporter les données brutes",
+  "damagedRecordsTitle": "Certains enregistrements n'ont pas pu être lus",
+  "damagedRecordsBody": "Enregistrements endommagés ignorés : {count}. Tout le reste a été chargé. Leur forme d'origine est conservée et incluse dans vos sauvegardes JSON."
 }

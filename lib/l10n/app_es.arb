@@ -284,5 +284,10 @@
   "aiRateLimited": "Demasiadas solicitudes. Inténtalo de nuevo en un minuto.",
   "aiServiceError": "El servicio de IA no responde ahora. Inténtalo más tarde.",
   "aiImagePickFailed": "No se pudo obtener la foto. Revisa los permisos de cámara y fotos.",
-  "aiItemsAdded": "{count} alimentos añadidos. Revísalos antes de guardar."
+  "aiItemsAdded": "{count} alimentos añadidos. Revísalos antes de guardar.",
+  "restoreTooNew": "Esta copia se creó con una versión más reciente de Besin. Actualiza la aplicación e inténtalo de nuevo.",
+  "initErrorBody": "No se pudieron leer tus datos, pero no se han borrado. No desinstales la aplicación ni borres sus datos. Exporta los datos sin procesar y guarda el archivo en un lugar seguro.",
+  "exportRawData": "Exportar datos sin procesar",
+  "damagedRecordsTitle": "No se pudieron leer algunos registros",
+  "damagedRecordsBody": "Registros dañados omitidos: {count}. Todo lo demás se cargó. Su forma original se conserva y se incluye en tus copias JSON."
 }

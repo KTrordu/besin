@@ -883,4 +883,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String aiItemsAdded(int count) {
     return '$count Lebensmittel hinzugefügt. Vor dem Speichern prüfen.';
   }
+
+  @override
+  String get restoreTooNew =>
+      'Diese Sicherung wurde mit einer neueren Version von Besin erstellt. Bitte die App aktualisieren und erneut versuchen.';
+
+  @override
+  String get initErrorBody =>
+      'Deine Daten konnten nicht gelesen werden, wurden aber nicht gelöscht. Deinstalliere die App nicht und lösche ihre Daten nicht. Exportiere die Rohdaten und bewahre die Datei sicher auf.';
+
+  @override
+  String get exportRawData => 'Rohdaten exportieren';
+
+  @override
+  String get damagedRecordsTitle =>
+      'Einige Einträge konnten nicht gelesen werden';
+
+  @override
+  String damagedRecordsBody(int count) {
+    return 'Ausgelassene beschädigte Einträge: $count. Alles andere wurde geladen. Ihre Originalform bleibt erhalten und ist in deinen JSON-Sicherungen enthalten.';
+  }
 }

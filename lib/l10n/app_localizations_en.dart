@@ -879,4 +879,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiItemsAdded(int count) {
     return '$count items added. Review them before saving.';
   }
+
+  @override
+  String get restoreTooNew =>
+      'This backup was created by a newer version of Besin. Update the app and try again.';
+
+  @override
+  String get initErrorBody =>
+      'Your data could not be read, but it was not deleted. Do not uninstall the app or clear its data. Export the raw data and keep the file in a safe place.';
+
+  @override
+  String get exportRawData => 'Export raw data';
+
+  @override
+  String get damagedRecordsTitle => 'Some records could not be read';
+
+  @override
+  String damagedRecordsBody(int count) {
+    return 'Damaged records left out: $count. Everything else was loaded. Their original form is kept and is included in your JSON backups.';
+  }
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kalori_takip/models/exercise_log.dart';
@@ -10,13 +11,20 @@ import 'package:kalori_takip/services/storage_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late Directory documents;
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    documents = Directory.systemTemp.createTempSync('besin_test');
   });
+  tearDown(() => documents.deleteSync(recursive: true));
+
+  StorageService newStorage() =>
+      StorageService(documentsDirectory: () async => documents);
 
   group('StorageService — buildBackupMap', () {
     test('includes version 2 and an exportDate string', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       final map = s.buildBackupMap();
       expect(map['version'], 2);
@@ -24,7 +32,7 @@ void main() {
     });
 
     test('default bool settings are present with correct defaults', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       final map = s.buildBackupMap();
       expect(map['enableWorkoutTracking'], true);
@@ -45,7 +53,7 @@ void main() {
         'streak_threshold': 0.75,
         'streak_require_carbs': true,
       });
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       final map = s.buildBackupMap();
       expect(map['enableWorkoutTracking'], false);
@@ -55,7 +63,7 @@ void main() {
     });
 
     test('omits optional string keys when prefs have no data', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       final map = s.buildBackupMap();
       expect(map.containsKey('dailyLogs'), false);
@@ -70,7 +78,7 @@ void main() {
 
   group('StorageService — applyBackupMap', () {
     test('writes bool settings correctly', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       await s.applyBackupMap({
         'version': 1,
@@ -96,7 +104,7 @@ void main() {
     });
 
     test('handles streakThreshold stored as int (JSON edge case)', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       await s.applyBackupMap({'version': 1, 'streakThreshold': 1});
       expect(await s.loadStreakThreshold(), closeTo(1.0, 0.001));
@@ -107,7 +115,7 @@ void main() {
         'track_protein': true,
         'streak_threshold': 0.90,
       });
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       // Apply a partial backup that only touches enableWorkoutTracking
       await s.applyBackupMap({'version': 1, 'enableWorkoutTracking': false});
@@ -120,7 +128,7 @@ void main() {
 
   group('StorageService — importDataFromJson', () {
     test('throws FormatException on invalid JSON', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       expect(
         () => s.importDataFromJson('not {{{{ valid json'),
@@ -129,7 +137,7 @@ void main() {
     });
 
     test('throws FormatException when root is a JSON array', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       expect(
         () => s.importDataFromJson('[1, 2, 3]'),
@@ -138,7 +146,7 @@ void main() {
     });
 
     test('throws FormatException when version field is missing', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       expect(
         () => s.importDataFromJson('{"no_version": true}'),
@@ -147,7 +155,7 @@ void main() {
     });
 
     test('throws FormatException when version is not an int', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       expect(
         () => s.importDataFromJson('{"version": "one"}'),
@@ -156,7 +164,7 @@ void main() {
     });
 
     test('applies valid JSON to prefs', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       final json = jsonEncode({
         'version': 1,
@@ -184,13 +192,13 @@ void main() {
         'streak_require_fat': true,
         'streak_threshold': 0.80,
       });
-      final s1 = StorageService();
+      final s1 = newStorage();
       await s1.ensureInitialized();
       final jsonString = jsonEncode(s1.buildBackupMap());
 
       // Restore into fresh prefs
       SharedPreferences.setMockInitialValues({});
-      final s2 = StorageService();
+      final s2 = newStorage();
       await s2.ensureInitialized();
       await s2.importDataFromJson(jsonString);
 
@@ -206,7 +214,7 @@ void main() {
     });
 
     test('v2 library keys survive a full encode/decode cycle', () async {
-      final s1 = StorageService();
+      final s1 = newStorage();
       await s1.ensureInitialized();
       await s1.saveSavedFoods([
         SavedFood(
@@ -255,7 +263,7 @@ void main() {
       final jsonString = jsonEncode(s1.buildBackupMap());
 
       SharedPreferences.setMockInitialValues({});
-      final s2 = StorageService();
+      final s2 = newStorage();
       await s2.ensureInitialized();
       await s2.importDataFromJson(jsonString);
 
@@ -281,7 +289,7 @@ void main() {
     });
 
     test('a v1 backup (legacy favorites) imports without error', () async {
-      final s = StorageService();
+      final s = newStorage();
       await s.ensureInitialized();
       final v1Json = jsonEncode({
         'version': 1,

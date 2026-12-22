@@ -9,7 +9,11 @@ import 'package:share_plus/share_plus.dart';
 import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
 import '../models/daily_log.dart';
+import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
+import '../providers/restore_backup.dart';
+import '../providers/workout_provider.dart';
+import '../services/storage_service.dart' show BackupTooNewException;
 import '../theme/app_colors.dart';
 import '../utils/number_input.dart';
 
@@ -174,6 +178,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _importBackupJson() async {
     final l10n = AppLocalizations.of(context)!;
     final provider = context.read<NutritionProvider>();
+    final library = context.read<FoodLibraryProvider>();
+    final workout = context.read<WorkoutProvider>();
+    final navigator = Navigator.of(context, rootNavigator: true);
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -219,6 +226,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
 
     setState(() => _isRestoring = true);
+    // Block the whole app meanwhile: anything saved before the providers are
+    // reloaded would overwrite the restored data.
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    );
     try {
       final picked = result.files.first;
       final String content;
@@ -230,7 +247,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         throw const FormatException('cannot_read_file');
       }
 
-      await provider.importBackup(content);
+      await restoreBackup(
+        content,
+        nutrition: provider,
+        library: library,
+        workout: workout,
+      );
 
       if (mounted) {
         // Sync form controllers with the newly restored goals / weight
@@ -247,6 +269,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SnackBar(content: Text(l10n.restoreSuccess)),
         );
       }
+    } on BackupTooNewException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.restoreTooNew)),
+        );
+      }
     } on FormatException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -260,6 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       }
     } finally {
+      navigator.pop(); // the progress dialog
       if (mounted) setState(() => _isRestoring = false);
     }
   }
