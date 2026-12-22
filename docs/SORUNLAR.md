@@ -14,9 +14,9 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-04 | Yüksek | Bazı alanlar virgüllü sayıyı kabul etmiyor | Çözüldü (2026-12-23, P1) |
 | B-05 | Yüksek | Gece yarısından sonra uygulama eski günde kalıyor | Açık |
 | B-06 | Yüksek | Düzenlerken miktar tek ondalığa yuvarlanıyor (0,25 -> 0,3) | Çözüldü (2026-12-23, P1) |
-| B-07 | Yüksek | Favori öğünü düzenlemek kayıtlı besinin porsiyon değerini bozuyor | Açık |
-| B-08 | Yüksek | Takibi kapalı makro, öğün düzenlenince sıfırlanıyor | Açık |
-| B-09 | Yüksek | Özel besin öğeleri miktarla çarpılmıyor | Açık |
+| B-07 | Yüksek | Favori öğünü düzenlemek kayıtlı besinin porsiyon değerini bozuyor | Çözüldü (2026-12-23, P2) |
+| B-08 | Yüksek | Takibi kapalı makro, öğün düzenlenince sıfırlanıyor | Çözüldü (2026-12-23, P2) |
+| B-09 | Yüksek | Özel besin öğeleri miktarla çarpılmıyor | Çözüldü (2026-12-23, P2) |
 | B-10 | Yüksek | Hedef değişikliği, kaydı başlamış bugüne yansımıyor | Açık |
 | B-11 | Orta | Bütün günler tek metin olarak saklanıyor | Açık |
 | B-12 | Orta | GitHub'dan çıkan iOS sürümünde AI yok, testler çalışmıyor | Açık |
@@ -108,7 +108,7 @@ Open Food Facts'in 429 ve 5xx yanıtları "ürün bulunamadı" olarak gösterili
 - Kalori grafiğinin üst sınırı hedefin 1,3 katı; daha yüksek günler taşar (`stats_screen.dart:275-279`).
 - Alfabetik kategori sıralaması Türkçe değil; ç, ş, ö, ü ile başlayanlar z'den sonra gelir.
 - CSV'de özel besin öğeleri yok; dosyada BOM olmadığı için Excel Türkçe harfleri bozabilir.
-- Aynı adlı besin barkodsuz yeniden kaydedilirse eski barkodu silinir (`food_library_provider.dart:145-171`).
+- ~~Aynı adlı besin barkodsuz yeniden kaydedilirse eski barkodu silinir.~~ Çözüldü (2026-12-23, P2).
 - Kaydet düğmesine hızlı iki dokunuş öğünü iki kez ekleyebilir.
 - Kayıtlı egzersiz uzun basınca onaysız silinir.
 - Antrenman listesinde ve egzersiz grafiğinde ağırlık tek ondalıkla gösterilir (61,25 kg -> 61,3). Kayıt doğrudur, yalnızca gösterim.

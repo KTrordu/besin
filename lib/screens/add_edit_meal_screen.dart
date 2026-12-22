@@ -59,7 +59,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
     _barcode = m?.barcode;
     _extraNutrients = Map<String, double>.from(m?.extraNutrients ?? {});
     _mealTime = m?.mealTime ?? TimeOfDay.now();
-    _quantityCtrl = DecimalController(1, formatQuantity);
+    _quantityCtrl = DecimalController(m?.quantity ?? 1, formatQuantity);
   }
 
   DecimalController _getExtraCtrl(String key) {
@@ -110,6 +110,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
       _carbsCtrl.number = estimate.totalCarbs;
       _fatCtrl.number = estimate.totalFat;
       _quantityCtrl.number = 1;
+      _extraNutrients = {}; // hidden values belonged to the previous food
       if (estimate.mealType != null) _selectedType = estimate.mealType!;
       _barcode = null;
       _scanReferenceInfo = _l10n.aiEstimateBanner;
@@ -126,7 +127,9 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
   }
 
   Map<String, double> _collectExtraNutrients(List<String> activeKeys) {
-    final result = <String, double>{};
+    // Nutrients without a field (removed from settings) keep their value.
+    final result = Map.of(_extraNutrients)
+      ..removeWhere((key, _) => activeKeys.contains(key));
     for (final key in activeKeys) {
       final v = _getExtraCtrl(key).number;
       if (v != null && v > 0) result[key] = v;
@@ -168,6 +171,9 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
           _proteinCtrl.number = product.protein;
           _carbsCtrl.number = product.carbs;
           _fatCtrl.number = product.fat;
+          // The form now describes one serving of another food.
+          if (_isEditing) _quantityCtrl.number = 1;
+          _extraNutrients = {};
           _isSearchingBarcode = false;
           _scanReferenceInfo = switch (product.referenceSize) {
             ReferenceSize.per100g => l10n.scanRefFromApi,
@@ -211,32 +217,34 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
     if (!_formKey.currentState!.validate()) return;
     final provider = context.read<NutritionProvider>();
 
-    final baseCalories = _caloriesCtrl.number!;
-    final baseProtein = provider.trackProtein
-        ? (_proteinCtrl.number ?? 0.0)
-        : 0.0;
-    final baseCarbs = provider.trackCarbs ? (_carbsCtrl.number ?? 0.0) : 0.0;
-    final baseFat = provider.trackFat ? (_fatCtrl.number ?? 0.0) : 0.0;
+    // Macros with tracking off have no field, but their controller still holds
+    // the stored value, so nothing hidden is lost here.
+    final calories = _caloriesCtrl.number!;
+    final protein = _proteinCtrl.number ?? 0;
+    final carbs = _carbsCtrl.number ?? 0;
+    final fat = _fatCtrl.number ?? 0;
     final extraNutrients = _collectExtraNutrients(provider.customNutrients);
+    final qty = _quantityCtrl.number!;
 
-    final qty = _isEditing
-        ? (widget.meal?.quantity ?? 1.0)
-        : _quantityCtrl.number!;
+    // The form shows the meal's totals while editing and one serving when
+    // adding. A Meal stores totals, a SavedFood stores one serving.
+    final toTotal = _isEditing ? 1.0 : qty;
+    final servings = _isEditing && qty > 0 ? qty : 1.0;
 
     final meal = Meal(
       id: widget.meal?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameCtrl.text.trim(),
-      calories: _isEditing ? baseCalories : baseCalories * qty,
-      protein: _isEditing ? baseProtein : baseProtein * qty,
-      carbs: _isEditing ? baseCarbs : baseCarbs * qty,
-      fat: _isEditing ? baseFat : baseFat * qty,
+      calories: calories * toTotal,
+      protein: protein * toTotal,
+      carbs: carbs * toTotal,
+      fat: fat * toTotal,
       timestamp: widget.meal?.timestamp ?? DateTime.now(),
       mealTime: _mealTime,
       mealType: _selectedType,
       isFavorite: _addToFavorites,
       quantity: qty,
       barcode: _barcode,
-      extraNutrients: extraNutrients,
+      extraNutrients: extraNutrients.map((k, v) => MapEntry(k, v * toTotal)),
     );
 
     if (_isEditing) {
@@ -245,17 +253,22 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
       await provider.addMeal(meal);
     }
 
-    if (_addToFavorites && mounted) {
+    // Editing a meal that already was a favorite never touches the library.
+    final newlyFavorite =
+        _addToFavorites && !(widget.meal?.isFavorite ?? false);
+    if (newlyFavorite && mounted) {
       await context.read<FoodLibraryProvider>().addSavedFood(
         SavedFood(
           id: 'fav_${DateTime.now().millisecondsSinceEpoch}',
           name: _nameCtrl.text.trim(),
-          calories: baseCalories,
-          protein: baseProtein,
-          carbs: baseCarbs,
-          fat: baseFat,
+          calories: calories / servings,
+          protein: protein / servings,
+          carbs: carbs / servings,
+          fat: fat / servings,
           barcode: _barcode,
-          extraNutrients: extraNutrients,
+          extraNutrients: extraNutrients.map(
+            (k, v) => MapEntry(k, v / servings),
+          ),
           createdAt: DateTime.now(),
         ),
       );
@@ -274,9 +287,9 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
         id: 'fav_${DateTime.now().millisecondsSinceEpoch}',
         name: _nameCtrl.text.trim(),
         calories: _caloriesCtrl.number!,
-        protein: provider.trackProtein ? (_proteinCtrl.number ?? 0.0) : 0.0,
-        carbs: provider.trackCarbs ? (_carbsCtrl.number ?? 0.0) : 0.0,
-        fat: provider.trackFat ? (_fatCtrl.number ?? 0.0) : 0.0,
+        protein: _proteinCtrl.number ?? 0,
+        carbs: _carbsCtrl.number ?? 0,
+        fat: _fatCtrl.number ?? 0,
         barcode: _barcode,
         extraNutrients: extraNutrients,
         createdAt: DateTime.now(),

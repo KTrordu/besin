@@ -68,7 +68,9 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final nutrition = context.read<NutritionProvider>();
-    final extras = <String, double>{};
+    // Nutrients without a field (removed from settings) keep their value.
+    final extras = Map.of(_extraNutrients)
+      ..removeWhere((key, _) => nutrition.customNutrients.contains(key));
     for (final key in nutrition.customNutrients) {
       final v = _getExtraCtrl(key).number;
       if (v != null && v > 0) extras[key] = v;

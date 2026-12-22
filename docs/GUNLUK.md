@@ -9,6 +9,16 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-22 | Proje dokümanlarının ana kopyası repodaki `docs/` klasörü | Kodla birlikte sürümlenir, Claude ve Codex aynı kaynağı okur |
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 
+## 2026-12-23: P2, öğün düzenleme (B-07, B-08, B-09)
+
+- Favori öğünü düzenlemek kütüphaneye yazmıyor. Düzenlerken favori yeni açılırsa 1 porsiyon değeri yazılıyor.
+- Takibi kapalı makrolar ve listeden çıkarılmış besin öğeleri düzenlemede korunuyor. Ekranda boşaltılan alan siliniyor.
+- Yeni öğünde özel besin öğeleri miktarla çarpılıyor. Eski kayıtlar dönüştürülmedi.
+- Düzenlerken başka besin seçilir ya da barkod okutulursa miktar 1'e dönüyor; önceden 1 porsiyonluk değer eski miktarla kaydediliyordu.
+- Seçilen besinin görünmeyen değerleri (ör. takibi kapalı yağ) yeni öğüne de yazılıyor.
+- Aynı adlı besin barkodsuz kaydedilince eski barkod korunuyor.
+- Testler: `test/screens/edit_meal_test.dart`.
+
 ## 2026-12-23: P1, sayı girişi ve miktar (B-04, B-06)
 
 - Bütün sayı alanları `lib/utils/number_input.dart` üzerinden okunuyor. Virgül ve nokta kabul ediliyor, doğrulama ile kaydetme aynı değeri kullanıyor.

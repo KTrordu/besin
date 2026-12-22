@@ -8,7 +8,7 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 
 - [x] P0: AI çalışmasını commit et (B-03)
 - [x] P1: Sayı girişi ve miktar (B-04, B-06)
-- [ ] P2: Öğün düzenleme (B-07, B-08, B-09)
+- [x] P2: Öğün düzenleme (B-07, B-08, B-09)
 - [ ] P3: Gün geçişi ve hedef (B-05, B-10)
 - [ ] P4: Yedek yükleme ve bozuk kayıt (B-01, B-02)
 - [ ] P5: Öğün grubu ve barkod (B-13, B-14, B-17, B-18)

@@ -158,7 +158,9 @@ class FoodLibraryProvider extends ChangeNotifier {
         protein: food.protein,
         carbs: food.carbs,
         fat: food.fat,
-        barcode: food.barcode,
+        barcode: food.barcode?.isNotEmpty == true
+            ? food.barcode
+            : existing.barcode,
         extraNutrients: food.extraNutrients,
         categoryId: food.categoryId ?? existing.categoryId,
         createdAt: existing.createdAt,

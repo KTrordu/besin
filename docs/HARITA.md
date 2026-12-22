@@ -78,6 +78,8 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 - **`Meal`**: `calories/protein/carbs/fat` **toplam** değerdir, miktarla çarpılmış halidir. `quantity` yalnızca bilgi olarak saklanır, tekrar çarpılmaz.
 - **`MealItem`, `RecipeIngredient`, `SavedFood`**: değerler **1 porsiyon** içindir. İlk ikisinde toplam = değer x `quantity`.
 - **`Meal.items` doluysa** kayıt bir öğün grubudur. Yalnızca `Meal.fromItems` ile oluşturulur, toplamlar orada hesaplanır.
+- **Öğün formu** düzenlerken toplamı, eklerken 1 porsiyonu gösterir. Zaten favori olan öğünü düzenlemek kütüphaneye yazmaz; favori düzenlerken yeni açılırsa değerler miktara bölünüp yazılır. `Meal.extraNutrients` de toplamdır.
+- **Ekranda alanı olmayan değerler** (takibi kapalı makro, listeden çıkarılmış besin öğesi) kaydederken korunur.
 - **Tarif malzemeleri kopyadır**: kayıtlı besin silinse ya da değişse tarif etkilenmez.
 - **`WorkoutType` ve `MealType` diske sıra numarasıyla yazılır.** Yeni değer yalnızca sona eklenir. Araya ekleme ya da sıra değişikliği eski kayıtları bozar.
 - **Kategorisi `null` olan besin** "Genel" grubundadır. Bu grup sanaldır, silinemez.
