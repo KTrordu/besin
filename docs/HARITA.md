@@ -56,6 +56,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | AI kartı / uygulama tarafı / prompt ve model | `widgets/ai_prompt_card.dart` / `services/ai_food_service.dart` / `ai_proxy/src/index.ts`, `ai_proxy/wrangler.toml` |
 | Kayıt anahtarları, yedek dosyası biçimi | `services/storage_service.dart` |
 | Sayı alanlarını okuma ve doldurma (virgül, yuvarlama) | `utils/number_input.dart` (`parseDecimal`, `formatQuantity`, `formatNutrient`, `DecimalController`) |
+| Gece yarısı / öne gelince gün denetimi | `widgets/day_change_watcher.dart` |
 | Tarih seçici (ana ekran + antrenman) | `widgets/date_selector.dart` |
 | Tema | `main.dart` (ana renk), `theme/app_colors.dart` (sabit renkler) |
 | Metinler | `l10n/app_*.arb` |
@@ -69,6 +70,10 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | `NutritionProvider` | Günlük kayıtlar, hedefler, kilo, su, cheat day, seri, ayarlar, yedek al / yükle | Evet |
 | `FoodLibraryProvider` | Kayıtlı besinler, kategoriler, sıralama, tarifler | Hayır |
 | `WorkoutProvider` | Egzersiz kayıtları ve şablonları | Evet, ana ekrandakinden **bağımsız** |
+
+**Gün geçişi:** `widgets/day_change_watcher.dart` gece yarısında ve uygulama öne gelince iki provider'ın `refreshToday()` metodunu çağırır. Seçili gün eski "bugün" ise yeni güne geçilir. Formlar ve pencereler açıldıkları günü tutar, `addMeal` / `updateMeal` / `deleteMeal` ve antrenman metotlarına `day:` olarak verir. Provider'ların saati testte `clock:` ile değiştirilir.
+
+**Hedefler:** `updateDefaultGoals` bugünün ve sonrasının kayıtlarını da günceller, geçmiş günler kendi kopyasını korur.
 
 "Antrenman" iki ayrı yerde tutulur ve birbirine bağlı değildir: ana ekrandaki gün etiketi (`DailyLog.workoutType`) ve Antrenman sekmesindeki set kayıtları (`ExerciseEntry`).
 

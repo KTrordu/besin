@@ -8,15 +8,25 @@ import '../services/storage_service.dart';
 
 class NutritionProvider extends ChangeNotifier {
   final StorageService _storage;
+  final DateTime Function() _clock;
 
-  NutritionProvider({StorageService? storage})
-      : _storage = storage ?? StorageService();
+  NutritionProvider({
+    StorageService? storage,
+    DateTime Function() clock = DateTime.now,
+  })  : _storage = storage ?? StorageService(),
+        _clock = clock {
+    _currentDay = _today();
+    _selectedDate = _currentDay;
+  }
 
   Map<String, DailyLog> _dailyLogs = {};
   List<WeightLog> _weightLogs = [];
   DailyGoals _defaultGoals = DailyGoals.defaultGoals;
   StreakData _streakData = const StreakData();
-  DateTime _selectedDate = _today();
+  late DateTime _selectedDate;
+
+  /// The day that counted as "today" at the last [refreshToday].
+  late DateTime _currentDay;
   bool _isLoading = true;
   bool _enableWorkoutTracking = true;
   bool _trackProtein = true;
@@ -64,8 +74,8 @@ class NutritionProvider extends ChangeNotifier {
 
   // ── Init ──────────────────────────────────────
 
-  static DateTime _today() {
-    final now = DateTime.now();
+  DateTime _today() {
+    final now = _clock();
     return DateTime(now.year, now.month, now.day);
   }
 
@@ -100,20 +110,37 @@ class NutritionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Meal CRUD ─────────────────────────────────
+  /// Moves on to the new day if the date has changed since the last check. The
+  /// selection follows only when it was on the old "today"; a day the user
+  /// picked on purpose stays selected.
+  Future<void> refreshToday() async {
+    final today = _today();
+    if (today == _currentDay) return;
+    if (_selectedDate == _currentDay) _selectedDate = today;
+    _currentDay = today;
+    _recalculateStreak();
+    notifyListeners();
+    await _storage.saveStreakData(_streakData);
+  }
 
-  Future<void> addMeal(Meal meal) async {
-    final key = _dateKey(_selectedDate);
+  // ── Meal CRUD ─────────────────────────────────
+  //
+  // Forms pass the [day] they were opened on: the selected date can move on at
+  // midnight while a form is still open. Without it the selected date is used.
+
+  Future<void> addMeal(Meal meal, {DateTime? day}) async {
+    final date = day ?? _selectedDate;
+    final key = _dateKey(date);
     final log = _dailyLogs[key] ??
-        DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
+        DailyLog(date: date, meals: const [], goals: _defaultGoals);
     _dailyLogs[key] = log.copyWith(meals: [...log.meals, meal]);
     await _storage.saveDailyLogs(_dailyLogs);
     await _persistStreak();
     notifyListeners();
   }
 
-  Future<void> updateMeal(Meal updated) async {
-    final key = _dateKey(_selectedDate);
+  Future<void> updateMeal(Meal updated, {DateTime? day}) async {
+    final key = _dateKey(day ?? _selectedDate);
     final log = _dailyLogs[key];
     if (log == null) return;
     _dailyLogs[key] = log.copyWith(
@@ -124,8 +151,8 @@ class NutritionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> deleteMeal(String mealId) async {
-    final key = _dateKey(_selectedDate);
+  Future<void> deleteMeal(String mealId, {DateTime? day}) async {
+    final key = _dateKey(day ?? _selectedDate);
     final log = _dailyLogs[key];
     if (log == null) return;
     _dailyLogs[key] =
@@ -137,9 +164,21 @@ class NutritionProvider extends ChangeNotifier {
 
   // ── Goals & Weight ────────────────────────────
 
+  /// Changes the goals from today on. Every logged day carries its own copy of
+  /// the goals; past days keep theirs.
   Future<void> updateDefaultGoals(DailyGoals goals) async {
     _defaultGoals = goals;
     await _storage.saveDefaultGoals(goals);
+    final todayKey = _dateKey(_today());
+    final affected = _dailyLogs.keys
+        .where((key) => key.compareTo(todayKey) >= 0)
+        .toList();
+    if (affected.isNotEmpty) {
+      for (final key in affected) {
+        _dailyLogs[key] = _dailyLogs[key]!.copyWith(goals: goals);
+      }
+      await _storage.saveDailyLogs(_dailyLogs);
+    }
     await _persistStreak();
     notifyListeners();
   }

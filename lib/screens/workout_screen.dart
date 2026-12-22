@@ -17,6 +17,7 @@ class WorkoutScreen extends StatelessWidget {
 
   Future<void> _addExercise(BuildContext context) async {
     final provider = context.read<WorkoutProvider>();
+    final day = provider.selectedDate;
     final entry = await showModalBottomSheet<ExerciseEntry>(
       context: context,
       isScrollControlled: true,
@@ -25,7 +26,7 @@ class WorkoutScreen extends StatelessWidget {
       ),
     );
     if (entry == null) return;
-    await provider.addEntry(entry);
+    await provider.addEntry(entry, day: day);
   }
 
   @override
@@ -227,6 +228,9 @@ class _ExerciseCard extends StatelessWidget {
   Future<void> _delete(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    // Read up front: this card is gone if the day changes meanwhile.
+    final provider = context.read<WorkoutProvider>();
+    final day = provider.selectedDate;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -248,18 +252,21 @@ class _ExerciseCard extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true || !context.mounted) return;
-    await context.read<WorkoutProvider>().deleteEntry(entry.id);
+    if (confirmed != true) return;
+    await provider.deleteEntry(entry.id, day: day);
   }
 
   Future<void> _addSet(BuildContext context) async {
+    // Read up front: this card is gone if the day changes meanwhile.
+    final provider = context.read<WorkoutProvider>();
+    final day = provider.selectedDate;
     final set = await showModalBottomSheet<ExerciseSet>(
       context: context,
       isScrollControlled: true,
       builder: (_) => const _SetEditorSheet(),
     );
-    if (set == null || !context.mounted) return;
-    await context.read<WorkoutProvider>().addSet(entry.id, set);
+    if (set == null) return;
+    await provider.addSet(entry.id, set, day: day);
   }
 
   Future<void> _toggleSaved(BuildContext context) async {

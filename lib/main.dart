@@ -12,6 +12,7 @@ import 'screens/settings_screen.dart';
 import 'screens/stats_screen.dart';
 import 'screens/workout_screen.dart';
 import 'services/storage_service.dart';
+import 'widgets/day_change_watcher.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -144,7 +145,7 @@ class KaloriTakipApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const _MainNavigation(),
+      home: const DayChangeWatcher(child: _MainNavigation()),
     );
   }
 }

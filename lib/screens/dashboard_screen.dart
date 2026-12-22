@@ -521,6 +521,7 @@ class _MealTypeSection extends StatelessWidget {
     String mealId,
     AppLocalizations l10n,
   ) {
+    final day = provider.selectedDate;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -534,7 +535,7 @@ class _MealTypeSection extends StatelessWidget {
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              provider.deleteMeal(mealId);
+              provider.deleteMeal(mealId, day: day);
             },
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,

@@ -41,6 +41,10 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
   Map<String, double> _extraNutrients = {};
   final Map<String, DecimalController> _extraCtrl = {};
 
+  /// The day this form was opened on; it may no longer be the selected one
+  /// when the user saves after midnight.
+  late final DateTime _day;
+
   bool get _isEditing => widget.meal != null;
 
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
@@ -48,6 +52,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
   @override
   void initState() {
     super.initState();
+    _day = context.read<NutritionProvider>().selectedDate;
     final m = widget.meal;
     _nameCtrl = TextEditingController(text: m?.name ?? '');
     _caloriesCtrl = DecimalController(m?.calories);
@@ -248,9 +253,9 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
     );
 
     if (_isEditing) {
-      await provider.updateMeal(meal);
+      await provider.updateMeal(meal, day: _day);
     } else {
-      await provider.addMeal(meal);
+      await provider.addMeal(meal, day: _day);
     }
 
     // Editing a meal that already was a favorite never touches the library.
@@ -318,7 +323,10 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              context.read<NutritionProvider>().deleteMeal(widget.meal!.id);
+              context.read<NutritionProvider>().deleteMeal(
+                widget.meal!.id,
+                day: _day,
+              );
               Navigator.pop(context);
             },
             style: FilledButton.styleFrom(

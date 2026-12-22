@@ -6,20 +6,30 @@ import '../services/storage_service.dart';
 /// nutrition state, persisted under its own key.
 class WorkoutProvider extends ChangeNotifier {
   final StorageService _storage;
+  final DateTime Function() _clock;
 
-  WorkoutProvider({StorageService? storage})
-      : _storage = storage ?? StorageService();
+  WorkoutProvider({
+    StorageService? storage,
+    DateTime Function() clock = DateTime.now,
+  })  : _storage = storage ?? StorageService(),
+        _clock = clock {
+    _currentDay = _today();
+    _selectedDate = _currentDay;
+  }
 
   Map<String, List<ExerciseEntry>> _logs = {};
   List<SavedExercise> _savedExercises = [];
-  DateTime _selectedDate = _today();
+  late DateTime _selectedDate;
+
+  /// The day that counted as "today" at the last [refreshToday].
+  late DateTime _currentDay;
   bool _isLoading = true;
 
   bool get isLoading => _isLoading;
   DateTime get selectedDate => _selectedDate;
 
-  static DateTime _today() {
-    final now = DateTime.now();
+  DateTime _today() {
+    final now = _clock();
     return DateTime(now.year, now.month, now.day);
   }
 
@@ -38,6 +48,17 @@ class WorkoutProvider extends ChangeNotifier {
 
   void selectDate(DateTime date) {
     _selectedDate = DateTime(date.year, date.month, date.day);
+    notifyListeners();
+  }
+
+  /// Moves on to the new day if the date has changed since the last check. The
+  /// selection follows only when it was on the old "today"; a day the user
+  /// picked on purpose stays selected.
+  void refreshToday() {
+    final today = _today();
+    if (today == _currentDay) return;
+    if (_selectedDate == _currentDay) _selectedDate = today;
+    _currentDay = today;
     notifyListeners();
   }
 
@@ -124,15 +145,18 @@ class WorkoutProvider extends ChangeNotifier {
     ));
   }
 
-  Future<void> addEntry(ExerciseEntry entry) async {
-    final key = _dateKey(_selectedDate);
+  // Dialogs and sheets pass the [day] they were opened on: the selected date
+  // can move on at midnight while they are still open.
+
+  Future<void> addEntry(ExerciseEntry entry, {DateTime? day}) async {
+    final key = _dateKey(day ?? _selectedDate);
     _logs.putIfAbsent(key, () => []).add(entry);
     await _storage.saveExerciseLogs(_logs);
     notifyListeners();
   }
 
-  Future<void> updateEntry(ExerciseEntry entry) async {
-    final key = _dateKey(_selectedDate);
+  Future<void> updateEntry(ExerciseEntry entry, {DateTime? day}) async {
+    final key = _dateKey(day ?? _selectedDate);
     final list = _logs[key];
     if (list == null) return;
     final idx = list.indexWhere((e) => e.id == entry.id);
@@ -142,8 +166,8 @@ class WorkoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> deleteEntry(String entryId) async {
-    final key = _dateKey(_selectedDate);
+  Future<void> deleteEntry(String entryId, {DateTime? day}) async {
+    final key = _dateKey(day ?? _selectedDate);
     final list = _logs[key];
     if (list == null) return;
     list.removeWhere((e) => e.id == entryId);
@@ -152,8 +176,8 @@ class WorkoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addSet(String entryId, ExerciseSet set) async {
-    final key = _dateKey(_selectedDate);
+  Future<void> addSet(String entryId, ExerciseSet set, {DateTime? day}) async {
+    final key = _dateKey(day ?? _selectedDate);
     final list = _logs[key];
     if (list == null) return;
     final idx = list.indexWhere((e) => e.id == entryId);
@@ -163,8 +187,8 @@ class WorkoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> removeSet(String entryId, int setIndex) async {
-    final key = _dateKey(_selectedDate);
+  Future<void> removeSet(String entryId, int setIndex, {DateTime? day}) async {
+    final key = _dateKey(day ?? _selectedDate);
     final list = _logs[key];
     if (list == null) return;
     final idx = list.indexWhere((e) => e.id == entryId);

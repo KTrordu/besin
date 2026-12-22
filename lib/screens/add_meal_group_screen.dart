@@ -44,11 +44,16 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
   late TimeOfDay _mealTime;
   late List<MealItem> _items;
 
+  /// The day this form was opened on; it may no longer be the selected one
+  /// when the user saves after midnight.
+  late final DateTime _day;
+
   bool get _isEditing => widget.meal != null;
 
   @override
   void initState() {
     super.initState();
+    _day = context.read<NutritionProvider>().selectedDate;
     final m = widget.meal;
     _nameCtrl = TextEditingController(
       text: m?.name ?? widget.initialName ?? '',
@@ -159,9 +164,9 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
       mealType: _selectedType,
     );
     if (_isEditing) {
-      await provider.updateMeal(meal);
+      await provider.updateMeal(meal, day: _day);
     } else {
-      await provider.addMeal(meal);
+      await provider.addMeal(meal, day: _day);
     }
     if (mounted) Navigator.pop(context);
   }
@@ -181,7 +186,10 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              context.read<NutritionProvider>().deleteMeal(widget.meal!.id);
+              context.read<NutritionProvider>().deleteMeal(
+                widget.meal!.id,
+                day: _day,
+              );
               Navigator.pop(context);
             },
             style: FilledButton.styleFrom(

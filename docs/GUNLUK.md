@@ -9,6 +9,13 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-22 | Proje dokümanlarının ana kopyası repodaki `docs/` klasörü | Kodla birlikte sürümlenir, Claude ve Codex aynı kaynağı okur |
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 
+## 2026-12-23: P3, gün geçişi ve hedef (B-05, B-10)
+
+- Uygulama gece yarısında ve öne gelince yeni güne geçiyor, seriyi yeniden hesaplıyor. Bilerek seçilmiş başka bir gün değişmiyor.
+- Öğün, öğün grubu, tarif ve antrenman formları açıldıkları güne yazıyor; silme onayları da öyle.
+- Hedef değişikliği bugüne ve ileri tarihli kayıtlara yansıyor, geçmişe dokunmuyor.
+- Testler: `test/screens/day_change_test.dart`.
+
 ## 2026-12-23: P2, öğün düzenleme (B-07, B-08, B-09)
 
 - Favori öğünü düzenlemek kütüphaneye yazmıyor. Düzenlerken favori yeni açılırsa 1 porsiyon değeri yazılıyor.

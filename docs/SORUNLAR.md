@@ -12,12 +12,12 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-02 | Kritik | Tek bir bozuk kayıt uygulamayı açılmaz hale getiriyor | Açık |
 | B-03 | Kritik | AI özelliği commit edilmemiş, yalnızca bu bilgisayarda | Çözüldü (2026-12-23, a2bd76f) |
 | B-04 | Yüksek | Bazı alanlar virgüllü sayıyı kabul etmiyor | Çözüldü (2026-12-23, P1) |
-| B-05 | Yüksek | Gece yarısından sonra uygulama eski günde kalıyor | Açık |
+| B-05 | Yüksek | Gece yarısından sonra uygulama eski günde kalıyor | Çözüldü (2026-12-23, P3) |
 | B-06 | Yüksek | Düzenlerken miktar tek ondalığa yuvarlanıyor (0,25 -> 0,3) | Çözüldü (2026-12-23, P1) |
 | B-07 | Yüksek | Favori öğünü düzenlemek kayıtlı besinin porsiyon değerini bozuyor | Çözüldü (2026-12-23, P2) |
 | B-08 | Yüksek | Takibi kapalı makro, öğün düzenlenince sıfırlanıyor | Çözüldü (2026-12-23, P2) |
 | B-09 | Yüksek | Özel besin öğeleri miktarla çarpılmıyor | Çözüldü (2026-12-23, P2) |
-| B-10 | Yüksek | Hedef değişikliği, kaydı başlamış bugüne yansımıyor | Açık |
+| B-10 | Yüksek | Hedef değişikliği, kaydı başlamış bugüne yansımıyor | Çözüldü (2026-12-23, P3) |
 | B-11 | Orta | Bütün günler tek metin olarak saklanıyor | Açık |
 | B-12 | Orta | GitHub'dan çıkan iOS sürümünde AI yok, testler çalışmıyor | Açık |
 | B-13 | Orta | Öğün grubunda barkodun 100 g için olduğu söylenmiyor | Açık |

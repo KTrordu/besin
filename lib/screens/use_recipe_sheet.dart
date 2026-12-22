@@ -36,9 +36,13 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> {
   MealType _selectedType = MealType.breakfast;
   TimeOfDay _mealTime = TimeOfDay.now();
 
+  /// The day this sheet was opened on.
+  late final DateTime _day;
+
   @override
   void initState() {
     super.initState();
+    _day = context.read<NutritionProvider>().selectedDate;
     _qtyCtrls = [
       for (final ing in widget.recipe.ingredients)
         DecimalController(ing.quantity, formatQuantity),
@@ -126,7 +130,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> {
       mealTime: _mealTime,
       mealType: _selectedType,
     );
-    await context.read<NutritionProvider>().addMeal(meal);
+    await context.read<NutritionProvider>().addMeal(meal, day: _day);
     if (mounted) Navigator.pop(context);
   }
 

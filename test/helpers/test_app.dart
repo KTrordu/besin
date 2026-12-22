@@ -22,13 +22,15 @@ class TestApp {
   final WorkoutProvider workout;
 
   /// Call `SharedPreferences.setMockInitialValues` before this.
-  static Future<TestApp> create() async {
+  static Future<TestApp> create({
+    DateTime Function() clock = DateTime.now,
+  }) async {
     final storage = StorageService();
     final app = TestApp._(
       storage,
-      NutritionProvider(storage: storage),
+      NutritionProvider(storage: storage, clock: clock),
       FoodLibraryProvider(storage: storage),
-      WorkoutProvider(storage: storage),
+      WorkoutProvider(storage: storage, clock: clock),
     );
     await app.nutrition.init();
     await app.library.init();
