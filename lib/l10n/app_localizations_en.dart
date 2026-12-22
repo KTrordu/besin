@@ -826,4 +826,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String setsCount(int count) {
     return '$count sets';
   }
+
+  @override
+  String get aiFillTitle => 'Fill with AI';
+
+  @override
+  String get aiFillSubtitle => 'Describe or photograph your food';
+
+  @override
+  String get aiPromptHint => 'e.g. 2 eggs, 1 slice of white cheese, 1 simit';
+
+  @override
+  String get aiPromptHintWithImage =>
+      'Optional note (e.g. half portion, ~200 g)';
+
+  @override
+  String get aiCamera => 'Camera';
+
+  @override
+  String get aiGallery => 'Gallery';
+
+  @override
+  String get aiAnalyze => 'Analyze';
+
+  @override
+  String get aiAnalyzing => 'Analyzing…';
+
+  @override
+  String get aiEstimateBanner =>
+      '🤖 AI estimate: values are approximate. Check them before saving.';
+
+  @override
+  String get aiPromptEmpty => 'Write a description or add a photo.';
+
+  @override
+  String get aiNotFood =>
+      'No food was recognized. Try a clearer photo or add a description.';
+
+  @override
+  String get aiRateLimited =>
+      'Too many requests. Please try again in a minute.';
+
+  @override
+  String get aiServiceError =>
+      'The AI service is not responding right now. Please try again later.';
+
+  @override
+  String get aiImagePickFailed =>
+      'Couldn\'t get the photo. Check camera and photo permissions.';
+
+  @override
+  String aiItemsAdded(int count) {
+    return '$count items added. Review them before saving.';
+  }
 }

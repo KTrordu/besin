@@ -6,7 +6,9 @@ import '../models/meal.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
+import '../services/ai_food_service.dart';
 import '../services/open_food_facts_service.dart';
+import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 
@@ -84,6 +86,34 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
         _items.add(result);
       }
     });
+  }
+
+  // Appends the recognized foods as items so the prompt can be run several
+  // times; the user reviews them and saves manually.
+  void _fillFromAi(AiFoodEstimate estimate) {
+    final l10n = AppLocalizations.of(context)!;
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    setState(() {
+      if (_nameCtrl.text.trim().isEmpty) _nameCtrl.text = estimate.name;
+      if (estimate.mealType != null) _selectedType = estimate.mealType!;
+      for (var i = 0; i < estimate.items.length; i++) {
+        final it = estimate.items[i];
+        _items.add(
+          MealItem(
+            id: 'item_${ts}_$i',
+            name: it.name,
+            calories: it.calories,
+            protein: it.protein,
+            carbs: it.carbs,
+            fat: it.fat,
+            quantity: it.quantity,
+          ),
+        );
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.aiItemsAdded(estimate.items.length))),
+    );
   }
 
   Future<void> _pickFromLibrary() async {
@@ -185,6 +215,10 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (AiFoodService.isConfigured) ...[
+            AiPromptCard(mode: AiFoodMode.group, onResult: _fillFromAi),
+            const SizedBox(height: 16),
+          ],
           TextField(
             controller: _nameCtrl,
             textCapitalization: TextCapitalization.sentences,

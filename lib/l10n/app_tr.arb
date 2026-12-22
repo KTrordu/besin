@@ -269,5 +269,20 @@
   "saveExerciseTooltip": "Egzersizi kaydet",
   "unsaveExerciseTooltip": "Kayıtlılardan kaldır",
   "exerciseSavedSnack": "Egzersiz kaydedildi",
-  "setsCount": "{count} set"
+  "setsCount": "{count} set",
+  "aiFillTitle": "AI ile doldur",
+  "aiFillSubtitle": "Yediğini yaz veya fotoğrafını çek",
+  "aiPromptHint": "örn. 2 yumurta, 1 dilim beyaz peynir, 1 simit",
+  "aiPromptHintWithImage": "İsteğe bağlı not (örn. yarım porsiyon, ~200 g)",
+  "aiCamera": "Kamera",
+  "aiGallery": "Galeri",
+  "aiAnalyze": "Analiz et",
+  "aiAnalyzing": "Analiz ediliyor…",
+  "aiEstimateBanner": "🤖 AI tahmini: değerler yaklaşıktır. Kaydetmeden önce kontrol edin.",
+  "aiPromptEmpty": "Bir açıklama yazın veya fotoğraf ekleyin.",
+  "aiNotFood": "Yiyecek tanınamadı. Daha net bir fotoğraf deneyin veya açıklama ekleyin.",
+  "aiRateLimited": "Çok fazla istek gönderildi. Bir dakika sonra tekrar deneyin.",
+  "aiServiceError": "AI servisi şu an yanıt vermiyor. Daha sonra tekrar deneyin.",
+  "aiImagePickFailed": "Fotoğraf alınamadı. Kamera ve fotoğraf izinlerini kontrol edin.",
+  "aiItemsAdded": "{count} besin eklendi. Kaydetmeden önce kontrol edin."
 }

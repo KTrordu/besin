@@ -835,4 +835,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String setsCount(int count) {
     return '$count séries';
   }
+
+  @override
+  String get aiFillTitle => 'Remplir avec l\'IA';
+
+  @override
+  String get aiFillSubtitle => 'Décrivez ou photographiez votre repas';
+
+  @override
+  String get aiPromptHint => 'ex. 2 œufs, 1 tranche de fromage blanc, 1 simit';
+
+  @override
+  String get aiPromptHintWithImage =>
+      'Note facultative (ex. demi-portion, ~200 g)';
+
+  @override
+  String get aiCamera => 'Appareil photo';
+
+  @override
+  String get aiGallery => 'Galerie';
+
+  @override
+  String get aiAnalyze => 'Analyser';
+
+  @override
+  String get aiAnalyzing => 'Analyse en cours…';
+
+  @override
+  String get aiEstimateBanner =>
+      '🤖 Estimation IA : les valeurs sont approximatives. Vérifiez-les avant d\'enregistrer.';
+
+  @override
+  String get aiPromptEmpty => 'Écrivez une description ou ajoutez une photo.';
+
+  @override
+  String get aiNotFood =>
+      'Aucun aliment reconnu. Essayez une photo plus nette ou ajoutez une description.';
+
+  @override
+  String get aiRateLimited => 'Trop de requêtes. Réessayez dans une minute.';
+
+  @override
+  String get aiServiceError =>
+      'Le service IA ne répond pas pour le moment. Réessayez plus tard.';
+
+  @override
+  String get aiImagePickFailed =>
+      'Impossible d\'obtenir la photo. Vérifiez les autorisations appareil photo et photos.';
+
+  @override
+  String aiItemsAdded(int count) {
+    return '$count aliments ajoutés. Vérifiez-les avant d\'enregistrer.';
+  }
 }

@@ -269,5 +269,20 @@
   "saveExerciseTooltip": "Guardar ejercicio",
   "unsaveExerciseTooltip": "Quitar de guardados",
   "exerciseSavedSnack": "Ejercicio guardado",
-  "setsCount": "{count} series"
+  "setsCount": "{count} series",
+  "aiFillTitle": "Rellenar con IA",
+  "aiFillSubtitle": "Describe o fotografía tu comida",
+  "aiPromptHint": "p. ej. 2 huevos, 1 loncha de queso blanco, 1 simit",
+  "aiPromptHintWithImage": "Nota opcional (p. ej. media porción, ~200 g)",
+  "aiCamera": "Cámara",
+  "aiGallery": "Galería",
+  "aiAnalyze": "Analizar",
+  "aiAnalyzing": "Analizando…",
+  "aiEstimateBanner": "🤖 Estimación de IA: los valores son aproximados. Revísalos antes de guardar.",
+  "aiPromptEmpty": "Escribe una descripción o añade una foto.",
+  "aiNotFood": "No se reconoció ningún alimento. Prueba con una foto más clara o añade una descripción.",
+  "aiRateLimited": "Demasiadas solicitudes. Inténtalo de nuevo en un minuto.",
+  "aiServiceError": "El servicio de IA no responde ahora. Inténtalo más tarde.",
+  "aiImagePickFailed": "No se pudo obtener la foto. Revisa los permisos de cámara y fotos.",
+  "aiItemsAdded": "{count} alimentos añadidos. Revísalos antes de guardar."
 }

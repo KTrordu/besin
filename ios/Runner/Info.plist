@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera access is required to scan barcodes.</string>
+	<string>Camera access is required to scan barcodes and photograph meals for AI estimates.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Photo library access lets you pick a meal photo for AI estimates.</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

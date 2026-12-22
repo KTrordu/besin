@@ -269,5 +269,20 @@
   "saveExerciseTooltip": "Übung speichern",
   "unsaveExerciseTooltip": "Aus Gespeicherten entfernen",
   "exerciseSavedSnack": "Übung gespeichert",
-  "setsCount": "{count} Sätze"
+  "setsCount": "{count} Sätze",
+  "aiFillTitle": "Mit KI ausfüllen",
+  "aiFillSubtitle": "Beschreibe oder fotografiere dein Essen",
+  "aiPromptHint": "z. B. 2 Eier, 1 Scheibe Weißkäse, 1 Simit",
+  "aiPromptHintWithImage": "Optionale Notiz (z. B. halbe Portion, ~200 g)",
+  "aiCamera": "Kamera",
+  "aiGallery": "Galerie",
+  "aiAnalyze": "Analysieren",
+  "aiAnalyzing": "Wird analysiert…",
+  "aiEstimateBanner": "🤖 KI-Schätzung: Die Werte sind ungefähr. Vor dem Speichern prüfen.",
+  "aiPromptEmpty": "Schreibe eine Beschreibung oder füge ein Foto hinzu.",
+  "aiNotFood": "Kein Essen erkannt. Versuche ein klareres Foto oder füge eine Beschreibung hinzu.",
+  "aiRateLimited": "Zu viele Anfragen. Bitte in einer Minute erneut versuchen.",
+  "aiServiceError": "Der KI-Dienst antwortet gerade nicht. Bitte später erneut versuchen.",
+  "aiImagePickFailed": "Foto konnte nicht geladen werden. Kamera- und Fotoberechtigungen prüfen.",
+  "aiItemsAdded": "{count} Lebensmittel hinzugefügt. Vor dem Speichern prüfen."
 }

@@ -829,4 +829,58 @@ class AppLocalizationsDe extends AppLocalizations {
   String setsCount(int count) {
     return '$count Sätze';
   }
+
+  @override
+  String get aiFillTitle => 'Mit KI ausfüllen';
+
+  @override
+  String get aiFillSubtitle => 'Beschreibe oder fotografiere dein Essen';
+
+  @override
+  String get aiPromptHint => 'z. B. 2 Eier, 1 Scheibe Weißkäse, 1 Simit';
+
+  @override
+  String get aiPromptHintWithImage =>
+      'Optionale Notiz (z. B. halbe Portion, ~200 g)';
+
+  @override
+  String get aiCamera => 'Kamera';
+
+  @override
+  String get aiGallery => 'Galerie';
+
+  @override
+  String get aiAnalyze => 'Analysieren';
+
+  @override
+  String get aiAnalyzing => 'Wird analysiert…';
+
+  @override
+  String get aiEstimateBanner =>
+      '🤖 KI-Schätzung: Die Werte sind ungefähr. Vor dem Speichern prüfen.';
+
+  @override
+  String get aiPromptEmpty =>
+      'Schreibe eine Beschreibung oder füge ein Foto hinzu.';
+
+  @override
+  String get aiNotFood =>
+      'Kein Essen erkannt. Versuche ein klareres Foto oder füge eine Beschreibung hinzu.';
+
+  @override
+  String get aiRateLimited =>
+      'Zu viele Anfragen. Bitte in einer Minute erneut versuchen.';
+
+  @override
+  String get aiServiceError =>
+      'Der KI-Dienst antwortet gerade nicht. Bitte später erneut versuchen.';
+
+  @override
+  String get aiImagePickFailed =>
+      'Foto konnte nicht geladen werden. Kamera- und Fotoberechtigungen prüfen.';
+
+  @override
+  String aiItemsAdded(int count) {
+    return '$count Lebensmittel hinzugefügt. Vor dem Speichern prüfen.';
+  }
 }

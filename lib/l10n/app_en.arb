@@ -440,5 +440,27 @@
         "type": "int"
       }
     }
+  },
+  "aiFillTitle": "Fill with AI",
+  "aiFillSubtitle": "Describe or photograph your food",
+  "aiPromptHint": "e.g. 2 eggs, 1 slice of white cheese, 1 simit",
+  "aiPromptHintWithImage": "Optional note (e.g. half portion, ~200 g)",
+  "aiCamera": "Camera",
+  "aiGallery": "Gallery",
+  "aiAnalyze": "Analyze",
+  "aiAnalyzing": "Analyzing…",
+  "aiEstimateBanner": "🤖 AI estimate: values are approximate. Check them before saving.",
+  "aiPromptEmpty": "Write a description or add a photo.",
+  "aiNotFood": "No food was recognized. Try a clearer photo or add a description.",
+  "aiRateLimited": "Too many requests. Please try again in a minute.",
+  "aiServiceError": "The AI service is not responding right now. Please try again later.",
+  "aiImagePickFailed": "Couldn't get the photo. Check camera and photo permissions.",
+  "aiItemsAdded": "{count} items added. Review them before saving.",
+  "@aiItemsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

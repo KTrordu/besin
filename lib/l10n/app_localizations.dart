@@ -1599,6 +1599,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} sets'**
   String setsCount(int count);
+
+  /// No description provided for @aiFillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill with AI'**
+  String get aiFillTitle;
+
+  /// No description provided for @aiFillSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe or photograph your food'**
+  String get aiFillSubtitle;
+
+  /// No description provided for @aiPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2 eggs, 1 slice of white cheese, 1 simit'**
+  String get aiPromptHint;
+
+  /// No description provided for @aiPromptHintWithImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note (e.g. half portion, ~200 g)'**
+  String get aiPromptHintWithImage;
+
+  /// No description provided for @aiCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get aiCamera;
+
+  /// No description provided for @aiGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get aiGallery;
+
+  /// No description provided for @aiAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze'**
+  String get aiAnalyze;
+
+  /// No description provided for @aiAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing…'**
+  String get aiAnalyzing;
+
+  /// No description provided for @aiEstimateBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'🤖 AI estimate: values are approximate. Check them before saving.'**
+  String get aiEstimateBanner;
+
+  /// No description provided for @aiPromptEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a description or add a photo.'**
+  String get aiPromptEmpty;
+
+  /// No description provided for @aiNotFood.
+  ///
+  /// In en, this message translates to:
+  /// **'No food was recognized. Try a clearer photo or add a description.'**
+  String get aiNotFood;
+
+  /// No description provided for @aiRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again in a minute.'**
+  String get aiRateLimited;
+
+  /// No description provided for @aiServiceError.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI service is not responding right now. Please try again later.'**
+  String get aiServiceError;
+
+  /// No description provided for @aiImagePickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get the photo. Check camera and photo permissions.'**
+  String get aiImagePickFailed;
+
+  /// No description provided for @aiItemsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items added. Review them before saving.'**
+  String aiItemsAdded(int count);
 }
 
 class _AppLocalizationsDelegate

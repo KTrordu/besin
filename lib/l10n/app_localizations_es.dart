@@ -833,4 +833,58 @@ class AppLocalizationsEs extends AppLocalizations {
   String setsCount(int count) {
     return '$count series';
   }
+
+  @override
+  String get aiFillTitle => 'Rellenar con IA';
+
+  @override
+  String get aiFillSubtitle => 'Describe o fotografía tu comida';
+
+  @override
+  String get aiPromptHint =>
+      'p. ej. 2 huevos, 1 loncha de queso blanco, 1 simit';
+
+  @override
+  String get aiPromptHintWithImage =>
+      'Nota opcional (p. ej. media porción, ~200 g)';
+
+  @override
+  String get aiCamera => 'Cámara';
+
+  @override
+  String get aiGallery => 'Galería';
+
+  @override
+  String get aiAnalyze => 'Analizar';
+
+  @override
+  String get aiAnalyzing => 'Analizando…';
+
+  @override
+  String get aiEstimateBanner =>
+      '🤖 Estimación de IA: los valores son aproximados. Revísalos antes de guardar.';
+
+  @override
+  String get aiPromptEmpty => 'Escribe una descripción o añade una foto.';
+
+  @override
+  String get aiNotFood =>
+      'No se reconoció ningún alimento. Prueba con una foto más clara o añade una descripción.';
+
+  @override
+  String get aiRateLimited =>
+      'Demasiadas solicitudes. Inténtalo de nuevo en un minuto.';
+
+  @override
+  String get aiServiceError =>
+      'El servicio de IA no responde ahora. Inténtalo más tarde.';
+
+  @override
+  String get aiImagePickFailed =>
+      'No se pudo obtener la foto. Revisa los permisos de cámara y fotos.';
+
+  @override
+  String aiItemsAdded(int count) {
+    return '$count alimentos añadidos. Revísalos antes de guardar.';
+  }
 }

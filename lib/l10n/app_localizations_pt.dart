@@ -830,4 +830,56 @@ class AppLocalizationsPt extends AppLocalizations {
   String setsCount(int count) {
     return '$count séries';
   }
+
+  @override
+  String get aiFillTitle => 'Preencher com IA';
+
+  @override
+  String get aiFillSubtitle => 'Descreva ou fotografe sua comida';
+
+  @override
+  String get aiPromptHint => 'ex. 2 ovos, 1 fatia de queijo branco, 1 simit';
+
+  @override
+  String get aiPromptHintWithImage => 'Nota opcional (ex. meia porção, ~200 g)';
+
+  @override
+  String get aiCamera => 'Câmera';
+
+  @override
+  String get aiGallery => 'Galeria';
+
+  @override
+  String get aiAnalyze => 'Analisar';
+
+  @override
+  String get aiAnalyzing => 'Analisando…';
+
+  @override
+  String get aiEstimateBanner =>
+      '🤖 Estimativa da IA: os valores são aproximados. Confira antes de salvar.';
+
+  @override
+  String get aiPromptEmpty => 'Escreva uma descrição ou adicione uma foto.';
+
+  @override
+  String get aiNotFood =>
+      'Nenhum alimento reconhecido. Tente uma foto mais nítida ou adicione uma descrição.';
+
+  @override
+  String get aiRateLimited =>
+      'Muitas solicitações. Tente novamente em um minuto.';
+
+  @override
+  String get aiServiceError =>
+      'O serviço de IA não está respondendo agora. Tente mais tarde.';
+
+  @override
+  String get aiImagePickFailed =>
+      'Não foi possível obter a foto. Verifique as permissões de câmera e fotos.';
+
+  @override
+  String aiItemsAdded(int count) {
+    return '$count alimentos adicionados. Confira antes de salvar.';
+  }
 }

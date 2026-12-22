@@ -6,7 +6,9 @@ import '../models/meal.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
+import '../services/ai_food_service.dart';
 import '../services/open_food_facts_service.dart';
+import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 
@@ -112,6 +114,21 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
             ? val.toStringAsFixed(1)
             : '';
       }
+    });
+  }
+
+  // Only fills the form; the user reviews the values and saves manually.
+  void _fillFromAi(AiFoodEstimate estimate) {
+    setState(() {
+      _nameCtrl.text = estimate.name;
+      _caloriesCtrl.text = estimate.totalCalories.toStringAsFixed(0);
+      _proteinCtrl.text = estimate.totalProtein.toStringAsFixed(1);
+      _carbsCtrl.text = estimate.totalCarbs.toStringAsFixed(1);
+      _fatCtrl.text = estimate.totalFat.toStringAsFixed(1);
+      _quantityCtrl.text = '1';
+      if (estimate.mealType != null) _selectedType = estimate.mealType!;
+      _barcode = null;
+      _scanReferenceInfo = _l10n.aiEstimateBanner;
     });
   }
 
@@ -366,6 +383,11 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
                   onTap: _pickFromLibrary,
                 ),
               ),
+              const SizedBox(height: 8),
+            ],
+
+            if (!_isEditing && AiFoodService.isConfigured) ...[
+              AiPromptCard(mode: AiFoodMode.single, onResult: _fillFromAi),
               const SizedBox(height: 8),
             ],
 

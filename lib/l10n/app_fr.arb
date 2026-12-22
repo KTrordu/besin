@@ -269,5 +269,20 @@
   "saveExerciseTooltip": "Enregistrer l'exercice",
   "unsaveExerciseTooltip": "Retirer des enregistrés",
   "exerciseSavedSnack": "Exercice enregistré",
-  "setsCount": "{count} séries"
+  "setsCount": "{count} séries",
+  "aiFillTitle": "Remplir avec l'IA",
+  "aiFillSubtitle": "Décrivez ou photographiez votre repas",
+  "aiPromptHint": "ex. 2 œufs, 1 tranche de fromage blanc, 1 simit",
+  "aiPromptHintWithImage": "Note facultative (ex. demi-portion, ~200 g)",
+  "aiCamera": "Appareil photo",
+  "aiGallery": "Galerie",
+  "aiAnalyze": "Analyser",
+  "aiAnalyzing": "Analyse en cours…",
+  "aiEstimateBanner": "🤖 Estimation IA : les valeurs sont approximatives. Vérifiez-les avant d'enregistrer.",
+  "aiPromptEmpty": "Écrivez une description ou ajoutez une photo.",
+  "aiNotFood": "Aucun aliment reconnu. Essayez une photo plus nette ou ajoutez une description.",
+  "aiRateLimited": "Trop de requêtes. Réessayez dans une minute.",
+  "aiServiceError": "Le service IA ne répond pas pour le moment. Réessayez plus tard.",
+  "aiImagePickFailed": "Impossible d'obtenir la photo. Vérifiez les autorisations appareil photo et photos.",
+  "aiItemsAdded": "{count} aliments ajoutés. Vérifiez-les avant d'enregistrer."
 }

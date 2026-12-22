@@ -826,4 +826,57 @@ class AppLocalizationsTr extends AppLocalizations {
   String setsCount(int count) {
     return '$count set';
   }
+
+  @override
+  String get aiFillTitle => 'AI ile doldur';
+
+  @override
+  String get aiFillSubtitle => 'Yediğini yaz veya fotoğrafını çek';
+
+  @override
+  String get aiPromptHint => 'örn. 2 yumurta, 1 dilim beyaz peynir, 1 simit';
+
+  @override
+  String get aiPromptHintWithImage =>
+      'İsteğe bağlı not (örn. yarım porsiyon, ~200 g)';
+
+  @override
+  String get aiCamera => 'Kamera';
+
+  @override
+  String get aiGallery => 'Galeri';
+
+  @override
+  String get aiAnalyze => 'Analiz et';
+
+  @override
+  String get aiAnalyzing => 'Analiz ediliyor…';
+
+  @override
+  String get aiEstimateBanner =>
+      '🤖 AI tahmini: değerler yaklaşıktır. Kaydetmeden önce kontrol edin.';
+
+  @override
+  String get aiPromptEmpty => 'Bir açıklama yazın veya fotoğraf ekleyin.';
+
+  @override
+  String get aiNotFood =>
+      'Yiyecek tanınamadı. Daha net bir fotoğraf deneyin veya açıklama ekleyin.';
+
+  @override
+  String get aiRateLimited =>
+      'Çok fazla istek gönderildi. Bir dakika sonra tekrar deneyin.';
+
+  @override
+  String get aiServiceError =>
+      'AI servisi şu an yanıt vermiyor. Daha sonra tekrar deneyin.';
+
+  @override
+  String get aiImagePickFailed =>
+      'Fotoğraf alınamadı. Kamera ve fotoğraf izinlerini kontrol edin.';
+
+  @override
+  String aiItemsAdded(int count) {
+    return '$count besin eklendi. Kaydetmeden önce kontrol edin.';
+  }
 }
