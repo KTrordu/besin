@@ -9,6 +9,7 @@ import '../models/daily_log.dart';
 import '../models/weight_log.dart';
 import '../providers/nutrition_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/number_input.dart';
 
 // ── Selector shouldRebuild helpers ────────────────
 // Each returns true only when its relevant fields changed, so widgets that
@@ -599,6 +600,13 @@ class _Legend extends StatelessWidget {
 // Weight Line Chart
 // ──────────────────────────────────────────────────
 
+/// Calendar days from [a] to [b], unaffected by daylight saving time.
+int _daysBetween(DateTime a, DateTime b) => DateTime.utc(
+  b.year,
+  b.month,
+  b.day,
+).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+
 class _WeightLineChart extends StatelessWidget {
   const _WeightLineChart({required this.logs});
 
@@ -611,12 +619,20 @@ class _WeightLineChart extends StatelessWidget {
 
     double minY = double.infinity;
     double maxY = double.negativeInfinity;
-    final spots = logs.asMap().entries.map((e) {
-      final w = e.value.weightKg;
+    // The horizontal axis counts days from the first weight, so gaps between
+    // measurements stay visible.
+    final first = logs.first.date;
+    final spots = logs.map((log) {
+      final w = log.weightKg;
       if (w < minY) minY = w;
       if (w > maxY) maxY = w;
-      return FlSpot(e.key.toDouble(), w);
+      return FlSpot(_daysBetween(first, log.date).toDouble(), w);
     }).toList();
+    final span = _daysBetween(first, logs.last.date);
+    final labelEvery = (span / 4).ceil().clamp(1, span + 1);
+    final labelFormat = DateFormat(
+      first.year == logs.last.date.year ? 'dd/MM' : 'dd/MM/yy',
+    );
 
     final padding = (maxY - minY) < 1 ? 2.0 : (maxY - minY) * 0.15;
     final chartMinY = (minY - padding).floorToDouble();
@@ -633,9 +649,8 @@ class _WeightLineChart extends StatelessWidget {
               maxY: chartMaxY,
               lineBarsData: [
                 LineChartBarData(
+                  // Not curved: with uneven gaps the curve would overshoot.
                   spots: spots,
-                  isCurved: true,
-                  curveSmoothness: 0.3,
                   color: cs.primary,
                   barWidth: 2.5,
                   dotData: FlDotData(
@@ -683,17 +698,18 @@ class _WeightLineChart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 28,
+                    interval: labelEvery.toDouble(),
                     getTitlesWidget: (value, _) {
-                      final idx = value.toInt();
-                      if (idx < 0 || idx >= logs.length) {
-                        return const SizedBox();
-                      }
-                      final every = (logs.length / 5).ceil().clamp(1, 99);
-                      if (idx % every != 0) return const SizedBox();
+                      final day = value.round();
+                      // The chart also asks for its last day, which could
+                      // overlap the label before it.
+                      if (day % labelEvery != 0) return const SizedBox();
                       return Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          DateFormat('dd/MM').format(logs[idx].date),
+                          labelFormat.format(
+                            DateTime(first.year, first.month, first.day + day),
+                          ),
                           style: TextStyle(
                             fontSize: scaler.scale(9), // D-2
                             color: cs.onSurfaceVariant,
@@ -709,7 +725,8 @@ class _WeightLineChart extends StatelessWidget {
                   getTooltipItems: (spots) => spots
                       .map(
                         (s) => LineTooltipItem(
-                          '${s.y.toStringAsFixed(1)} kg',
+                          '${DateFormat('dd/MM/yy').format(logs[s.spotIndex].date)}\n'
+                          '${formatNutrient(s.y)} kg',
                           TextStyle(
                             color: cs.onSurface,
                             fontWeight: FontWeight.bold,

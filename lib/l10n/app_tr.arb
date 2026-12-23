@@ -290,5 +290,19 @@
   "initErrorBody": "Verileriniz okunamadı ama silinmedi. Uygulamayı kaldırmayın ve verilerini temizlemeyin. Ham veriyi dışa aktarıp dosyayı güvenli bir yerde saklayın.",
   "exportRawData": "Ham veriyi dışa aktar",
   "damagedRecordsTitle": "Bazı kayıtlar okunamadı",
-  "damagedRecordsBody": "{count} bozuk kayıt atlandı, geri kalan her şey yüklendi. Bozuk kayıtların ham hali saklanıyor ve JSON yedeklerinize ekleniyor."
+  "damagedRecordsBody": "{count} bozuk kayıt atlandı, geri kalan her şey yüklendi. Bozuk kayıtların ham hali saklanıyor ve JSON yedeklerinize ekleniyor.",
+  "weightHistory": "Kilo Geçmişi",
+  "addWeight": "Kilo Ekle",
+  "editWeight": "Kiloyu Düzenle",
+  "bodyWeightKg": "Kilo (kg)",
+  "weightDayTaken": "Bu günün kilo kaydı var. Kaydederseniz yerine yenisi yazılır.",
+  "deleteWeight": "Kilo Kaydını Sil",
+  "deleteWeightConfirm": "{date} tarihli kilo kaydı silinecek.",
+  "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

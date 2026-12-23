@@ -902,4 +902,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String damagedRecordsBody(int count) {
     return '$count bozuk kayıt atlandı, geri kalan her şey yüklendi. Bozuk kayıtların ham hali saklanıyor ve JSON yedeklerinize ekleniyor.';
   }
+
+  @override
+  String get weightHistory => 'Kilo Geçmişi';
+
+  @override
+  String get addWeight => 'Kilo Ekle';
+
+  @override
+  String get editWeight => 'Kiloyu Düzenle';
+
+  @override
+  String get bodyWeightKg => 'Kilo (kg)';
+
+  @override
+  String get weightDayTaken =>
+      'Bu günün kilo kaydı var. Kaydederseniz yerine yenisi yazılır.';
+
+  @override
+  String get deleteWeight => 'Kilo Kaydını Sil';
+
+  @override
+  String deleteWeightConfirm(String date) {
+    return '$date tarihli kilo kaydı silinecek.';
+  }
 }

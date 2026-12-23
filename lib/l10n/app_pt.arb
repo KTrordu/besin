@@ -290,5 +290,19 @@
   "initErrorBody": "Não foi possível ler seus dados, mas eles não foram apagados. Não desinstale o aplicativo nem limpe os dados dele. Exporte os dados brutos e guarde o arquivo em um lugar seguro.",
   "exportRawData": "Exportar dados brutos",
   "damagedRecordsTitle": "Alguns registros não puderam ser lidos",
-  "damagedRecordsBody": "Registros danificados ignorados: {count}. Todo o resto foi carregado. A forma original deles é mantida e incluída nos seus backups JSON."
+  "damagedRecordsBody": "Registros danificados ignorados: {count}. Todo o resto foi carregado. A forma original deles é mantida e incluída nos seus backups JSON.",
+  "weightHistory": "Histórico de peso",
+  "addWeight": "Adicionar peso",
+  "editWeight": "Editar peso",
+  "bodyWeightKg": "Peso corporal (kg)",
+  "weightDayTaken": "Este dia já tem um peso. Ao salvar, ele será substituído.",
+  "deleteWeight": "Excluir peso",
+  "deleteWeightConfirm": "O peso de {date} será excluído.",
+  "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

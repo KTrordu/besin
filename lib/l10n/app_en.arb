@@ -475,5 +475,19 @@
         "type": "int"
       }
     }
+  },
+  "weightHistory": "Weight History",
+  "addWeight": "Add Weight",
+  "editWeight": "Edit Weight",
+  "bodyWeightKg": "Body weight (kg)",
+  "weightDayTaken": "This day already has a weight. Saving replaces it.",
+  "deleteWeight": "Delete Weight",
+  "deleteWeightConfirm": "The weight for {date} will be deleted.",
+  "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

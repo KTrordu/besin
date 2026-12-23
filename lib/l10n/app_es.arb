@@ -290,5 +290,19 @@
   "initErrorBody": "No se pudieron leer tus datos, pero no se han borrado. No desinstales la aplicación ni borres sus datos. Exporta los datos sin procesar y guarda el archivo en un lugar seguro.",
   "exportRawData": "Exportar datos sin procesar",
   "damagedRecordsTitle": "No se pudieron leer algunos registros",
-  "damagedRecordsBody": "Registros dañados omitidos: {count}. Todo lo demás se cargó. Su forma original se conserva y se incluye en tus copias JSON."
+  "damagedRecordsBody": "Registros dañados omitidos: {count}. Todo lo demás se cargó. Su forma original se conserva y se incluye en tus copias JSON.",
+  "weightHistory": "Historial de peso",
+  "addWeight": "Añadir peso",
+  "editWeight": "Editar peso",
+  "bodyWeightKg": "Peso corporal (kg)",
+  "weightDayTaken": "Este día ya tiene un peso. Al guardar se reemplazará.",
+  "deleteWeight": "Eliminar peso",
+  "deleteWeightConfirm": "Se eliminará el peso del {date}.",
+  "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

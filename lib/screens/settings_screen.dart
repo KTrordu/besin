@@ -16,6 +16,7 @@ import '../providers/workout_provider.dart';
 import '../services/storage_service.dart' show BackupTooNewException;
 import '../theme/app_colors.dart';
 import '../utils/number_input.dart';
+import 'weight_history_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -310,6 +311,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
+  Future<void> _openWeightHistory() async {
+    final provider = context.read<NutritionProvider>();
+    double? latest() => provider.weightLogs.lastOrNull?.weightKg;
+    final before = latest();
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const WeightHistoryScreen()),
+    );
+    if (mounted && latest() != before) _weightCtrl.number = latest();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -390,6 +402,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _WeightCard(
                       controller: _weightCtrl,
                       onSave: _saveWeight,
+                      onOpenHistory: _openWeightHistory,
                       saved: _weightSaved,
                       provider: context.watch<NutritionProvider>(),
                     ),
@@ -742,12 +755,14 @@ class _WeightCard extends StatelessWidget {
   const _WeightCard({
     required this.controller,
     required this.onSave,
+    required this.onOpenHistory,
     required this.saved,
     required this.provider,
   });
 
   final TextEditingController controller;
   final VoidCallback onSave;
+  final VoidCallback onOpenHistory;
   final bool saved;
   final NutritionProvider provider;
 
@@ -815,6 +830,15 @@ class _WeightCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: onOpenHistory,
+            icon: const Icon(Icons.history),
+            label: Text(l10n.weightHistory),
+          ),
         ),
       ],
     );

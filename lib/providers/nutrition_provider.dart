@@ -42,6 +42,7 @@ class NutritionProvider extends ChangeNotifier {
   // ── Getters ───────────────────────────────────
 
   bool get isLoading => _isLoading;
+  DateTime get today => _today();
   DateTime get selectedDate => _selectedDate;
   DailyGoals get defaultGoals => _defaultGoals;
   StreakData get streakData => _streakData;
@@ -162,7 +163,7 @@ class NutritionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Goals & Weight ────────────────────────────
+  // ── Goals ─────────────────────────────────────
 
   /// Changes the goals from today on. Every logged day carries its own copy of
   /// the goals; past days keep theirs.
@@ -267,16 +268,32 @@ class NutritionProvider extends ChangeNotifier {
   Future<void> importBackup(String jsonString) =>
       _storage.importDataFromJson(jsonString);
 
-  Future<void> addOrUpdateWeight(double weightKg) async {
-    final todayKey = _dateKey(_today());
-    final idx = _weightLogs.indexWhere((w) => _dateKey(w.date) == todayKey);
-    final entry = WeightLog(date: _today(), weightKg: weightKg);
-    if (idx >= 0) {
-      _weightLogs[idx] = entry;
-    } else {
-      _weightLogs.add(entry);
-    }
-    _weightLogs.sort((a, b) => a.date.compareTo(b.date));
+  // ── Weight ────────────────────────────────────
+
+  Future<void> addOrUpdateWeight(double weightKg) =>
+      saveWeight(weightKg, day: _today());
+
+  /// Stores the weight of [day]; a day has at most one. [replacing] is the day
+  /// the record was on before, when an edit moves it.
+  Future<void> saveWeight(
+    double weightKg, {
+    required DateTime day,
+    DateTime? replacing,
+  }) async {
+    final date = DateTime(day.year, day.month, day.day);
+    final replaced = {_dateKey(date), if (replacing != null) _dateKey(replacing)};
+    _weightLogs = [
+      for (final w in _weightLogs)
+        if (!replaced.contains(_dateKey(w.date))) w,
+      WeightLog(date: date, weightKg: weightKg),
+    ]..sort((a, b) => a.date.compareTo(b.date));
+    await _storage.saveWeightLogs(_weightLogs);
+    notifyListeners();
+  }
+
+  Future<void> deleteWeight(DateTime day) async {
+    final key = _dateKey(day);
+    _weightLogs = _weightLogs.where((w) => _dateKey(w.date) != key).toList();
     await _storage.saveWeightLogs(_weightLogs);
     notifyListeners();
   }

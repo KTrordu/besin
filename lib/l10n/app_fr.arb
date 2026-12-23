@@ -290,5 +290,19 @@
   "initErrorBody": "Vos données n'ont pas pu être lues, mais elles n'ont pas été supprimées. Ne désinstallez pas l'application et n'effacez pas ses données. Exportez les données brutes et conservez le fichier en lieu sûr.",
   "exportRawData": "Exporter les données brutes",
   "damagedRecordsTitle": "Certains enregistrements n'ont pas pu être lus",
-  "damagedRecordsBody": "Enregistrements endommagés ignorés : {count}. Tout le reste a été chargé. Leur forme d'origine est conservée et incluse dans vos sauvegardes JSON."
+  "damagedRecordsBody": "Enregistrements endommagés ignorés : {count}. Tout le reste a été chargé. Leur forme d'origine est conservée et incluse dans vos sauvegardes JSON.",
+  "weightHistory": "Historique du poids",
+  "addWeight": "Ajouter un poids",
+  "editWeight": "Modifier le poids",
+  "bodyWeightKg": "Poids corporel (kg)",
+  "weightDayTaken": "Un poids existe déjà pour ce jour. L'enregistrement le remplacera.",
+  "deleteWeight": "Supprimer le poids",
+  "deleteWeightConfirm": "Le poids du {date} sera supprimé.",
+  "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

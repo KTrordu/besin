@@ -1725,6 +1725,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Damaged records left out: {count}. Everything else was loaded. Their original form is kept and is included in your JSON backups.'**
   String damagedRecordsBody(int count);
+
+  /// No description provided for @weightHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight History'**
+  String get weightHistory;
+
+  /// No description provided for @addWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Weight'**
+  String get addWeight;
+
+  /// No description provided for @editWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Weight'**
+  String get editWeight;
+
+  /// No description provided for @bodyWeightKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Body weight (kg)'**
+  String get bodyWeightKg;
+
+  /// No description provided for @weightDayTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This day already has a weight. Saving replaces it.'**
+  String get weightDayTaken;
+
+  /// No description provided for @deleteWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Weight'**
+  String get deleteWeight;
+
+  /// No description provided for @deleteWeightConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The weight for {date} will be deleted.'**
+  String deleteWeightConfirm(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -911,4 +911,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String damagedRecordsBody(int count) {
     return 'Enregistrements endommagés ignorés : $count. Tout le reste a été chargé. Leur forme d\'origine est conservée et incluse dans vos sauvegardes JSON.';
   }
+
+  @override
+  String get weightHistory => 'Historique du poids';
+
+  @override
+  String get addWeight => 'Ajouter un poids';
+
+  @override
+  String get editWeight => 'Modifier le poids';
+
+  @override
+  String get bodyWeightKg => 'Poids corporel (kg)';
+
+  @override
+  String get weightDayTaken =>
+      'Un poids existe déjà pour ce jour. L\'enregistrement le remplacera.';
+
+  @override
+  String get deleteWeight => 'Supprimer le poids';
+
+  @override
+  String deleteWeightConfirm(String date) {
+    return 'Le poids du $date sera supprimé.';
+  }
 }

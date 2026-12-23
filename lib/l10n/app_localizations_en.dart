@@ -902,4 +902,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String damagedRecordsBody(int count) {
     return 'Damaged records left out: $count. Everything else was loaded. Their original form is kept and is included in your JSON backups.';
   }
+
+  @override
+  String get weightHistory => 'Weight History';
+
+  @override
+  String get addWeight => 'Add Weight';
+
+  @override
+  String get editWeight => 'Edit Weight';
+
+  @override
+  String get bodyWeightKg => 'Body weight (kg)';
+
+  @override
+  String get weightDayTaken =>
+      'This day already has a weight. Saving replaces it.';
+
+  @override
+  String get deleteWeight => 'Delete Weight';
+
+  @override
+  String deleteWeightConfirm(String date) {
+    return 'The weight for $date will be deleted.';
+  }
 }

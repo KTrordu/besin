@@ -290,5 +290,19 @@
   "initErrorBody": "Deine Daten konnten nicht gelesen werden, wurden aber nicht gelöscht. Deinstalliere die App nicht und lösche ihre Daten nicht. Exportiere die Rohdaten und bewahre die Datei sicher auf.",
   "exportRawData": "Rohdaten exportieren",
   "damagedRecordsTitle": "Einige Einträge konnten nicht gelesen werden",
-  "damagedRecordsBody": "Ausgelassene beschädigte Einträge: {count}. Alles andere wurde geladen. Ihre Originalform bleibt erhalten und ist in deinen JSON-Sicherungen enthalten."
+  "damagedRecordsBody": "Ausgelassene beschädigte Einträge: {count}. Alles andere wurde geladen. Ihre Originalform bleibt erhalten und ist in deinen JSON-Sicherungen enthalten.",
+  "weightHistory": "Gewichtsverlauf",
+  "addWeight": "Gewicht hinzufügen",
+  "editWeight": "Gewicht bearbeiten",
+  "bodyWeightKg": "Körpergewicht (kg)",
+  "weightDayTaken": "Für diesen Tag gibt es bereits ein Gewicht. Beim Speichern wird es ersetzt.",
+  "deleteWeight": "Gewicht löschen",
+  "deleteWeightConfirm": "Das Gewicht vom {date} wird gelöscht.",
+  "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
