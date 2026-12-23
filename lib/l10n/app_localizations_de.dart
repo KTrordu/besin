@@ -1057,4 +1057,77 @@ class AppLocalizationsDe extends AppLocalizations {
   String mealCopied(String name, String date) {
     return '„$name“ kopiert: $date';
   }
+
+  @override
+  String get autoBackup => 'Automatische Sicherung';
+
+  @override
+  String get autoBackupSub => 'Einmal am Tag, wenn du die App öffnest';
+
+  @override
+  String get chooseBackupFolder => 'Ordner wählen';
+
+  @override
+  String get chooseBackupFolderHint =>
+      'Erstelle in „Dokumente“ einen Ordner namens Besin und wähle ihn aus. Den Hauptordner des Telefons und den Download-Ordner selbst lässt Android nicht zu.';
+
+  @override
+  String get chooseBackupFolderAgain => 'Ordner neu wählen';
+
+  @override
+  String get backupFolder => 'Ordner';
+
+  @override
+  String get lastAutoBackup => 'Letzte erfolgreiche Sicherung';
+
+  @override
+  String get autoBackupNone => 'Noch keine Sicherung';
+
+  @override
+  String get autoBackupDone => 'Sicherung gespeichert';
+
+  @override
+  String get autoBackupNoRecords => 'Es gibt noch nichts zu sichern';
+
+  @override
+  String get autoBackupFailed => 'Die letzte Sicherung ist fehlgeschlagen';
+
+  @override
+  String get backUpNow => 'Jetzt sichern';
+
+  @override
+  String get shareLastBackup => 'Letzte Sicherung teilen';
+
+  @override
+  String get shareLastBackupHint =>
+      'Dieser Ordner liegt auf deinem Telefon. Geht das Telefon verloren, ist auch die Sicherung weg. Schicke sie ab und zu woandershin.';
+
+  @override
+  String get backupFolderMissing => 'Der Ordner existiert nicht mehr.';
+
+  @override
+  String get backupPermissionLost =>
+      'Die App hat keinen Zugriff mehr auf den Ordner. Er wurde vielleicht gelöscht oder verschoben.';
+
+  @override
+  String get backupNoSpace => 'Auf dem Telefon ist nicht genug Speicherplatz.';
+
+  @override
+  String get backupNotVerified =>
+      'Die geschriebene Datei stimmte nicht mit deinen Daten überein.';
+
+  @override
+  String get backupNoPicker =>
+      'Auf diesem Telefon gibt es keine App zur Ordnerauswahl.';
+
+  @override
+  String get backupOtherProblem =>
+      'Die Sicherung konnte nicht in den Ordner geschrieben werden.';
+
+  @override
+  String get autoBackupWarning => 'Seit 3 Tagen keine automatische Sicherung';
+
+  @override
+  String get autoBackupWarningHint =>
+      'Siehe „Automatische Sicherung“ in den Einstellungen.';
 }

@@ -78,6 +78,7 @@ void main() {
           ChangeNotifierProvider.value(value: app.library),
           ChangeNotifierProvider.value(value: app.workout),
           ChangeNotifierProvider.value(value: app.drafts),
+          ChangeNotifierProvider.value(value: app.autoBackup),
         ],
         child: const KaloriTakipApp(),
       ),

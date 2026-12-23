@@ -379,5 +379,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "autoBackup": "Otomatik Yedek",
+  "autoBackupSub": "Uygulamayı açtığında, günde bir kez",
+  "chooseBackupFolder": "Klasör seç",
+  "chooseBackupFolderHint": "Belgeler içinde Besin adlı bir klasör aç ve onu seç. Android, telefonun ana dizinini ve Download (İndirilenler) klasörünün kendisini seçtirmez.",
+  "chooseBackupFolderAgain": "Klasörü yeniden seç",
+  "backupFolder": "Klasör",
+  "lastAutoBackup": "Son başarılı yedek",
+  "autoBackupNone": "Henüz yedek yok",
+  "autoBackupDone": "Yedek alındı",
+  "autoBackupNoRecords": "Henüz yedeklenecek kayıt yok",
+  "autoBackupFailed": "Son yedek alınamadı",
+  "backUpNow": "Şimdi yedekle",
+  "shareLastBackup": "Son yedeği paylaş",
+  "shareLastBackupHint": "Bu klasör telefonun içinde. Telefon kaybolursa yedek de gider, ara sıra başka yere gönder.",
+  "backupFolderMissing": "Klasör artık yok.",
+  "backupPermissionLost": "Uygulamanın klasöre erişimi kalmamış. Klasör silinmiş ya da taşınmış olabilir.",
+  "backupNoSpace": "Telefonda yeterli yer yok.",
+  "backupNotVerified": "Yazılan dosya verilerinle aynı çıkmadı.",
+  "backupNoPicker": "Bu telefonda klasör seçebilecek bir uygulama yok.",
+  "backupOtherProblem": "Yedek klasöre yazılamadı.",
+  "autoBackupWarning": "3 gündür otomatik yedek alınamıyor",
+  "autoBackupWarningHint": "Ayarlar'daki Otomatik Yedek bölümüne bak."
 }

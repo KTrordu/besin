@@ -379,5 +379,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "autoBackup": "Backup automático",
+  "autoBackupSub": "Uma vez por dia, ao abrir o aplicativo",
+  "chooseBackupFolder": "Escolher pasta",
+  "chooseBackupFolderHint": "Crie uma pasta chamada Besin dentro de Documentos e escolha-a. O Android não permite a pasta principal do telefone nem a própria pasta Download.",
+  "chooseBackupFolderAgain": "Escolher a pasta novamente",
+  "backupFolder": "Pasta",
+  "lastAutoBackup": "Último backup concluído",
+  "autoBackupNone": "Nenhum backup ainda",
+  "autoBackupDone": "Backup salvo",
+  "autoBackupNoRecords": "Ainda não há nada para salvar",
+  "autoBackupFailed": "O último backup falhou",
+  "backUpNow": "Fazer backup agora",
+  "shareLastBackup": "Compartilhar o último backup",
+  "shareLastBackupHint": "Esta pasta fica no seu telefone. Se você o perder, o backup também se perde; envie-o para outro lugar de vez em quando.",
+  "backupFolderMissing": "A pasta não existe mais.",
+  "backupPermissionLost": "O aplicativo não tem mais acesso à pasta. Ela pode ter sido excluída ou movida.",
+  "backupNoSpace": "Não há espaço suficiente no telefone.",
+  "backupNotVerified": "O arquivo gravado não correspondia aos seus dados.",
+  "backupNoPicker": "Nenhum aplicativo deste telefone permite escolher uma pasta.",
+  "backupOtherProblem": "Não foi possível gravar o backup na pasta.",
+  "autoBackupWarning": "3 dias sem backup automático",
+  "autoBackupWarningHint": "Veja Backup automático nas Configurações."
 }

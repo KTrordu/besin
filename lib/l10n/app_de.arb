@@ -379,5 +379,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "autoBackup": "Automatische Sicherung",
+  "autoBackupSub": "Einmal am Tag, wenn du die App öffnest",
+  "chooseBackupFolder": "Ordner wählen",
+  "chooseBackupFolderHint": "Erstelle in „Dokumente“ einen Ordner namens Besin und wähle ihn aus. Den Hauptordner des Telefons und den Download-Ordner selbst lässt Android nicht zu.",
+  "chooseBackupFolderAgain": "Ordner neu wählen",
+  "backupFolder": "Ordner",
+  "lastAutoBackup": "Letzte erfolgreiche Sicherung",
+  "autoBackupNone": "Noch keine Sicherung",
+  "autoBackupDone": "Sicherung gespeichert",
+  "autoBackupNoRecords": "Es gibt noch nichts zu sichern",
+  "autoBackupFailed": "Die letzte Sicherung ist fehlgeschlagen",
+  "backUpNow": "Jetzt sichern",
+  "shareLastBackup": "Letzte Sicherung teilen",
+  "shareLastBackupHint": "Dieser Ordner liegt auf deinem Telefon. Geht das Telefon verloren, ist auch die Sicherung weg. Schicke sie ab und zu woandershin.",
+  "backupFolderMissing": "Der Ordner existiert nicht mehr.",
+  "backupPermissionLost": "Die App hat keinen Zugriff mehr auf den Ordner. Er wurde vielleicht gelöscht oder verschoben.",
+  "backupNoSpace": "Auf dem Telefon ist nicht genug Speicherplatz.",
+  "backupNotVerified": "Die geschriebene Datei stimmte nicht mit deinen Daten überein.",
+  "backupNoPicker": "Auf diesem Telefon gibt es keine App zur Ordnerauswahl.",
+  "backupOtherProblem": "Die Sicherung konnte nicht in den Ordner geschrieben werden.",
+  "autoBackupWarning": "Seit 3 Tagen keine automatische Sicherung",
+  "autoBackupWarningHint": "Siehe „Automatische Sicherung“ in den Einstellungen."
 }

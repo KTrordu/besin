@@ -1050,4 +1050,75 @@ class AppLocalizationsTr extends AppLocalizations {
   String mealCopied(String name, String date) {
     return '“$name” kopyalandı: $date';
   }
+
+  @override
+  String get autoBackup => 'Otomatik Yedek';
+
+  @override
+  String get autoBackupSub => 'Uygulamayı açtığında, günde bir kez';
+
+  @override
+  String get chooseBackupFolder => 'Klasör seç';
+
+  @override
+  String get chooseBackupFolderHint =>
+      'Belgeler içinde Besin adlı bir klasör aç ve onu seç. Android, telefonun ana dizinini ve Download (İndirilenler) klasörünün kendisini seçtirmez.';
+
+  @override
+  String get chooseBackupFolderAgain => 'Klasörü yeniden seç';
+
+  @override
+  String get backupFolder => 'Klasör';
+
+  @override
+  String get lastAutoBackup => 'Son başarılı yedek';
+
+  @override
+  String get autoBackupNone => 'Henüz yedek yok';
+
+  @override
+  String get autoBackupDone => 'Yedek alındı';
+
+  @override
+  String get autoBackupNoRecords => 'Henüz yedeklenecek kayıt yok';
+
+  @override
+  String get autoBackupFailed => 'Son yedek alınamadı';
+
+  @override
+  String get backUpNow => 'Şimdi yedekle';
+
+  @override
+  String get shareLastBackup => 'Son yedeği paylaş';
+
+  @override
+  String get shareLastBackupHint =>
+      'Bu klasör telefonun içinde. Telefon kaybolursa yedek de gider, ara sıra başka yere gönder.';
+
+  @override
+  String get backupFolderMissing => 'Klasör artık yok.';
+
+  @override
+  String get backupPermissionLost =>
+      'Uygulamanın klasöre erişimi kalmamış. Klasör silinmiş ya da taşınmış olabilir.';
+
+  @override
+  String get backupNoSpace => 'Telefonda yeterli yer yok.';
+
+  @override
+  String get backupNotVerified => 'Yazılan dosya verilerinle aynı çıkmadı.';
+
+  @override
+  String get backupNoPicker =>
+      'Bu telefonda klasör seçebilecek bir uygulama yok.';
+
+  @override
+  String get backupOtherProblem => 'Yedek klasöre yazılamadı.';
+
+  @override
+  String get autoBackupWarning => '3 gündür otomatik yedek alınamıyor';
+
+  @override
+  String get autoBackupWarningHint =>
+      'Ayarlar\'daki Otomatik Yedek bölümüne bak.';
 }

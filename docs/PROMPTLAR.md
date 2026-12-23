@@ -18,6 +18,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P9 | Taslakların saklanması | Özellik | Bitti (2026-12-24) |
 | P10 | Gramla giriş | Özellik | Bitti (2026-12-24) |
 | P11 | Hızlı ekleme | Özellik | Bitti (2026-12-24) |
+| P12 | Otomatik yedek | Özellik | Bitti (2026-12-24) |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
 
@@ -238,4 +239,37 @@ Commit: "feat: gramla giriş"
 
 Testler: "sut" araması; gruptaki besinin son yenenlerde çıkması; aynı adın bir kez görünmesi; son 150 g'ın gelmesi; kütüphanede olmayan besinin 1 porsiyon değeri; saat sınırları; elle seçilen türün korunması; otomatik türün taslak bırakmaması; kopyanın asıl öğünden bağımsız olması; geri almanın yalnızca kopyayı silmesi.
 Commit: "feat: hızlı ekleme"
+```
+
+## P12: Otomatik yedek
+
+```text
+Klasör
+- Ayarlar'a "Otomatik yedek" bölümü ekle. Varsayılan kapalı. Açınca Android'in klasör seçicisi (ACTION_OPEN_DOCUMENT_TREE) açılsın, izin kalıcı alınsın (takePersistableUriPermission).
+- Bunu yeni paket eklemeden, küçük bir Kotlin platform kanalıyla yap. Depolama izni isteme. Android dışında bölüm görünmesin.
+- Android 11 ve sonrasında ana dizin ve Download klasörünün kendisi seçilemiyor. Seçiciden önce "Belgeler içinde Besin adlı bir klasör aç" gibi kısa bir yönlendirme göster.
+
+Ne zaman
+- Uygulama açılınca ya da öne gelince, son başarılı yedeğin üstünden 24 saat geçmişse yedek al. Arka plan servisi ekleme.
+- Açılışı yavaşlatmasın, aynı anda iki yedek başlamasın. Telefonun saati geri alınırsa yedekleme takılıp kalmasın.
+- "Şimdi yedekle" düğmesi olsun.
+- Açılışta veri okunamadıysa ya da uygulamada hiç kullanıcı kaydı yoksa otomatik yedek alma. Yeni kurulumun boş verisi eski yedeklerin yerini almasın.
+
+Dosya
+- İçerik elle alınan JSON yedekle aynı olsun (buildBackupMap) ve mevcut geri yükleme ile açılsın.
+- Ad: besin_auto_yyyyMMdd_HHmmss.json. Yazdıktan sonra dosyayı geri okuyup içeriği karşılaştır. Aynı değilse yedek başarısız sayılsın.
+- Eski yedekleri ancak yeni yedek doğrulandıktan sonra sil. En yeni 7 yedek ile son 6 ayın her birinin en yeni yedeği kalsın. Az önce alınan yedek hiçbir durumda silinmesin.
+- Yalnızca adı bu biçime tam uyan dosyalar listelensin ve silinsin. Klasördeki başka hiçbir dosyaya dokunma.
+
+Görünürlük
+- Ayarlar'da klasör adı, son başarılı yedeğin tarihi ve varsa son hata görünsün.
+- Klasör silinmişse, izin kaybolmuşsa ya da yer yoksa uygulama çökmesin. Ayarlar'da nedeni ve "Klasörü yeniden seç" görünsün. 3 gün başarılı yedek alınamazsa Bugün ekranında kapatılabilir bir uyarı çıksın.
+- "Son yedeği paylaş" düğmesi ekle. Altında "Bu klasör telefonun içinde. Telefon kaybolursa yedek de gider, ara sıra başka yere gönder." yazsın.
+
+Kayıt
+- Yeni ayar anahtarları ekleyebilirsin, mevcut anahtarlara dokunma. Klasör ve son yedek bilgisi yedek dosyasına girmesin, yedek yüklenince de değişmesin.
+
+Test
+- 24 saat kuralı, saatin geri alınması, boş veri, yarım yazma, silme kuralı, yabancı dosyalar, kaybolan izin ve otomatik yedeğin geri yüklenmesi için test yaz.
+- Kotlin tarafı bu testlerde çalışmaz. APK'nın derlendiğini kontrol et. Emülatör varsa klasör seçimini, yedek almayı ve uygulamayı yeniden başlatınca iznin kaldığını orada dene. Yoksa denemediğini yaz.
 ```

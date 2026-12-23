@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kalori_takip/l10n/app_localizations.dart';
 import 'package:kalori_takip/l10n/app_localizations_en.dart';
+import 'package:kalori_takip/providers/auto_backup_provider.dart';
 import 'package:kalori_takip/providers/draft_provider.dart';
 import 'package:kalori_takip/providers/food_library_provider.dart';
 import 'package:kalori_takip/providers/nutrition_provider.dart';
 import 'package:kalori_takip/providers/workout_provider.dart';
 import 'package:kalori_takip/services/storage_service.dart';
 import 'package:provider/provider.dart';
+
+import 'fake_backup_folder.dart';
 
 /// English strings, matching the locale used by [TestApp.pump].
 final en = AppLocalizationsEn();
@@ -21,6 +24,7 @@ class TestApp {
     this.library,
     this.workout,
     this.drafts,
+    this.autoBackup,
   );
 
   final StorageService storage;
@@ -28,11 +32,13 @@ class TestApp {
   final FoodLibraryProvider library;
   final WorkoutProvider workout;
   final DraftProvider drafts;
+  final AutoBackupProvider autoBackup;
 
   /// Call `SharedPreferences.setMockInitialValues` before this.
   static Future<TestApp> create({
     DateTime Function() clock = DateTime.now,
     StorageService? storage,
+    FakeBackupFolder? folder,
   }) async {
     storage ??= StorageService();
     final app = TestApp._(
@@ -41,11 +47,17 @@ class TestApp {
       FoodLibraryProvider(storage: storage),
       WorkoutProvider(storage: storage, clock: clock),
       DraftProvider(storage: storage, clock: clock),
+      AutoBackupProvider(
+        storage: storage,
+        folder: folder ?? FakeBackupFolder(),
+        clock: clock,
+      ),
     );
     await app.nutrition.init();
     await app.library.init();
     await app.workout.init();
     await app.drafts.init(nutrition: app.nutrition, library: app.library);
+    app.autoBackup.init();
     return app;
   }
 
@@ -79,6 +91,7 @@ class TestApp {
           ChangeNotifierProvider.value(value: library),
           ChangeNotifierProvider.value(value: workout),
           ChangeNotifierProvider.value(value: drafts),
+          ChangeNotifierProvider.value(value: autoBackup),
         ],
         child: MaterialApp(
           locale: const Locale('en'),

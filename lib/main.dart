@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'l10n/app_localizations.dart';
+import 'providers/auto_backup_provider.dart';
 import 'providers/draft_provider.dart';
 import 'providers/food_library_provider.dart';
 import 'providers/nutrition_provider.dart';
@@ -13,6 +14,7 @@ import 'screens/settings_screen.dart';
 import 'screens/stats_screen.dart';
 import 'screens/workout_screen.dart';
 import 'services/storage_service.dart';
+import 'widgets/auto_backup_watcher.dart';
 import 'widgets/day_change_watcher.dart';
 
 // English first: it is the fallback for unsupported device languages.
@@ -41,6 +43,7 @@ void main() async {
   final foodLibraryProvider = FoodLibraryProvider(storage: storage);
   final workoutProvider = WorkoutProvider(storage: storage);
   final draftProvider = DraftProvider(storage: storage);
+  final autoBackupProvider = AutoBackupProvider(storage: storage);
   bool initFailed = false;
   try {
     await Future.wait([
@@ -52,6 +55,7 @@ void main() async {
       nutrition: nutritionProvider,
       library: foodLibraryProvider,
     );
+    autoBackupProvider.init();
   } catch (_) {
     initFailed = true;
   }
@@ -66,6 +70,7 @@ void main() async {
               ChangeNotifierProvider.value(value: foodLibraryProvider),
               ChangeNotifierProvider.value(value: workoutProvider),
               ChangeNotifierProvider.value(value: draftProvider),
+              ChangeNotifierProvider.value(value: autoBackupProvider),
             ],
             child: const KaloriTakipApp(),
           ),
@@ -193,7 +198,9 @@ class KaloriTakipApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const DayChangeWatcher(child: _MainNavigation()),
+      home: const DayChangeWatcher(
+        child: AutoBackupWatcher(child: _MainNavigation()),
+      ),
     );
   }
 }

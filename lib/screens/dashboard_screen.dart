@@ -13,6 +13,7 @@ import '../providers/nutrition_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/days.dart';
 import '../utils/number_input.dart';
+import '../widgets/auto_backup_section.dart';
 import '../widgets/date_selector.dart';
 import 'add_edit_meal_screen.dart';
 import 'add_meal_group_screen.dart';
@@ -48,6 +49,7 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SliverToBoxAdapter(child: AutoBackupWarning()),
               SliverToBoxAdapter(
                 child: _StreakBanner(
                   streakData: provider.streakData,

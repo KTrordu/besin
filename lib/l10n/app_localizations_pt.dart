@@ -1054,4 +1054,76 @@ class AppLocalizationsPt extends AppLocalizations {
   String mealCopied(String name, String date) {
     return '“$name” copiado: $date';
   }
+
+  @override
+  String get autoBackup => 'Backup automático';
+
+  @override
+  String get autoBackupSub => 'Uma vez por dia, ao abrir o aplicativo';
+
+  @override
+  String get chooseBackupFolder => 'Escolher pasta';
+
+  @override
+  String get chooseBackupFolderHint =>
+      'Crie uma pasta chamada Besin dentro de Documentos e escolha-a. O Android não permite a pasta principal do telefone nem a própria pasta Download.';
+
+  @override
+  String get chooseBackupFolderAgain => 'Escolher a pasta novamente';
+
+  @override
+  String get backupFolder => 'Pasta';
+
+  @override
+  String get lastAutoBackup => 'Último backup concluído';
+
+  @override
+  String get autoBackupNone => 'Nenhum backup ainda';
+
+  @override
+  String get autoBackupDone => 'Backup salvo';
+
+  @override
+  String get autoBackupNoRecords => 'Ainda não há nada para salvar';
+
+  @override
+  String get autoBackupFailed => 'O último backup falhou';
+
+  @override
+  String get backUpNow => 'Fazer backup agora';
+
+  @override
+  String get shareLastBackup => 'Compartilhar o último backup';
+
+  @override
+  String get shareLastBackupHint =>
+      'Esta pasta fica no seu telefone. Se você o perder, o backup também se perde; envie-o para outro lugar de vez em quando.';
+
+  @override
+  String get backupFolderMissing => 'A pasta não existe mais.';
+
+  @override
+  String get backupPermissionLost =>
+      'O aplicativo não tem mais acesso à pasta. Ela pode ter sido excluída ou movida.';
+
+  @override
+  String get backupNoSpace => 'Não há espaço suficiente no telefone.';
+
+  @override
+  String get backupNotVerified =>
+      'O arquivo gravado não correspondia aos seus dados.';
+
+  @override
+  String get backupNoPicker =>
+      'Nenhum aplicativo deste telefone permite escolher uma pasta.';
+
+  @override
+  String get backupOtherProblem => 'Não foi possível gravar o backup na pasta.';
+
+  @override
+  String get autoBackupWarning => '3 dias sem backup automático';
+
+  @override
+  String get autoBackupWarningHint =>
+      'Veja Backup automático nas Configurações.';
 }

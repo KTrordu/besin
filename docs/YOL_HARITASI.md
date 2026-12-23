@@ -18,7 +18,7 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 - [x] P9: Taslakların saklanması
 - [x] P10: Gramla giriş
 - [x] P11: Hızlı ekleme
-- [ ] Otomatik yedek
+- [x] P12: Otomatik yedek
 - [ ] iOS derleme akışı: AI adresi ve sabit Flutter sürümü (B-12). iOS kullanılacağı zaman
 
 ## Sonrası

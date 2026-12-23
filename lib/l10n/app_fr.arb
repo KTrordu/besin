@@ -379,5 +379,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "autoBackup": "Sauvegarde automatique",
+  "autoBackupSub": "Une fois par jour, à l'ouverture de l'app",
+  "chooseBackupFolder": "Choisir un dossier",
+  "chooseBackupFolderHint": "Créez un dossier nommé Besin dans Documents et choisissez-le. Android n'autorise ni le dossier principal du téléphone ni le dossier Download lui-même.",
+  "chooseBackupFolderAgain": "Choisir à nouveau le dossier",
+  "backupFolder": "Dossier",
+  "lastAutoBackup": "Dernière sauvegarde réussie",
+  "autoBackupNone": "Aucune sauvegarde",
+  "autoBackupDone": "Sauvegarde enregistrée",
+  "autoBackupNoRecords": "Il n'y a encore rien à sauvegarder",
+  "autoBackupFailed": "La dernière sauvegarde a échoué",
+  "backUpNow": "Sauvegarder maintenant",
+  "shareLastBackup": "Partager la dernière sauvegarde",
+  "shareLastBackupHint": "Ce dossier se trouve sur votre téléphone. Si vous le perdez, la sauvegarde l'est aussi ; envoyez-la ailleurs de temps en temps.",
+  "backupFolderMissing": "Le dossier n'existe plus.",
+  "backupPermissionLost": "L'app n'a plus accès au dossier. Il a peut-être été supprimé ou déplacé.",
+  "backupNoSpace": "Il n'y a pas assez d'espace sur le téléphone.",
+  "backupNotVerified": "Le fichier écrit ne correspondait pas à vos données.",
+  "backupNoPicker": "Aucune app de ce téléphone ne permet de choisir un dossier.",
+  "backupOtherProblem": "La sauvegarde n'a pas pu être écrite dans le dossier.",
+  "autoBackupWarning": "Aucune sauvegarde automatique depuis 3 jours",
+  "autoBackupWarningHint": "Voir Sauvegarde automatique dans les paramètres."
 }

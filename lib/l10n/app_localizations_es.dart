@@ -1059,4 +1059,76 @@ class AppLocalizationsEs extends AppLocalizations {
   String mealCopied(String name, String date) {
     return '“$name” copiado: $date';
   }
+
+  @override
+  String get autoBackup => 'Copia automática';
+
+  @override
+  String get autoBackupSub => 'Una vez al día, al abrir la app';
+
+  @override
+  String get chooseBackupFolder => 'Elegir carpeta';
+
+  @override
+  String get chooseBackupFolderHint =>
+      'Crea una carpeta llamada Besin dentro de Documentos y elígela. Android no permite la carpeta principal del teléfono ni la propia carpeta Download.';
+
+  @override
+  String get chooseBackupFolderAgain => 'Elegir la carpeta de nuevo';
+
+  @override
+  String get backupFolder => 'Carpeta';
+
+  @override
+  String get lastAutoBackup => 'Última copia correcta';
+
+  @override
+  String get autoBackupNone => 'Aún no hay copias';
+
+  @override
+  String get autoBackupDone => 'Copia guardada';
+
+  @override
+  String get autoBackupNoRecords => 'Todavía no hay nada que copiar';
+
+  @override
+  String get autoBackupFailed => 'La última copia falló';
+
+  @override
+  String get backUpNow => 'Hacer copia ahora';
+
+  @override
+  String get shareLastBackup => 'Compartir la última copia';
+
+  @override
+  String get shareLastBackupHint =>
+      'Esta carpeta está en tu teléfono. Si lo pierdes, también pierdes la copia; envíala a otro sitio de vez en cuando.';
+
+  @override
+  String get backupFolderMissing => 'La carpeta ya no existe.';
+
+  @override
+  String get backupPermissionLost =>
+      'La app ya no tiene acceso a la carpeta. Puede que se haya eliminado o movido.';
+
+  @override
+  String get backupNoSpace => 'No hay suficiente espacio en el teléfono.';
+
+  @override
+  String get backupNotVerified =>
+      'El archivo escrito no coincidía con tus datos.';
+
+  @override
+  String get backupNoPicker =>
+      'Ninguna app de este teléfono permite elegir una carpeta.';
+
+  @override
+  String get backupOtherProblem =>
+      'No se pudo escribir la copia en la carpeta.';
+
+  @override
+  String get autoBackupWarning => '3 días sin copia automática';
+
+  @override
+  String get autoBackupWarningHint => 'Mira Copia automática en Ajustes.';
 }

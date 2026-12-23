@@ -10,6 +10,22 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: P12, otomatik yedek
+
+- P11 telefonda denendi, sorun çıkmadı; main push edildi. GitHub'daki "Analyze and test" akışı geçti.
+- Ayarlar'da "Otomatik Yedek" var: seçilen klasöre günde bir JSON yedek, doğrulama, eskileri temizleme, "Şimdi yedekle", "Son yedeği paylaş". Yeni paket ve depolama izni yok.
+- Yeni kayıt anahtarı `auto_backup`. Yedeğe girmez, yedek yüklenince değişmez.
+- Kararlar:
+  - "Son 6 ay", yedeği olan en yeni 6 aydır. Arada yedeksiz ay varsa daha eski bir ay da kalır. Böylece saati bir kez ileri kaymış telefon eski aylık yedekleri sildirmez.
+  - Kullanıcı kaydı yoksa "Şimdi yedekle" de yedek almaz. Hedefler, ayarlar ve hazır kategoriler kayıt sayılmaz.
+  - Klasör seçilince 24 saat beklenmeden ilk yedek alınır.
+  - Kapatınca klasör izni bırakılır, dosyalar kalır. Yeniden açınca klasör yine seçilir.
+  - Bugün ekranındaki uyarı yalnızca son deneme başarısızsa çıkar; uygulamanın günlerce açılmaması uyarı sebebi değil. Kapatılırsa 3 gün sonra yeniden çıkar.
+- Sınırlar: silinen klasör ancak bir sonraki yedek denemesinde fark edilir. Dosya sağlayıcı dosyaya başka bir ad verirse yedek başarısız sayılır ve o dosya silinmez.
+- Testler: `auto_backup_provider_test.dart`, `auto_backup_files_test.dart`, `auto_backup_test.dart`. `flutter analyze` temiz, 400 test geçti. `graphify` komutu bulunamadığı için graf güncellenmedi.
+- Android 16 emülatöründe debug APK ile denendi: klasör seçimi, boş veri, yedek alma, silme kuralı, yeniden başlatınca iznin kalması, silinen klasör, izin kaybı, dolu disk, eski yedekli klasöre yeni kurulum, paylaşma penceresi. Emülatörde yedek geri yüklenmedi, o yalnızca testte denendi. Telefona kurulmadı, push edilmedi.
+- Sıradaki iş: telefonda deneme, sonra push.
+
 ## 2026-12-24: P11, hızlı ekleme
 
 - Besin seçme penceresinde arama, "Son yenenler" ve "Sık yenenler" var; son miktarla geliyorlar. Yeni öğünün türü saate göre seçiliyor. Öğün menüsünde "Kopyala", ekle penceresinde "Dünkü öğünlerden" var, ikisi de geri alınabiliyor.

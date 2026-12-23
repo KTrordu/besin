@@ -1989,6 +1989,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{name}” copied to {date}'**
   String mealCopied(String name, String date);
+
+  /// No description provided for @autoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic Backup'**
+  String get autoBackup;
+
+  /// No description provided for @autoBackupSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, when you open the app'**
+  String get autoBackupSub;
+
+  /// No description provided for @chooseBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get chooseBackupFolder;
+
+  /// No description provided for @chooseBackupFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a folder called Besin inside Documents and choose it. Android does not allow the phone\'s main folder or the Download folder itself.'**
+  String get chooseBackupFolderHint;
+
+  /// No description provided for @chooseBackupFolderAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder again'**
+  String get chooseBackupFolderAgain;
+
+  /// No description provided for @backupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get backupFolder;
+
+  /// No description provided for @lastAutoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful backup'**
+  String get lastAutoBackup;
+
+  /// No description provided for @autoBackupNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get autoBackupNone;
+
+  /// No description provided for @autoBackupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get autoBackupDone;
+
+  /// No description provided for @autoBackupNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to back up yet'**
+  String get autoBackupNoRecords;
+
+  /// No description provided for @autoBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup failed'**
+  String get autoBackupFailed;
+
+  /// No description provided for @backUpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backUpNow;
+
+  /// No description provided for @shareLastBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Share last backup'**
+  String get shareLastBackup;
+
+  /// No description provided for @shareLastBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is on your phone. If you lose the phone, the backup is lost too, so send it somewhere else now and then.'**
+  String get shareLastBackupHint;
+
+  /// No description provided for @backupFolderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder no longer exists.'**
+  String get backupFolderMissing;
+
+  /// No description provided for @backupPermissionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The app can no longer access the folder. It may have been deleted or moved.'**
+  String get backupPermissionLost;
+
+  /// No description provided for @backupNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough space on the phone.'**
+  String get backupNoSpace;
+
+  /// No description provided for @backupNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'The file did not match your data after it was written.'**
+  String get backupNotVerified;
+
+  /// No description provided for @backupNoPicker.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone can choose a folder.'**
+  String get backupNoPicker;
+
+  /// No description provided for @backupOtherProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be written to the folder.'**
+  String get backupOtherProblem;
+
+  /// No description provided for @autoBackupWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic backup for 3 days'**
+  String get autoBackupWarning;
+
+  /// No description provided for @autoBackupWarningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See Automatic Backup in Settings.'**
+  String get autoBackupWarningHint;
 }
 
 class _AppLocalizationsDelegate

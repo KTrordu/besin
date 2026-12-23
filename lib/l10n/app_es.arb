@@ -379,5 +379,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "autoBackup": "Copia automática",
+  "autoBackupSub": "Una vez al día, al abrir la app",
+  "chooseBackupFolder": "Elegir carpeta",
+  "chooseBackupFolderHint": "Crea una carpeta llamada Besin dentro de Documentos y elígela. Android no permite la carpeta principal del teléfono ni la propia carpeta Download.",
+  "chooseBackupFolderAgain": "Elegir la carpeta de nuevo",
+  "backupFolder": "Carpeta",
+  "lastAutoBackup": "Última copia correcta",
+  "autoBackupNone": "Aún no hay copias",
+  "autoBackupDone": "Copia guardada",
+  "autoBackupNoRecords": "Todavía no hay nada que copiar",
+  "autoBackupFailed": "La última copia falló",
+  "backUpNow": "Hacer copia ahora",
+  "shareLastBackup": "Compartir la última copia",
+  "shareLastBackupHint": "Esta carpeta está en tu teléfono. Si lo pierdes, también pierdes la copia; envíala a otro sitio de vez en cuando.",
+  "backupFolderMissing": "La carpeta ya no existe.",
+  "backupPermissionLost": "La app ya no tiene acceso a la carpeta. Puede que se haya eliminado o movido.",
+  "backupNoSpace": "No hay suficiente espacio en el teléfono.",
+  "backupNotVerified": "El archivo escrito no coincidía con tus datos.",
+  "backupNoPicker": "Ninguna app de este teléfono permite elegir una carpeta.",
+  "backupOtherProblem": "No se pudo escribir la copia en la carpeta.",
+  "autoBackupWarning": "3 días sin copia automática",
+  "autoBackupWarningHint": "Mira Copia automática en Ajustes."
 }

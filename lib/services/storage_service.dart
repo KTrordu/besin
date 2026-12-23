@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/auto_backup_state.dart';
 import '../models/daily_log.dart';
 import '../models/exercise_log.dart';
 import '../models/food_category.dart';
@@ -43,6 +45,10 @@ typedef _Damaged = ({String id, dynamic raw});
 
 /// A copy of the data as it was before a backup was restored.
 typedef SafetyCopy = ({File file, DateTime createdAt});
+
+/// A JSON backup ready to be written, and whether it holds anything the user
+/// entered.
+typedef EncodedBackup = ({Uint8List bytes, bool hasUserRecords});
 
 class StorageService {
   StorageService({this.documentsDirectory = getApplicationDocumentsDirectory});
@@ -608,11 +614,18 @@ class StorageService {
   /// Collects all persisted data into a structured Map.
   /// Returns a plain-Dart object tree safe for JSON encoding. Damaged records
   /// go into a section of their own, so the backup itself can be restored.
-  Map<String, dynamic> buildBackupMap() {
-    final corrupt = _prefs.getStringList(_corruptRecordsKey) ?? const [];
+  Map<String, dynamic> buildBackupMap() => _backupMapOf(_storedValues());
+
+  Map<String, Object?> _storedValues() => {
+    for (final key in _prefs.getKeys()) key: _prefs.get(key),
+  };
+
+  /// Static, so that it can also run outside the UI isolate.
+  static Map<String, dynamic> _backupMapOf(Map<String, Object?> stored) {
+    final corrupt = [...?stored[_corruptRecordsKey] as List<Object?>?];
     final sections = <String, dynamic>{};
     for (final section in _sections) {
-      final raw = _prefs.getString(section.key);
+      final raw = stored[section.key] as String?;
       if (raw == null) continue;
       final dynamic json;
       try {
@@ -629,12 +642,89 @@ class StorageService {
       'exportDate': DateTime.now().toIso8601String(),
       ...sections,
       if (corrupt.isNotEmpty)
-        _corruptRecordsBackupKey: corrupt.map(jsonDecode).toList(),
+        _corruptRecordsBackupKey: [
+          for (final record in corrupt) jsonDecode(record! as String),
+        ],
       for (final MapEntry(key: name, value: (key, fallback))
           in _boolSettings.entries)
-        name: _prefs.getBool(key) ?? fallback,
-      'streakThreshold': _prefs.getDouble(_streakThresholdKey) ?? 0.90,
+        name: stored[key] as bool? ?? fallback,
+      'streakThreshold': stored[_streakThresholdKey] as double? ?? 0.90,
     };
+  }
+
+  static String _prettyJson(Map<String, dynamic> data) =>
+      const JsonEncoder.withIndent('  ').convert(data);
+
+  // ── Automatic backup ──────────────────────────
+
+  /// Folder and last result of the automatic backup. Like the drafts it is
+  /// neither backed up nor restored: it belongs to this phone.
+  static const _autoBackupKey = 'auto_backup';
+
+  AutoBackupState loadAutoBackupState() {
+    try {
+      final raw = _prefs.getString(_autoBackupKey);
+      if (raw == null) return const AutoBackupState();
+      return AutoBackupState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return const AutoBackupState();
+    }
+  }
+
+  Future<void> saveAutoBackupState(AutoBackupState state) =>
+      _write(_autoBackupKey, jsonEncode(state.toJson()));
+
+  /// True while a restore is writing, and for the rest of the session if a
+  /// failed one could not be undone: the stored data may then be a mixture.
+  bool get isRestoring => _isRestoring;
+  bool _isRestoring = false;
+
+  /// The same content as [exportDataAsJson]. The stored values are captured at
+  /// once; decoding and encoding them happens outside the UI isolate.
+  Future<EncodedBackup> encodeBackup() =>
+      compute(encodeStoredValues, _storedValues());
+
+  @visibleForTesting
+  static EncodedBackup encodeStoredValues(Map<String, Object?> stored) {
+    final map = _backupMapOf(stored);
+    return (
+      bytes: utf8.encode(_prettyJson(map)),
+      hasUserRecords: _hasUserRecords(map),
+    );
+  }
+
+  /// Settings, goals and the default categories do not count.
+  static bool _hasUserRecords(Map<String, dynamic> backup) {
+    bool filled(_Section section) =>
+        (backup[section.backupKey] as List<dynamic>? ?? const []).isNotEmpty;
+    final days = backup[_dailyLogs.backupKey] as Map<String, dynamic>?;
+    final workouts = backup[_exerciseLogs.backupKey] as Map<String, dynamic>?;
+    return filled(_weightLogs) ||
+        filled(_savedFoods) ||
+        filled(_favoriteMeals) ||
+        filled(_recipes) ||
+        filled(_savedExercises) ||
+        backup.containsKey(_corruptRecordsBackupKey) ||
+        (workouts?.values.any((e) => (e as List<dynamic>).isNotEmpty) ??
+            false) ||
+        (days?.values.any((json) {
+              final day = DailyLog.fromJson(json as Map<String, dynamic>);
+              return day.meals.isNotEmpty ||
+                  day.isCheatDay ||
+                  day.waterIntake > 0 ||
+                  day.workoutType != WorkoutType.none;
+            }) ??
+            false);
+  }
+
+  /// Opens the share sheet for a backup read from the backup folder.
+  Future<void> shareBackupFile(String name, Uint8List bytes) async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$name');
+    await file.writeAsBytes(bytes, flush: true);
+    await Share.shareXFiles([
+      XFile(file.path, mimeType: 'application/json'),
+    ], subject: 'Besin Backup');
   }
 
   /// Throws a [FormatException] unless every known part of [data] can be read
@@ -718,13 +808,19 @@ class StorageService {
     _validateBackup(decoded);
 
     final safetyCopy = await _writeSafetyCopy();
-    final before = {for (final key in _prefs.getKeys()) key: _prefs.get(key)!};
+    final before = {
+      for (final key in _prefs.getKeys())
+        if (key != _autoBackupKey) key: _prefs.get(key)!,
+    };
+    _isRestoring = true;
     try {
       await applyBackupMap(decoded);
     } catch (error) {
       await _rollBack(before, safetyCopy);
+      _isRestoring = false;
       rethrow;
     }
+    _isRestoring = false;
     return safetyCopy;
   }
 
@@ -821,7 +917,9 @@ class StorageService {
       final previous = value is List ? List<String>.from(value) : value;
       await attempt(() => writeValue(key, previous));
     }
-    for (final key in _prefs.getKeys().difference(before.keys.toSet())) {
+    // An automatic backup that ends meanwhile keeps its own result.
+    final untouched = {...before.keys, _autoBackupKey};
+    for (final key in _prefs.getKeys().difference(untouched)) {
       await attempt(() => _prefs.remove(key));
     }
     if (!complete) {
@@ -854,7 +952,7 @@ class StorageService {
     String fileName,
     String subject,
   ) async {
-    final json = const JsonEncoder.withIndent('  ').convert(data);
+    final json = _prettyJson(data);
     final dir = await getTemporaryDirectory();
     final stamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
     final file = File('${dir.path}/${fileName}_$stamp.json');

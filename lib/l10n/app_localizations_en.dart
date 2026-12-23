@@ -1050,4 +1050,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String mealCopied(String name, String date) {
     return '“$name” copied to $date';
   }
+
+  @override
+  String get autoBackup => 'Automatic Backup';
+
+  @override
+  String get autoBackupSub => 'Once a day, when you open the app';
+
+  @override
+  String get chooseBackupFolder => 'Choose folder';
+
+  @override
+  String get chooseBackupFolderHint =>
+      'Create a folder called Besin inside Documents and choose it. Android does not allow the phone\'s main folder or the Download folder itself.';
+
+  @override
+  String get chooseBackupFolderAgain => 'Choose folder again';
+
+  @override
+  String get backupFolder => 'Folder';
+
+  @override
+  String get lastAutoBackup => 'Last successful backup';
+
+  @override
+  String get autoBackupNone => 'No backup yet';
+
+  @override
+  String get autoBackupDone => 'Backup saved';
+
+  @override
+  String get autoBackupNoRecords => 'There is nothing to back up yet';
+
+  @override
+  String get autoBackupFailed => 'The last backup failed';
+
+  @override
+  String get backUpNow => 'Back up now';
+
+  @override
+  String get shareLastBackup => 'Share last backup';
+
+  @override
+  String get shareLastBackupHint =>
+      'This folder is on your phone. If you lose the phone, the backup is lost too, so send it somewhere else now and then.';
+
+  @override
+  String get backupFolderMissing => 'The folder no longer exists.';
+
+  @override
+  String get backupPermissionLost =>
+      'The app can no longer access the folder. It may have been deleted or moved.';
+
+  @override
+  String get backupNoSpace => 'There is not enough space on the phone.';
+
+  @override
+  String get backupNotVerified =>
+      'The file did not match your data after it was written.';
+
+  @override
+  String get backupNoPicker => 'No app on this phone can choose a folder.';
+
+  @override
+  String get backupOtherProblem =>
+      'The backup could not be written to the folder.';
+
+  @override
+  String get autoBackupWarning => 'No automatic backup for 3 days';
+
+  @override
+  String get autoBackupWarningHint => 'See Automatic Backup in Settings.';
 }

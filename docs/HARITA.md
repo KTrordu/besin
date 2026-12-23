@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-24 (P11 sonrası).
+Son güncelleme: 2026-12-24 (P12 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -12,10 +12,10 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 |---|---|
 | Android paket adı | `com.voxellence.besin` |
 | Sürüm | `1.0.0+1` (ilk günden beri değişmemiş) |
-| Durum yönetimi | `provider` (4 adet `ChangeNotifier`) |
+| Durum yönetimi | `provider` (5 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (314 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (336 anahtar, altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -64,6 +64,10 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Çift dokunmada iki kez kaydetmeyi önleme | `widgets/save_once.dart` |
 | Hedefler, bugünkü kilo, seri kuralları, CSV, yedekleme | `screens/settings_screen.dart` |
 | Kilo geçmişi: ekleme, düzeltme, silme | `screens/weight_history_screen.dart` |
+| Otomatik yedek: ne zaman, hangi dosya, hata, uyarı süresi | `providers/auto_backup_provider.dart`, `models/auto_backup_state.dart` |
+| Otomatik yedeğin dosya adı ve silme kuralı | `utils/auto_backup_files.dart` |
+| Yedek klasörü (seçici, izin, dosya işlemleri) | `services/backup_folder.dart` + `android/.../BackupFolderChannel.kt` |
+| Otomatik yedek kartı ve Bugün ekranındaki uyarı | `widgets/auto_backup_section.dart`; tetikleyen `widgets/auto_backup_watcher.dart` |
 | Alt menü sekmeleri | `main.dart` (`_Tab`) |
 | Seri hesabı, günün başarılı sayılması | `providers/nutrition_provider.dart` (`_isDaySuccessful`, `_recalculateStreak`) |
 | Barkod sonucunun yorumlanması | `services/open_food_facts_service.dart` |
@@ -90,6 +94,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | `FoodLibraryProvider` | Kayıtlı besinler, kategoriler, sıralama, tarifler | Hayır |
 | `WorkoutProvider` | Egzersiz kayıtları ve şablonları | Evet, ana ekrandakinden **bağımsız** |
 | `DraftProvider` | Kaydedilmemiş formların taslakları | Hayır, her taslak kendi gününü taşır |
+| `AutoBackupProvider` | Otomatik yedek (yalnızca Android) | Hayır |
 
 **Gün geçişi:** `widgets/day_change_watcher.dart` gece yarısında ve uygulama öne gelince iki provider'ın `refreshToday()` metodunu çağırır. Seçili gün eski "bugün" ise yeni güne geçilir. Formlar ve pencereler açıldıkları günü tutar, `addMeal` / `updateMeal` / `deleteMeal` ve antrenman metotlarına `day:` olarak verir. Provider'ların saati testte `clock:` ile değiştirilir.
 
@@ -132,6 +137,7 @@ Toplam / 1 porsiyon farkı bu projedeki en kolay hata kaynağıdır (B-06 ve B-0
 | `enable_workout_tracking`, `track_*`, `streak_require_*`, `streak_threshold` | Ayarlar |
 | `favorite_meals` | Eski biçim, yalnızca geçiş için okunur |
 | `form_drafts` | Form taslakları (JSON liste). `_sections` içinde değildir, yedeğe girmez, bozuk olan atlanır |
+| `auto_backup` | Otomatik yedeğin klasörü ve son sonucu (tek JSON). `_sections` içinde değildir: yedeğe girmez, yükleme ve geri alma ona dokunmaz |
 | `corrupt_records` | Okunamayan kayıtların ham hali (metin listesi, yalnızca eklenir) |
 
 Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla ve `_sections` listesine ekle (yedekleme, doğrulama ve bozuk kayıt ayıklama oradan çalışır), yükle / kaydet metotlarını yaz (`_read` kullan), `storage_service_backup_test.dart` dosyasını güncelle. Açık / kapalı ayarlar `_boolSettings` tablosundadır.
@@ -144,6 +150,14 @@ Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla v
 - Güvenlik kopyası boş bölümleri de yazar; böylece geri dönünce yüklenen yedekten kayıt kalmaz. Yeni bölüm eklerken `_writeSafetyCopy` listesine de ekle.
 - Okurken her kayıt ayrı çözümlenir. Bozuk olan önce `corrupt_records` anahtarına yazılır, sonra atlanır. JSON yedeğinde `corruptRecords` bölümüne girer.
 - Hedefler, seri, özel besin öğesi listesi ve sıralama seçimi gibi tek değerli anahtarlar bozuksa ham hali saklanır, varsayılan değer kullanılır.
+
+### Otomatik yedek
+
+- Uygulama açılınca (ilk kareden sonra) ve öne gelince `backUpIfDue` çalışır. İçerik `buildBackupMap` ile aynıdır, ayrı isolate'te hazırlanır.
+- Sıra: klasörü listele, adı `unverified` listesine yaz, dosyayı oluştur, yaz, geri oku ve karşılaştır, başarıyı kaydet, eskileri sil. Yarım kalan dosya `unverified` içinde kalır, yedek sayılmaz ve sonraki başarılı yedekten sonra silinir.
+- Kullanıcı kaydı yoksa (`_hasUserRecords`) yedek alınmaz. Yeni bir kayıt türü eklenirse orası da güncellenmeli.
+- Yedek yüklenirken (`StorageService.isRestoring`) otomatik yedek başlamaz.
+- Kotlin yalnızca dosya işlerini yapar. Hangi dosyanın yedek olduğuna ve silineceğine Dart karar verir.
 
 ### Form taslakları
 

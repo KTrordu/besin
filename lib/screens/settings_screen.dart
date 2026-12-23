@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../l10n/app_localizations.dart';
 import '../models/daily_log.dart';
+import '../providers/auto_backup_provider.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../providers/restore_backup.dart';
@@ -17,6 +18,7 @@ import '../services/storage_service.dart'
     show BackupTooNewException, SafetyCopy;
 import '../theme/app_colors.dart';
 import '../utils/number_input.dart';
+import '../widgets/auto_backup_section.dart';
 import 'weight_history_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -695,6 +697,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
+                    if (context.read<AutoBackupProvider>().isSupported) ...[
+                      const SizedBox(height: 32),
+                      _SectionHeader(
+                        icon: Icons.event_repeat_outlined,
+                        title: l10n.autoBackup,
+                      ),
+                      const SizedBox(height: 12),
+                      const AutoBackupSection(),
+                    ],
                     const SizedBox(height: 32),
                     _SectionHeader(
                       icon: Icons.history,

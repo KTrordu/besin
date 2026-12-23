@@ -1061,4 +1061,78 @@ class AppLocalizationsFr extends AppLocalizations {
   String mealCopied(String name, String date) {
     return '« $name » copié : $date';
   }
+
+  @override
+  String get autoBackup => 'Sauvegarde automatique';
+
+  @override
+  String get autoBackupSub => 'Une fois par jour, à l\'ouverture de l\'app';
+
+  @override
+  String get chooseBackupFolder => 'Choisir un dossier';
+
+  @override
+  String get chooseBackupFolderHint =>
+      'Créez un dossier nommé Besin dans Documents et choisissez-le. Android n\'autorise ni le dossier principal du téléphone ni le dossier Download lui-même.';
+
+  @override
+  String get chooseBackupFolderAgain => 'Choisir à nouveau le dossier';
+
+  @override
+  String get backupFolder => 'Dossier';
+
+  @override
+  String get lastAutoBackup => 'Dernière sauvegarde réussie';
+
+  @override
+  String get autoBackupNone => 'Aucune sauvegarde';
+
+  @override
+  String get autoBackupDone => 'Sauvegarde enregistrée';
+
+  @override
+  String get autoBackupNoRecords => 'Il n\'y a encore rien à sauvegarder';
+
+  @override
+  String get autoBackupFailed => 'La dernière sauvegarde a échoué';
+
+  @override
+  String get backUpNow => 'Sauvegarder maintenant';
+
+  @override
+  String get shareLastBackup => 'Partager la dernière sauvegarde';
+
+  @override
+  String get shareLastBackupHint =>
+      'Ce dossier se trouve sur votre téléphone. Si vous le perdez, la sauvegarde l\'est aussi ; envoyez-la ailleurs de temps en temps.';
+
+  @override
+  String get backupFolderMissing => 'Le dossier n\'existe plus.';
+
+  @override
+  String get backupPermissionLost =>
+      'L\'app n\'a plus accès au dossier. Il a peut-être été supprimé ou déplacé.';
+
+  @override
+  String get backupNoSpace => 'Il n\'y a pas assez d\'espace sur le téléphone.';
+
+  @override
+  String get backupNotVerified =>
+      'Le fichier écrit ne correspondait pas à vos données.';
+
+  @override
+  String get backupNoPicker =>
+      'Aucune app de ce téléphone ne permet de choisir un dossier.';
+
+  @override
+  String get backupOtherProblem =>
+      'La sauvegarde n\'a pas pu être écrite dans le dossier.';
+
+  @override
+  String get autoBackupWarning =>
+      'Aucune sauvegarde automatique depuis 3 jours';
+
+  @override
+  String get autoBackupWarningHint =>
+      'Voir Sauvegarde automatique dans les paramètres.';
 }
