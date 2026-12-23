@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-24 (P10 sonrası).
+Son güncelleme: 2026-12-24 (P11 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -15,7 +15,7 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Durum yönetimi | `provider` (4 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (305 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (314 anahtar, altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -49,13 +49,16 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Ana ekrandaki "Yarım kalan" kartı | `screens/dashboard_screen.dart` (`_UnfinishedMealsCard`) |
 | Besinlerim sekmesi, kategoriler, sıralama | `screens/foods_screen.dart` |
 | Kayıtlı besini düzenleme | `screens/saved_food_edit_screen.dart` |
-| Kayıtlı besin seçme penceresi (3 ekran kullanır) | `widgets/saved_food_picker_sheet.dart` |
+| Besin seçme penceresi: arama, son / sık yenenler, kategoriler (3 ekran kullanır) | `widgets/saved_food_picker_sheet.dart` (`showFoodPicker`) |
+| Son ve sık yenenlerin hesabı, arama sırası, gelen miktar | `utils/food_history.dart` (`FoodHistory`, `FoodPick`) |
+| Saate göre öğün türü | `models/meal.dart` (`mealTypeAt`) |
+| Öğün kopyalama, "Dünkü öğünlerden", geri alma | `screens/dashboard_screen.dart` (`_copyMeal`), `NutritionProvider.copyMeal`, `Meal.duplicate` |
 | Tarif oluşturma / tariften öğün ekleme | `screens/recipe_edit_screen.dart` / `screens/use_recipe_sheet.dart` |
 | Antrenman sekmesi, egzersiz grafiği | `screens/workout_screen.dart`, `screens/exercise_stats_screen.dart` |
 | İstatistikler ve grafikler | `screens/stats_screen.dart` |
 | CSV içeriği ve dile göre ayırıcılar | `services/csv_export.dart` |
 | Gün anahtarı ve gün hesabı | `utils/days.dart` (`dateKey`, `addDays`; `Duration(days:)` kullanma) |
-| Alfabetik sıralama (Türkçe harfler) | `utils/name_order.dart` |
+| Alfabetik sıralama (Türkçe harfler), aksansız arama | `utils/name_order.dart` (`compareNames`, `searchKey`) |
 | Ortak sayı alanı (öğün, tarif, kayıtlı besin formları) | `widgets/decimal_field.dart` |
 | Su hedefi | `models/daily_log.dart` (`waterGoalMl`) |
 | Çift dokunmada iki kez kaydetmeyi önleme | `widgets/save_once.dart` |
@@ -108,6 +111,8 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 - **`WorkoutType` ve `MealType` diske sıra numarasıyla yazılır.** Yeni değer yalnızca sona eklenir. Araya ekleme ya da sıra değişikliği eski kayıtları bozar.
 - **Kategorisi `null` olan besin** "Genel" grubundadır. Bu grup sanaldır, silinemez.
 - **`servingGrams`** (`Meal`, `MealItem`, `RecipeIngredient`, `SavedFood`): 1 porsiyonun gramı ya da ml'si, isteğe bağlı. Hesaplar yalnızca `quantity` kullanır; gram = `quantity` x `servingGrams`, yalnızca giriş ve gösterim içindir. Geçersiz değer okunurken yok sayılır. Birim (porsiyon / g) kayıtta değil, yalnızca taslakta saklanır.
+- **Son ve sık yenenler** saklanmaz, her açılışta son 30 günün kayıtlarından hesaplanır. Aynı adlı besin kütüphanedeyse değerler oradan, yoksa son kayıttan 1 porsiyona çevrilerek gelir.
+- **`Meal` ya da `MealItem` modeline alan eklenirse** `Meal.duplicate` de güncellenmeli, yoksa kopyada kaybolur.
 - **Barkod değerleri** çoğunlukla 100 g içindir: `servingGrams` 100 olur ve gram seçili gelir. Porsiyon değerinde `serving_quantity`, yalnızca `serving_quantity_unit` g ya da ml ise kullanılır.
 
 **Sayı alanları** `DecimalController` kullanır: metne dokunulmadıysa kayıttaki tam değeri geri verir, aç-kaydet yuvarlama yapmaz. `double.tryParse` formlarda doğrudan kullanılmaz.
@@ -144,6 +149,7 @@ Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla v
 
 - Yeni bir formu taslaklı yapmak için `DraftForm` mixin'i kullanılır: `captureDraft` / `applyDraft` yazılır, `initState` sonunda `startDraft`, kayıt diske yazıldıktan sonra `finishDraft` çağrılır. Sayfa `draftScope` ile sarılır, üstüne `buildDraftBanner` konur.
 - Forma yeni bir alan eklenirse `captureDraft` ve `applyDraft` de güncellenmeli. Eski taslakta olmayan zorunlu alan o taslağı geçersiz kılar.
+- Öğün formlarında `_typeFollowsTime` taslağa yazılmaz: taslaktan gelen tür seçilmiş sayılır. "Temizle" sonrası `draftEmptied` onu başa alır.
 - Kimlik `draftKey`: tür + gün + kayıt ya da tarif id'si. `newId` yeni kaydın id'sidir; uygulama ya da form açılırken bu id kayıtlarda varsa taslak silinir.
 - `addMeal` aynı id'li öğünü değiştirir, ikinci kez eklemez. Öğün, besin ve tarif kaydı diske yazılamazsa hata fırlatır ve bellekteki değişikliği geri alır.
 - Öğünü artık olmayan bir düzenleme taslağı yeni öğün olarak kaydedilir. Değerleri toplamdır, miktarla çarpılmaz (`_showsTotals`).

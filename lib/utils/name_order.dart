@@ -31,6 +31,10 @@ int compareNames(String a, String b, String languageCode) {
   return order != 0 ? order : a.compareTo(b);
 }
 
+/// [name] without case and accents, so that "sut" finds "Süt".
+String searchKey(String name) =>
+    _sortKey(name, '').replaceAll(RegExp('[\u0300-\u036f]'), '');
+
 String _sortKey(String name, String languageCode) {
   final text = languageCode == 'tr' ? name.replaceAll('I', 'ı') : name;
   // Dart lowercases İ to an i followed by a combining dot.

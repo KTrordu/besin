@@ -1021,4 +1021,33 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get saveFailed => 'Kaydedilemedi. Yazdıklarınız formda duruyor.';
+
+  @override
+  String get searchFoods => 'Besin ara';
+
+  @override
+  String get recentFoods => 'Son yenenler';
+
+  @override
+  String get frequentFoods => 'Sık yenenler';
+
+  @override
+  String get noFoodsFound => 'Besin bulunamadı';
+
+  @override
+  String get copy => 'Kopyala';
+
+  @override
+  String get copyToWhichDay => 'Hangi güne kopyalansın?';
+
+  @override
+  String get fromPreviousDay => 'Dünkü öğünlerden';
+
+  @override
+  String get changeNotSaved => 'Kaydedilemedi. Hiçbir şey değişmedi.';
+
+  @override
+  String mealCopied(String name, String date) {
+    return '“$name” kopyalandı: $date';
+  }
 }

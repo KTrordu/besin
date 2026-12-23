@@ -1027,4 +1027,34 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get saveFailed =>
       'Speichern fehlgeschlagen. Ihre Eingaben sind noch im Formular.';
+
+  @override
+  String get searchFoods => 'Lebensmittel suchen';
+
+  @override
+  String get recentFoods => 'Zuletzt gegessen';
+
+  @override
+  String get frequentFoods => 'Oft gegessen';
+
+  @override
+  String get noFoodsFound => 'Keine Lebensmittel gefunden';
+
+  @override
+  String get copy => 'Kopieren';
+
+  @override
+  String get copyToWhichDay => 'Auf welchen Tag kopieren?';
+
+  @override
+  String get fromPreviousDay => 'Aus den Mahlzeiten von gestern';
+
+  @override
+  String get changeNotSaved =>
+      'Konnte nicht gespeichert werden. Es wurde nichts geändert.';
+
+  @override
+  String mealCopied(String name, String date) {
+    return '„$name“ kopiert: $date';
+  }
 }

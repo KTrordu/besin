@@ -5,147 +5,246 @@ import '../l10n/app_localizations.dart';
 import '../models/food_category.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
+import '../providers/nutrition_provider.dart';
+import '../utils/food_history.dart';
+import '../utils/number_input.dart';
+
+/// Whether [showFoodPicker] has anything to offer. Call it while building.
+bool canPickFood(BuildContext context) =>
+    context.watch<FoodLibraryProvider>().savedFoods.isNotEmpty ||
+    context
+        .watch<NutritionProvider>()
+        .getRecentLogs(FoodHistory.days)
+        .any((log) => log.meals.isNotEmpty);
+
+/// Lets the user choose a food they saved or ate lately. Without [lastAmounts]
+/// it always comes as one serving.
+Future<FoodPick?> showFoodPicker(
+  BuildContext context, {
+  bool lastAmounts = true,
+}) => showModalBottomSheet<FoodPick>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => SavedFoodPickerSheet(lastAmounts: lastAmounts),
+);
 
 class SavedFoodPickerSheet extends StatefulWidget {
-  const SavedFoodPickerSheet({super.key});
+  const SavedFoodPickerSheet({super.key, this.lastAmounts = true});
+
+  final bool lastAmounts;
 
   @override
   State<SavedFoodPickerSheet> createState() => _SavedFoodPickerSheetState();
 }
 
 class _SavedFoodPickerSheetState extends State<SavedFoodPickerSheet> {
+  final _searchCtrl = TextEditingController();
   FoodCategory? _selectedCategory;
   var _showGeneral = false;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final lib = context.watch<FoodLibraryProvider>();
-    final selected = _selectedCategory;
-    final foods = _showGeneral
-        ? lib.foodsInCategory(null)
-        : selected == null
-        ? const <SavedFood>[]
-        : lib.foodsInCategory(selected.id);
-
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 12, 16, 8),
-              child: Row(
-                children: [
-                  if (selected != null || _showGeneral)
-                    IconButton(
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => setState(() {
-                        _selectedCategory = null;
-                        _showGeneral = false;
-                      }),
-                    ),
-                  Expanded(
-                    child: Text(
-                      selected?.displayName(l10n) ??
-                          (_showGeneral
-                              ? l10n.categoryGeneral
-                              : l10n.pickFromFoods),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Flexible(
-              child: selected == null && !_showGeneral
-                  ? _CategoryList(
-                      categories: lib.sortedCategories(
-                        (category) => category.displayName(l10n),
-                        languageCode: l10n.localeName,
-                      ),
-                      generalCount: lib.foodsInCategory(null).length,
-                      onGeneralTap: () => setState(() => _showGeneral = true),
-                      onCategoryTap: (category) =>
-                          setState(() => _selectedCategory = category),
-                    )
-                  : foods.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(l10n.noFoodsInCategory),
-                      ),
-                    )
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: foods.length,
-                      itemBuilder: (context, index) {
-                        final food = foods[index];
-                        return ListTile(
-                          leading: const Icon(
-                            Icons.star_rounded,
-                            color: Colors.amber,
-                            size: 20,
-                          ),
-                          title: Text(food.name),
-                          subtitle: Text(
-                            '${food.calories.toStringAsFixed(0)} kcal',
-                          ),
-                          onTap: () => Navigator.pop(context, food),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
   }
-}
-
-class _CategoryList extends StatelessWidget {
-  const _CategoryList({
-    required this.categories,
-    required this.generalCount,
-    required this.onGeneralTap,
-    required this.onCategoryTap,
-  });
-
-  final List<FoodCategory> categories;
-  final int generalCount;
-  final VoidCallback onGeneralTap;
-  final ValueChanged<FoodCategory> onCategoryTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final query = _searchCtrl.text;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        // A fixed height, so that the search field stays where it is.
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.7,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: TextField(
+                  controller: _searchCtrl,
+                  textInputAction: TextInputAction.search,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchFoods,
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: l10n.clearDraft,
+                            icon: const Icon(Icons.clear),
+                            onPressed: () => setState(_searchCtrl.clear),
+                          ),
+                    border: const OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: query.trim().isNotEmpty
+                    ? _buildResults(query)
+                    : _showGeneral || _selectedCategory != null
+                    ? _buildCategory()
+                    : _buildOverview(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  FoodHistory _history() => FoodHistory(
+    context.watch<NutritionProvider>().getRecentLogs(FoodHistory.days),
+    context.watch<FoodLibraryProvider>().savedFoods,
+    lastAmounts: widget.lastAmounts,
+  );
+
+  Widget _buildResults(String query) {
+    final l10n = AppLocalizations.of(context)!;
+    final found = _history().search(query, l10n.localeName);
+    if (found.isEmpty) return _Message(l10n.noFoodsFound);
+    return ListView.builder(
+      itemCount: found.length,
+      itemBuilder: (_, index) => _FoodTile(found[index]),
+    );
+  }
+
+  Widget _buildOverview() {
+    final l10n = AppLocalizations.of(context)!;
+    final lib = context.watch<FoodLibraryProvider>();
+    final history = _history();
+    final recent = history.recent;
+    final frequent = history.frequent;
+    final generalCount = lib.foodsInCategory(null).length;
     return ListView(
-      shrinkWrap: true,
       children: [
+        if (recent.isNotEmpty) ...[
+          _Header(l10n.recentFoods),
+          for (final pick in recent) _FoodTile(pick),
+        ],
+        if (frequent.isNotEmpty) ...[
+          _Header(l10n.frequentFoods),
+          for (final pick in frequent) _FoodTile(pick),
+        ],
+        _Header(l10n.pickFromFoods),
         if (generalCount > 0)
           ListTile(
             leading: const Icon(Icons.folder_outlined),
             title: Text(l10n.categoryGeneral),
             trailing: Text('$generalCount'),
-            onTap: onGeneralTap,
+            onTap: () => setState(() => _showGeneral = true),
           ),
-        for (final category in categories)
+        for (final category in lib.sortedCategories(
+          (category) => category.displayName(l10n),
+          languageCode: l10n.localeName,
+        ))
           ListTile(
             leading: const Icon(Icons.folder_outlined),
             title: Text(category.displayName(l10n)),
-            trailing: Text(
-              '${context.read<FoodLibraryProvider>().foodsInCategory(category.id).length}',
-            ),
-            onTap: () => onCategoryTap(category),
+            trailing: Text('${lib.foodsInCategory(category.id).length}'),
+            onTap: () => setState(() => _selectedCategory = category),
           ),
       ],
+    );
+  }
+
+  Widget _buildCategory() {
+    final l10n = AppLocalizations.of(context)!;
+    final List<SavedFood> foods = context
+        .watch<FoodLibraryProvider>()
+        .foodsInCategory(_selectedCategory?.id);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => setState(() {
+                  _selectedCategory = null;
+                  _showGeneral = false;
+                }),
+              ),
+              Expanded(
+                child: Text(
+                  _selectedCategory?.displayName(l10n) ?? l10n.categoryGeneral,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: foods.isEmpty
+              ? _Message(l10n.noFoodsInCategory)
+              : ListView.builder(
+                  itemCount: foods.length,
+                  itemBuilder: (_, index) => _FoodTile(FoodPick(foods[index])),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Text(text, textAlign: TextAlign.center),
+    ),
+  );
+}
+
+/// Shows the amount the food would be added with, and the calories of that.
+class _FoodTile extends StatelessWidget {
+  const _FoodTile(this.pick);
+
+  final FoodPick pick;
+
+  @override
+  Widget build(BuildContext context) {
+    final food = pick.food;
+    final amount = amountLabel(pick.quantity, food.servingGrams);
+    final calories = (food.calories * pick.quantity).toStringAsFixed(0);
+    return ListTile(
+      leading: pick.isSaved
+          ? const Icon(Icons.star_rounded, color: Colors.amber, size: 20)
+          : const Icon(Icons.history, size: 20),
+      title: Text(food.name),
+      subtitle: Text(
+        amount.isEmpty ? '$calories kcal' : '$amount · $calories kcal',
+      ),
+      onTap: () => Navigator.pop(context, pick),
     );
   }
 }

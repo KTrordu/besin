@@ -360,5 +360,24 @@
   "unnamedMeal": "Repas sans nom",
   "unfinishedFood": "Aliment inachevé",
   "finishFoodFirst": "Terminez ou supprimez d’abord l’aliment inachevé",
-  "saveFailed": "Échec de l’enregistrement. Votre saisie est toujours dans le formulaire."
+  "saveFailed": "Échec de l’enregistrement. Votre saisie est toujours dans le formulaire.",
+  "searchFoods": "Rechercher un aliment",
+  "recentFoods": "Mangés récemment",
+  "frequentFoods": "Mangés souvent",
+  "noFoodsFound": "Aucun aliment trouvé",
+  "copy": "Copier",
+  "copyToWhichDay": "Copier vers quel jour ?",
+  "fromPreviousDay": "Depuis les repas d'hier",
+  "changeNotSaved": "Enregistrement impossible. Rien n'a été modifié.",
+  "mealCopied": "« {name} » copié : {date}",
+  "@mealCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

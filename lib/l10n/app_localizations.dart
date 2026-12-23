@@ -1935,6 +1935,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not be saved. Your entries are still in the form.'**
   String get saveFailed;
+
+  /// No description provided for @searchFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Search foods'**
+  String get searchFoods;
+
+  /// No description provided for @recentFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently eaten'**
+  String get recentFoods;
+
+  /// No description provided for @frequentFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Often eaten'**
+  String get frequentFoods;
+
+  /// No description provided for @noFoodsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No foods found'**
+  String get noFoodsFound;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copyToWhichDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to which day?'**
+  String get copyToWhichDay;
+
+  /// No description provided for @fromPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'From yesterday\'s meals'**
+  String get fromPreviousDay;
+
+  /// No description provided for @changeNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be saved. Nothing was changed.'**
+  String get changeNotSaved;
+
+  /// No description provided for @mealCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” copied to {date}'**
+  String mealCopied(String name, String date);
 }
 
 class _AppLocalizationsDelegate

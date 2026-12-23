@@ -69,6 +69,10 @@ mixin DraftForm<T extends StatefulWidget> on State<T> {
   /// Puts back what [captureDraft] returned. May throw on a damaged state.
   void applyDraft(Map<String, dynamic> state);
 
+  /// Called after [applyDraft] when that emptied the form instead of filling
+  /// in a draft.
+  void draftEmptied() {}
+
   static String _generateId() =>
       DateTime.now().microsecondsSinceEpoch.toString();
 
@@ -101,6 +105,7 @@ mixin DraftForm<T extends StatefulWidget> on State<T> {
         _restored = true;
       } catch (_) {
         applyDraft(_pristine);
+        draftEmptied();
         unawaited(_drafts.remove(_key));
       }
     }
@@ -198,6 +203,7 @@ mixin DraftForm<T extends StatefulWidget> on State<T> {
     final removed = (newId: draftNewId, state: captureDraft());
     setState(() {
       applyDraft(_pristine);
+      draftEmptied();
       draftNewId = _generateId();
       _restored = false;
       _cleared = removed;

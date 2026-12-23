@@ -6,7 +6,6 @@ import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
 import '../models/form_draft.dart';
 import '../models/meal.dart';
-import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../services/ai_food_service.dart';
@@ -53,6 +52,9 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
   late final TextEditingController _nameCtrl;
   late MealType _selectedType;
   late TimeOfDay _mealTime;
+
+  /// Whether the type still follows the time: nobody has chosen one yet.
+  bool _typeFollowsTime = false;
   late List<MealItem> _items;
 
   /// Contents of food forms that were closed without saving, by item id.
@@ -67,13 +69,15 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
   @override
   void initState() {
     super.initState();
-    _day = widget.draft?.day ?? context.read<NutritionProvider>().selectedDate;
+    final nutrition = context.read<NutritionProvider>();
+    _day = widget.draft?.day ?? nutrition.selectedDate;
     final m = widget.meal;
     _nameCtrl = TextEditingController(
       text: m?.name ?? widget.initialName ?? '',
     );
-    _selectedType = m?.mealType ?? MealType.breakfast;
-    _mealTime = m?.mealTime ?? TimeOfDay.now();
+    _mealTime = m?.mealTime ?? TimeOfDay.fromDateTime(nutrition.now);
+    _selectedType = m?.mealType ?? mealTypeAt(_mealTime);
+    _typeFollowsTime = !_isEditing;
     _items = List.of(m?.items ?? widget.initialItems ?? const []);
     startDraft(
       DraftKind.mealGroup,
@@ -93,7 +97,11 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
   };
 
   @override
+  void draftEmptied() => _typeFollowsTime = !_isEditing;
+
+  @override
   void applyDraft(Map<String, dynamic> state) {
+    _typeFollowsTime = false;
     _nameCtrl.text = state['name'] as String;
     _selectedType = MealType.values.byName(state['type'] as String);
     _mealTime = timeFromJson(state['time']);
@@ -114,8 +122,13 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
   }
 
   /// Opens the food form. With an [id] that has unfinished contents it goes on
-  /// from there. [picked] is a food that is not in the list yet.
-  Future<void> _addOrEditItem({String? id, MealItem? picked}) async {
+  /// from there. [picked] is a food that is not in the list yet, shown
+  /// [inGrams] if that is given.
+  Future<void> _addOrEditItem({
+    String? id,
+    MealItem? picked,
+    bool? inGrams,
+  }) async {
     final itemId =
         id ?? picked?.id ?? 'item_${DateTime.now().microsecondsSinceEpoch}';
     final item =
@@ -129,6 +142,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
         item: item,
         unfinished: _unfinished[itemId],
         isPicked: picked != null,
+        pickedInGrams: inGrams,
         onChanged: (contents) {
           if (contents == null) {
             _unfinished.remove(itemId);
@@ -169,7 +183,10 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
     final ts = DateTime.now().millisecondsSinceEpoch;
     setState(() {
       if (_nameCtrl.text.trim().isEmpty) _nameCtrl.text = estimate.name;
-      if (estimate.mealType != null) _selectedType = estimate.mealType!;
+      if (estimate.mealType case final type?) {
+        _selectedType = type;
+        _typeFollowsTime = false;
+      }
       for (var i = 0; i < estimate.items.length; i++) {
         final it = estimate.items[i];
         _items.add(
@@ -191,12 +208,9 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
   }
 
   Future<void> _pickFromLibrary() async {
-    final food = await showModalBottomSheet<SavedFood>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const SavedFoodPickerSheet(),
-    );
-    if (food == null || !mounted) return;
+    final pick = await showFoodPicker(context);
+    if (pick == null || !mounted) return;
+    final food = pick.food;
     // Open the item editor prefilled with the saved food so the user can
     // choose the portion (quantity) before it lands in the list.
     await _addOrEditItem(
@@ -207,9 +221,11 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
         protein: food.protein,
         carbs: food.carbs,
         fat: food.fat,
+        quantity: pick.quantity,
         extraNutrients: food.extraNutrients,
         servingGrams: food.servingGrams,
       ),
+      inGrams: pick.inGrams,
     );
   }
 
@@ -295,7 +311,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final hasFoods = context.watch<FoodLibraryProvider>().savedFoods.isNotEmpty;
+    final hasFoods = canPickFood(context);
     final total = totalOf(_items);
 
     return draftScope(
@@ -351,7 +367,10 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
                       return FilterChip(
                         label: Text(type.l10nName(l10n)),
                         selected: _selectedType == type,
-                        onSelected: (_) => setState(() => _selectedType = type),
+                        onSelected: (_) => setState(() {
+                          _selectedType = type;
+                          _typeFollowsTime = false;
+                        }),
                       );
                     }).toList(),
                   ),
@@ -379,9 +398,13 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
                           initialTime: _mealTime,
                           helpText: l10n.selectTime,
                         );
-                        if (picked != null && mounted) {
-                          setState(() => _mealTime = picked);
-                        }
+                        if (picked == null || !mounted) return;
+                        setState(() {
+                          _mealTime = picked;
+                          if (_typeFollowsTime) {
+                            _selectedType = mealTypeAt(picked);
+                          }
+                        });
                       },
                     ),
                   ),
@@ -524,6 +547,7 @@ class _ItemEditorSheet extends StatefulWidget {
     this.item,
     this.unfinished,
     this.isPicked = false,
+    this.pickedInGrams,
     required this.onChanged,
     required this.remaining,
   });
@@ -537,6 +561,9 @@ class _ItemEditorSheet extends StatefulWidget {
   /// [item] is not in the group yet, so closing the form would lose it even
   /// before anything is typed.
   final bool isPicked;
+
+  /// The unit a picked food starts in; null leaves that to the food.
+  final bool? pickedInGrams;
 
   /// Told about every change, so that nothing is lost however the form closes.
   /// Null when nothing is left to save.
@@ -581,7 +608,8 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
       quantity: i?.quantity ?? 1,
       servingGrams: i?.servingGrams,
       grams: widget.isPicked
-          ? QuantityController.startsInGrams(i?.servingGrams)
+          ? widget.pickedInGrams ??
+                QuantityController.startsInGrams(i?.servingGrams)
           : null,
     );
     _extraNutrients = i?.extraNutrients ?? const {};

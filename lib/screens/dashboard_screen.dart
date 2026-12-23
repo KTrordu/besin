@@ -11,6 +11,7 @@ import '../providers/draft_provider.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/days.dart';
 import '../utils/number_input.dart';
 import '../widgets/date_selector.dart';
 import 'add_edit_meal_screen.dart';
@@ -125,6 +126,9 @@ class DashboardScreen extends StatelessWidget {
   void _showAddSheet(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final hasRecipes = context.read<FoodLibraryProvider>().recipes.isNotEmpty;
+    final nutrition = context.read<NutritionProvider>();
+    final day = nutrition.selectedDate;
+    final previous = nutrition.dailyLogOf(addDays(day, -1));
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -163,11 +167,82 @@ class DashboardScreen extends StatelessWidget {
                   _pickRecipe(context);
                 },
               ),
+            if (previous.meals.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.history),
+                title: Text(l10n.fromPreviousDay),
+                subtitle: Text(_dayLabel(previous.date, l10n)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickPreviousMeal(context, previous, day);
+                },
+              ),
             const SizedBox(height: 8),
           ],
         ),
       ),
     );
+  }
+
+  /// Copies a meal of [previous] to [day].
+  Future<void> _pickPreviousMeal(
+    BuildContext context,
+    DailyLog previous,
+    DateTime day,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final meal = await showModalBottomSheet<Meal>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Text(
+                  l10n.fromPreviousDay,
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  _dayLabel(previous.date, l10n),
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
+              ),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final type in MealType.values)
+                      for (final meal in previous.meals)
+                        if (meal.mealType == type)
+                          ListTile(
+                            leading: Icon(_MealTypeSection._icons[type]),
+                            title: Text(meal.name),
+                            subtitle: Text(
+                              '${type.l10nName(l10n)}'
+                              ' · ${meal.calories.toStringAsFixed(0)} kcal',
+                            ),
+                            onTap: () => Navigator.pop(ctx, meal),
+                          ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (meal != null && context.mounted) await _copyMeal(context, meal, day);
   }
 
   void _pickRecipe(BuildContext context) {
@@ -222,6 +297,51 @@ class DashboardScreen extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+String _dayLabel(DateTime day, AppLocalizations l10n) =>
+    DateFormat('d MMMM yyyy', l10n.localeName).format(day);
+
+/// Copies [meal] to [day] and offers to take that back.
+Future<void> _copyMeal(BuildContext context, Meal meal, DateTime day) async {
+  final l10n = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.of(context);
+  final nutrition = context.read<NutritionProvider>();
+  final drafts = context.read<DraftProvider>();
+
+  void show(String text, {SnackBarAction? action}) {
+    if (!messenger.mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(text),
+          action: action,
+          duration: const Duration(seconds: 6),
+          persist: false,
+        ),
+      );
+  }
+
+  try {
+    final copy = await nutrition.copyMeal(meal, day: day);
+    show(
+      l10n.mealCopied(meal.name, _dayLabel(day, l10n)),
+      action: SnackBarAction(
+        label: l10n.undo,
+        onPressed: () async {
+          try {
+            await nutrition.deleteMeal(copy.id, day: day);
+            await drafts.removeMealEdits(copy.id, day: day);
+          } catch (_) {
+            show(l10n.changeNotSaved);
+          }
+        },
+      ),
+    );
+  } catch (_) {
+    show(l10n.changeNotSaved);
   }
 }
 
@@ -615,6 +735,7 @@ class _MealTypeSection extends StatelessWidget {
                         : AddEditMealScreen(meal: m),
                   ),
                 ),
+                onCopy: () => _copyToChosenDay(context, m),
                 onDelete: () => _confirmDelete(context, m.id, l10n),
               ),
             ),
@@ -623,6 +744,18 @@ class _MealTypeSection extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _copyToChosenDay(BuildContext context, Meal meal) async {
+    final today = provider.today;
+    final day = await showDatePicker(
+      context: context,
+      initialDate: today,
+      firstDate: DateTime(2020),
+      lastDate: addDays(today, 365),
+      helpText: AppLocalizations.of(context)!.copyToWhichDay,
+    );
+    if (day != null && context.mounted) await _copyMeal(context, meal, day);
   }
 
   void _confirmDelete(
@@ -669,11 +802,13 @@ class _MealTile extends StatelessWidget {
   const _MealTile({
     required this.meal,
     required this.onEdit,
+    required this.onCopy,
     required this.onDelete,
   });
 
   final Meal meal;
   final VoidCallback onEdit;
+  final VoidCallback onCopy;
   final VoidCallback onDelete;
 
   @override
@@ -729,10 +864,12 @@ class _MealTile extends StatelessWidget {
             PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'edit') onEdit();
+                if (value == 'copy') onCopy();
                 if (value == 'delete') onDelete();
               },
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'edit', child: Text(l10n.edit)),
+                PopupMenuItem(value: 'copy', child: Text(l10n.copy)),
                 PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
               ],
             ),

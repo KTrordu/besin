@@ -1021,4 +1021,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get saveFailed =>
       'Could not be saved. Your entries are still in the form.';
+
+  @override
+  String get searchFoods => 'Search foods';
+
+  @override
+  String get recentFoods => 'Recently eaten';
+
+  @override
+  String get frequentFoods => 'Often eaten';
+
+  @override
+  String get noFoodsFound => 'No foods found';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copyToWhichDay => 'Copy to which day?';
+
+  @override
+  String get fromPreviousDay => 'From yesterday\'s meals';
+
+  @override
+  String get changeNotSaved => 'Could not be saved. Nothing was changed.';
+
+  @override
+  String mealCopied(String name, String date) {
+    return '“$name” copied to $date';
+  }
 }

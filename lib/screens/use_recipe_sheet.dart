@@ -55,8 +55,11 @@ class UseRecipeSheet extends StatefulWidget {
 class _UseRecipeSheetState extends State<UseRecipeSheet>
     with SaveOnce, DraftForm {
   late final List<QuantityController> _qtyCtrls;
-  MealType _selectedType = MealType.breakfast;
-  TimeOfDay _mealTime = TimeOfDay.now();
+  late MealType _selectedType;
+  late TimeOfDay _mealTime;
+
+  /// Whether the type still follows the time: nobody has chosen one yet.
+  bool _typeFollowsTime = true;
 
   /// The day this sheet was opened on.
   late final DateTime _day;
@@ -64,7 +67,10 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
   @override
   void initState() {
     super.initState();
-    _day = widget.draft?.day ?? context.read<NutritionProvider>().selectedDate;
+    final nutrition = context.read<NutritionProvider>();
+    _day = widget.draft?.day ?? nutrition.selectedDate;
+    _mealTime = TimeOfDay.fromDateTime(nutrition.now);
+    _selectedType = mealTypeAt(_mealTime);
     _qtyCtrls = [
       for (final ing in widget.recipe.ingredients)
         QuantityController(
@@ -95,10 +101,14 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     },
   };
 
+  @override
+  void draftEmptied() => _typeFollowsTime = true;
+
   // By ingredient, because the recipe may have been edited since. New
   // ingredients keep the quantity of the recipe.
   @override
   void applyDraft(Map<String, dynamic> state) {
+    _typeFollowsTime = false;
     _selectedType = MealType.values.byName(state['type'] as String);
     _mealTime = timeFromJson(state['time']);
     final quantities = state['quantities'] as Map<String, dynamic>;
@@ -285,8 +295,10 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                           return FilterChip(
                             label: Text(type.l10nName(l10n)),
                             selected: _selectedType == type,
-                            onSelected: (_) =>
-                                setState(() => _selectedType = type),
+                            onSelected: (_) => setState(() {
+                              _selectedType = type;
+                              _typeFollowsTime = false;
+                            }),
                           );
                         }).toList(),
                       ),
@@ -319,9 +331,13 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                               initialTime: _mealTime,
                               helpText: l10n.selectTime,
                             );
-                            if (picked != null && mounted) {
-                              setState(() => _mealTime = picked);
-                            }
+                            if (picked == null || !mounted) return;
+                            setState(() {
+                              _mealTime = picked;
+                              if (_typeFollowsTime) {
+                                _selectedType = mealTypeAt(picked);
+                              }
+                            });
                           },
                         ),
                       ),

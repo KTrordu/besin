@@ -3,6 +3,14 @@ import '../utils/number_input.dart';
 
 enum MealType { breakfast, lunch, dinner, snack, extra }
 
+/// The type a new meal gets for the time it is eaten at.
+MealType mealTypeAt(TimeOfDay time) => switch (time.hour) {
+  >= 5 && < 11 => MealType.breakfast,
+  >= 11 && < 16 => MealType.lunch,
+  >= 16 && < 22 => MealType.dinner,
+  _ => MealType.snack,
+};
+
 // One food inside a named meal group. Macro values are per single serving;
 // [quantity] is the serving multiplier applied when aggregating the group.
 class MealItem {
@@ -159,6 +167,38 @@ class Meal {
       items: items,
     );
   }
+
+  /// A separate record of the same meal. Its foods get ids of their own too.
+  Meal duplicate({required String id, required DateTime timestamp}) => Meal(
+        id: id,
+        name: name,
+        calories: calories,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
+        timestamp: timestamp,
+        mealTime: mealTime,
+        mealType: mealType,
+        isFavorite: isFavorite,
+        quantity: quantity,
+        barcode: barcode,
+        extraNutrients: Map.of(extraNutrients),
+        servingGrams: servingGrams,
+        items: [
+          for (final (i, item) in items.indexed)
+            MealItem(
+              id: 'item_${id}_$i',
+              name: item.name,
+              calories: item.calories,
+              protein: item.protein,
+              carbs: item.carbs,
+              fat: item.fat,
+              quantity: item.quantity,
+              extraNutrients: Map.of(item.extraNutrients),
+              servingGrams: item.servingGrams,
+            ),
+        ],
+      );
 
   Map<String, dynamic> toJson() => {
         'id': id,

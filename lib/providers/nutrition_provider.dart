@@ -44,6 +44,7 @@ class NutritionProvider extends ChangeNotifier {
   // ── Getters ───────────────────────────────────
 
   bool get isLoading => _isLoading;
+  DateTime get now => _clock();
   DateTime get today => _today();
   DateTime get selectedDate => _selectedDate;
   DailyGoals get defaultGoals => _defaultGoals;
@@ -143,6 +144,19 @@ class NutritionProvider extends ChangeNotifier {
     if (hasMeal(meal.id, day: date)) return updateMeal(meal, day: date);
     final log = dailyLogOf(date);
     await _saveMeals(dateKey(date), log, [...log.meals, meal]);
+  }
+
+  /// Adds a copy of [meal] to [day] and returns it.
+  Future<Meal> copyMeal(Meal meal, {required DateTime day}) async {
+    final now = DateTime.now();
+    var id = now.microsecondsSinceEpoch;
+    // Two copies made at the same moment must not replace each other.
+    while (hasMeal('$id', day: day)) {
+      id++;
+    }
+    final copy = meal.duplicate(id: '$id', timestamp: now);
+    await addMeal(copy, day: day);
+    return copy;
   }
 
   Future<void> _saveMeals(String key, DailyLog log, List<Meal> meals) async {

@@ -1031,4 +1031,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get saveFailed =>
       'Échec de l’enregistrement. Votre saisie est toujours dans le formulaire.';
+
+  @override
+  String get searchFoods => 'Rechercher un aliment';
+
+  @override
+  String get recentFoods => 'Mangés récemment';
+
+  @override
+  String get frequentFoods => 'Mangés souvent';
+
+  @override
+  String get noFoodsFound => 'Aucun aliment trouvé';
+
+  @override
+  String get copy => 'Copier';
+
+  @override
+  String get copyToWhichDay => 'Copier vers quel jour ?';
+
+  @override
+  String get fromPreviousDay => 'Depuis les repas d\'hier';
+
+  @override
+  String get changeNotSaved =>
+      'Enregistrement impossible. Rien n\'a été modifié.';
+
+  @override
+  String mealCopied(String name, String date) {
+    return '« $name » copié : $date';
+  }
 }

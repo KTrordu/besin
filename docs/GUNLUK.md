@@ -10,6 +10,23 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: P11, hızlı ekleme
+
+- Besin seçme penceresinde arama, "Son yenenler" ve "Sık yenenler" var; son miktarla geliyorlar. Yeni öğünün türü saate göre seçiliyor. Öğün menüsünde "Kopyala", ekle penceresinde "Dünkü öğünlerden" var, ikisi de geri alınabiliyor.
+- Yeni kayıt anahtarı yok, eski kayıtların biçimi değişmedi.
+- Kararlar:
+  - Bir besin iki listede birden görünmez: önce "Son yenenler", kalanlardan en az 2 kez yenenler "Sık yenenler". Son 30 günde 8'den az farklı besin varsa "Sık yenenler" çıkmaz.
+  - Son yenenler güne ve öğün saatine göre sıralanır, kaydın girildiği ana göre değil. İleri tarihli kayıtlar sayılmaz.
+  - Arama kütüphanede ve son 30 günün kayıtlarında çalışır. Aramada da son miktar gelir, satırda miktar ve kalorisi yazar. Kategoriden seçince miktar eskisi gibi 1 porsiyon.
+  - Kütüphane boşken de son 30 günde kayıt varsa "Besinlerimden seç" görünür. Kütüphanede olmayan besin saat simgesiyle ayrılır.
+  - Taslaktan gelen tür elle seçilmiş sayılır, saat değişince de değişmez.
+  - "Dünkü öğünlerden" seçili günden önceki günü gösterir, altında tarihi yazar.
+  - Kopyada favori işareti ve barkod da kalır, kayıt zamanı yenidir. "Geri al" 6 saniye durur.
+- Sınırlar: P2'den (2026-12-23) önce miktarı 1'den farklı kaydedilmiş tek besinlerde özel besin öğeleri çarpılmamıştı; böyle bir kayıttan çıkarılan 1 porsiyonluk lif gibi değerler düşük kalır. Adı aynı ama içeriği farklı iki besin tek besin sayılır.
+- Testler: `test/screens/quick_add_test.dart`, `test/utils/food_history_test.dart`. `flutter analyze` temiz, 362 test geçti. `graphify` komutu bulunamadığı için graf güncellenmedi.
+- Etiket düzeltmesi ve P11 yerelde; push edilmedi, telefona kurulmadı, emülatörde denenmedi.
+- Sıradaki iş: telefonda deneme, sonra push ve otomatik yedek.
+
 ## 2026-12-24: Porsiyon gramı etiketi
 
 - P10 telefonda denendi, sorun çıkmadı; main push edildi. GitHub'daki "Analyze and test" akışı geçti.

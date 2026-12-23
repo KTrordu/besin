@@ -545,5 +545,24 @@
   "unnamedMeal": "Unnamed meal",
   "unfinishedFood": "Unfinished food",
   "finishFoodFirst": "Finish or remove the unfinished food first",
-  "saveFailed": "Could not be saved. Your entries are still in the form."
+  "saveFailed": "Could not be saved. Your entries are still in the form.",
+  "searchFoods": "Search foods",
+  "recentFoods": "Recently eaten",
+  "frequentFoods": "Often eaten",
+  "noFoodsFound": "No foods found",
+  "copy": "Copy",
+  "copyToWhichDay": "Copy to which day?",
+  "fromPreviousDay": "From yesterday's meals",
+  "changeNotSaved": "Could not be saved. Nothing was changed.",
+  "mealCopied": "“{name}” copied to {date}",
+  "@mealCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

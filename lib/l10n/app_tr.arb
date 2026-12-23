@@ -360,5 +360,24 @@
   "unnamedMeal": "Adsız öğün",
   "unfinishedFood": "Yarım kalan besin",
   "finishFoodFirst": "Önce yarım kalan besini tamamlayın ya da silin",
-  "saveFailed": "Kaydedilemedi. Yazdıklarınız formda duruyor."
+  "saveFailed": "Kaydedilemedi. Yazdıklarınız formda duruyor.",
+  "searchFoods": "Besin ara",
+  "recentFoods": "Son yenenler",
+  "frequentFoods": "Sık yenenler",
+  "noFoodsFound": "Besin bulunamadı",
+  "copy": "Kopyala",
+  "copyToWhichDay": "Hangi güne kopyalansın?",
+  "fromPreviousDay": "Dünkü öğünlerden",
+  "changeNotSaved": "Kaydedilemedi. Hiçbir şey değişmedi.",
+  "mealCopied": "“{name}” kopyalandı: {date}",
+  "@mealCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

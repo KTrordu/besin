@@ -46,6 +46,9 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
   late bool _addToFavorites;
   late final QuantityController _quantityCtrl;
   late TimeOfDay _mealTime;
+
+  /// Whether the type still follows the time: nobody has chosen one yet.
+  bool _typeFollowsTime = false;
   String? _barcode;
   bool _isSearchingBarcode = false;
   String? _scanReferenceInfo;
@@ -89,11 +92,12 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     _proteinCtrl = DecimalController(m?.protein);
     _carbsCtrl = DecimalController(m?.carbs);
     _fatCtrl = DecimalController(m?.fat);
-    _selectedType = m?.mealType ?? MealType.breakfast;
     _wasFavorite = m?.isFavorite ?? false;
     _addToFavorites = _wasFavorite;
     _barcode = m?.barcode;
-    _mealTime = m?.mealTime ?? TimeOfDay.now();
+    _mealTime = m?.mealTime ?? TimeOfDay.fromDateTime(nutrition.now);
+    _selectedType = m?.mealType ?? mealTypeAt(_mealTime);
+    _typeFollowsTime = !_isEditing;
     _quantityCtrl = QuantityController(
       quantity: m?.quantity ?? 1,
       servingGrams: m?.servingGrams,
@@ -154,7 +158,11 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     quantity: (state['totalsFor'] as num?)?.toDouble(),
   );
 
+  @override
+  void draftEmptied() => _typeFollowsTime = !_isEditing;
+
   void _applyDraft(Map<String, dynamic> state) {
+    _typeFollowsTime = false;
     _nameCtrl.text = state['name'] as String;
     _selectedType = MealType.values.byName(state['type'] as String);
     _mealTime = timeFromJson(state['time']);
@@ -195,14 +203,23 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
   /// Fills in another food; its values belong to the quantity set with them.
   void _refill(VoidCallback fill) => setState(() => _scaler.refill(fill));
 
-  void _fillFromFood(SavedFood food, {String? referenceInfo}) {
+  void _fillFromFood(
+    SavedFood food, {
+    String? referenceInfo,
+    double quantity = 1,
+    bool? inGrams,
+  }) {
     _refill(() {
       _nameCtrl.text = food.name;
       _caloriesCtrl.number = food.calories;
       _proteinCtrl.number = food.protein;
       _carbsCtrl.number = food.carbs;
       _fatCtrl.number = food.fat;
-      _quantityCtrl.setFood(servingGrams: food.servingGrams, quantity: 1);
+      _quantityCtrl.setFood(
+        servingGrams: food.servingGrams,
+        quantity: 1,
+        grams: inGrams,
+      );
       _barcode = food.barcode;
       _scanReferenceInfo = referenceInfo;
       _extraNutrients = Map<String, double>.from(food.extraNutrients);
@@ -211,6 +228,8 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
         entry.value.number = val != null && val > 0 ? val : null;
       }
     });
+    // Only now, so that totals are scaled from one serving to this amount.
+    if (quantity != 1) _quantityCtrl.number = quantity;
   }
 
   // Only fills the form; the user reviews the values and saves manually.
@@ -223,19 +242,19 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
       _fatCtrl.number = estimate.totalFat;
       _quantityCtrl.setFood(servingGrams: null, quantity: 1);
       _extraNutrients = {}; // hidden values belonged to the previous food
-      if (estimate.mealType != null) _selectedType = estimate.mealType!;
+      if (estimate.mealType case final type?) {
+        _selectedType = type;
+        _typeFollowsTime = false;
+      }
       _barcode = null;
       _scanReferenceInfo = _l10n.aiEstimateBanner;
     });
   }
 
   Future<void> _pickFromLibrary() async {
-    final food = await showModalBottomSheet<SavedFood>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const SavedFoodPickerSheet(),
-    );
-    if (food != null && mounted) _fillFromFood(food);
+    final pick = await showFoodPicker(context);
+    if (pick == null || !mounted) return;
+    _fillFromFood(pick.food, quantity: pick.quantity, inGrams: pick.inGrams);
   }
 
   Map<String, double> _collectExtraNutrients(List<String> activeKeys) {
@@ -535,12 +554,14 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             buildDraftBanner(),
-            if (favorites.isNotEmpty) ...[
+            if (canPickFood(context)) ...[
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.folder_outlined),
                   title: Text(l10n.pickFromFoods),
-                  subtitle: Text(l10n.foodCount(favorites.length)),
+                  subtitle: favorites.isEmpty
+                      ? null
+                      : Text(l10n.foodCount(favorites.length)),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _pickFromLibrary,
                 ),
@@ -691,7 +712,10 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
             return FilterChip(
               label: Text(type.l10nName(l10n)),
               selected: _selectedType == type,
-              onSelected: (_) => setState(() => _selectedType = type),
+              onSelected: (_) => setState(() {
+                _selectedType = type;
+                _typeFollowsTime = false;
+              }),
             );
           }).toList(),
         ),
@@ -724,7 +748,11 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
             initialTime: _mealTime,
             helpText: l10n.selectTime,
           );
-          if (picked != null && mounted) setState(() => _mealTime = picked);
+          if (picked == null || !mounted) return;
+          setState(() {
+            _mealTime = picked;
+            if (_typeFollowsTime) _selectedType = mealTypeAt(picked);
+          });
         },
       ),
     );

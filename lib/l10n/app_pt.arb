@@ -360,5 +360,24 @@
   "unnamedMeal": "Refeição sem nome",
   "unfinishedFood": "Alimento inacabado",
   "finishFoodFirst": "Primeiro termine ou remova o alimento inacabado",
-  "saveFailed": "Não foi possível salvar. Seus dados continuam no formulário."
+  "saveFailed": "Não foi possível salvar. Seus dados continuam no formulário.",
+  "searchFoods": "Buscar alimentos",
+  "recentFoods": "Consumidos recentemente",
+  "frequentFoods": "Consumidos com frequência",
+  "noFoodsFound": "Nenhum alimento encontrado",
+  "copy": "Copiar",
+  "copyToWhichDay": "Copiar para qual dia?",
+  "fromPreviousDay": "Das refeições de ontem",
+  "changeNotSaved": "Não foi possível salvar. Nada foi alterado.",
+  "mealCopied": "“{name}” copiado: {date}",
+  "@mealCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

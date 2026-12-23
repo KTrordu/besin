@@ -1025,4 +1025,33 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get saveFailed =>
       'Não foi possível salvar. Seus dados continuam no formulário.';
+
+  @override
+  String get searchFoods => 'Buscar alimentos';
+
+  @override
+  String get recentFoods => 'Consumidos recentemente';
+
+  @override
+  String get frequentFoods => 'Consumidos com frequência';
+
+  @override
+  String get noFoodsFound => 'Nenhum alimento encontrado';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get copyToWhichDay => 'Copiar para qual dia?';
+
+  @override
+  String get fromPreviousDay => 'Das refeições de ontem';
+
+  @override
+  String get changeNotSaved => 'Não foi possível salvar. Nada foi alterado.';
+
+  @override
+  String mealCopied(String name, String date) {
+    return '“$name” copiado: $date';
+  }
 }

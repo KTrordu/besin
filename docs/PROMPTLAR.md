@@ -17,6 +17,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P8 | Eklerken kalan haklar | Özellik | Bitti (2026-12-24) |
 | P9 | Taslakların saklanması | Özellik | Bitti (2026-12-24) |
 | P10 | Gramla giriş | Özellik | Bitti (2026-12-24) |
+| P11 | Hızlı ekleme | Özellik | Bitti (2026-12-24) |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
 
@@ -222,4 +223,19 @@ Kural: quantity porsiyon çarpanı olarak kalır, hesaplar değişmez. Gram yaln
 
 Testler: 100 g'da 250 kcal olan besinden 150 g = 375 kcal; 30 g porsiyonlu besinden 45 g; birim değiştirmenin miktarı değiştirmemesi; 150 -> 15 -> 150; gizli makronun oranlanması; gram bilgisi olmayan eski kayıt, yedek ve taslağın açılması; tariften öğüne gramın taşınması; yedek alıp geri yüklemede gramın korunması; şeridin doğru düşmesi.
 Commit: "feat: gramla giriş"
+```
+
+## P11: Hızlı ekleme
+
+```text
+1. Besin seçme penceresi (SavedFoodPickerSheet): en üstte arama. Büyük/küçük harf ve Türkçe karakter farkı gözetmesin ("sut" yazınca "Süt" çıksın). Arama boşken sırayla "Son yenenler", "Sık yenenler" ve bugünkü kategoriler görünsün.
+2. Son ve sık yenenler günlük kayıtlardan hesaplansın, yeni bir kayıt anahtarı açma. Son 30 gün, tek besinler ve grupların içindeki besinler. Aynı ad bir kez görünsün, her listede en çok 8 besin olsun. Hiç yoksa başlık görünmesin.
+3. Kütüphanede aynı adlı besin varsa onun değerleri kullanılsın. Yoksa son kayıttan 1 porsiyon değeri çıkarılsın (tek besinde toplam / miktar), kütüphaneye kendiliğinden eklenmesin.
+4. Bu listelerden seçince son kullanılan miktar da gelsin. İki tarafta da gram biliniyorsa aynı gram, ikisinde de bilinmiyorsa aynı çarpan, diğer durumda 1 porsiyon. Tarif malzemesi seçerken miktar 1 kalsın. Gruba eklerken miktar formu yine açılsın.
+5. Yeni öğünde (tek, grup, tariften) öğün türü saate göre seçilsin: 05:00-10:59 kahvaltı, 11:00-15:59 öğle, 16:00-21:59 akşam, diğer saatler ara öğün. Kullanıcı saati değiştirirse tür de değişsin, türü elle seçtiyse artık değişmesin. Taslaktan ya da AI'dan gelen tür korunsun. Otomatik seçim tek başına taslak oluşturmasın.
+6. Öğün menüsüne "Kopyala" ekle: tarih seçtirsin, varsayılan bugün. Ekle penceresine "Dünkü öğünlerden" ekle: seçili günden önceki günün öğünlerini listelesin, seçileni seçili güne kopyalasın. Önceki gün boşsa görünmesin.
+7. Kopyada öğünün ve içindeki besinlerin id'si yeni olsun; değerler, miktar, gram, öğün türü ve saati aynı kalsın. Kütüphaneye dokunmasın. Kopyadan sonra "Geri al" çıksın ve yalnızca kopyayı silsin.
+
+Testler: "sut" araması; gruptaki besinin son yenenlerde çıkması; aynı adın bir kez görünmesi; son 150 g'ın gelmesi; kütüphanede olmayan besinin 1 porsiyon değeri; saat sınırları; elle seçilen türün korunması; otomatik türün taslak bırakmaması; kopyanın asıl öğünden bağımsız olması; geri almanın yalnızca kopyayı silmesi.
+Commit: "feat: hızlı ekleme"
 ```

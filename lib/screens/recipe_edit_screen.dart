@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/form_draft.dart';
 import '../models/recipe.dart';
-import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/decimal_field.dart';
@@ -72,17 +71,14 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
   }
 
   Future<void> _pickFromLibrary() async {
-    final food = await showModalBottomSheet<SavedFood>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const SavedFoodPickerSheet(),
-    );
-    if (food == null) return;
+    final pick = await showFoodPicker(context, lastAmounts: false);
+    if (pick == null || !mounted) return;
+    final food = pick.food;
     setState(() {
       _ingredients.add(
         RecipeIngredient(
           id: 'ing_${DateTime.now().millisecondsSinceEpoch}',
-          foodId: food.id,
+          foodId: pick.isSaved ? food.id : null,
           name: food.name,
           calories: food.calories,
           protein: food.protein,
@@ -146,7 +142,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final hasFoods = context.watch<FoodLibraryProvider>().savedFoods.isNotEmpty;
+    final hasFoods = canPickFood(context);
 
     return draftScope(
       child: Scaffold(

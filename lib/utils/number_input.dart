@@ -139,14 +139,19 @@ class QuantityController extends DecimalController {
     return quantity.isFinite ? quantity : null;
   }
 
-  /// Switches to another food. Without a [quantity] the current one stays.
-  void setFood({required double? servingGrams, double? quantity}) {
+  /// Switches to another food. Without a [quantity] the current one stays, and
+  /// without [grams] the food decides about the unit.
+  void setFood({
+    required double? servingGrams,
+    double? quantity,
+    bool? grams,
+  }) {
     _convert(() {
       _loading = true;
       serving.number = servingGrams;
       _loading = false;
       _servingGrams = _positive(servingGrams);
-      _prefersGrams = startsInGrams(servingGrams);
+      _prefersGrams = grams ?? startsInGrams(servingGrams);
     });
     if (quantity != null) number = quantity;
   }

@@ -17,7 +17,7 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 - [x] P8: Eklerken kalan haklar
 - [x] P9: Taslakların saklanması
 - [x] P10: Gramla giriş
-- [ ] Hızlı ekleme: son ve sık yenenler, arama, saate göre öğün türü, dünkü öğünü kopyalama
+- [x] P11: Hızlı ekleme
 - [ ] Otomatik yedek
 - [ ] iOS derleme akışı: AI adresi ve sabit Flutter sürümü (B-12). iOS kullanılacağı zaman
 
