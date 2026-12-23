@@ -218,7 +218,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scanRefFromApi =>
-      '🌐 API Verisi: Bu besin değerleri 100g / 100ml referans alınarak doldurulmuştur. Çarpanı buna göre ayarlayın.';
+      '🌐 API Verisi: Bu besin değerleri 100g / 100ml referans alınarak doldurulmuştur. Miktarı gram olarak girin.';
 
   @override
   String scanRefFromServing(String size) {
@@ -252,6 +252,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get singleServing => 'Tek porsiyon';
+
+  @override
+  String get unitServing => 'porsiyon';
+
+  @override
+  String get amountG => 'Miktar (g)';
+
+  @override
+  String get servingGramsLabel => '1 porsiyon = … g';
+
+  @override
+  String get nutritionValuesTotal => 'Besin Değerleri (toplam)';
+
+  @override
+  String get valuesFollowAmount =>
+      'Miktar değişince aşağıdaki değerler de değişir';
 
   @override
   String get mealTime => 'Öğün Saati';

@@ -217,7 +217,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanRefFromApi =>
-      '🌐 API Data: Nutritional values are based on 100g / 100ml reference. Adjust the multiplier accordingly.';
+      '🌐 API Data: Nutritional values are based on 100g / 100ml reference. Enter the amount in grams.';
 
   @override
   String scanRefFromServing(String size) {
@@ -251,6 +251,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get singleServing => 'Single serving';
+
+  @override
+  String get unitServing => 'serving';
+
+  @override
+  String get amountG => 'Amount (g)';
+
+  @override
+  String get servingGramsLabel => '1 serving = … g';
+
+  @override
+  String get nutritionValuesTotal => 'Nutritional Values (total)';
+
+  @override
+  String get valuesFollowAmount => 'The values below change with the amount';
 
   @override
   String get mealTime => 'Meal Time';

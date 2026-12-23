@@ -1,3 +1,5 @@
+import '../utils/number_input.dart';
+
 // A food saved in the user's library ("Besinlerim"). Unlike [Meal] it is not
 // tied to a day — no timestamp-of-consumption, meal type or quantity. Macro
 // values are per single serving (base values, never quantity-multiplied).
@@ -10,6 +12,9 @@ class SavedFood {
   final double fat;
   final String? barcode;
   final Map<String, double> extraNutrients;
+
+  /// Weight of one serving in grams (or ml). Null when unknown.
+  final double? servingGrams;
 
   /// Null means the virtual "General" bucket.
   final String? categoryId;
@@ -24,6 +29,7 @@ class SavedFood {
     required this.fat,
     this.barcode,
     this.extraNutrients = const {},
+    this.servingGrams,
     this.categoryId,
     required this.createdAt,
   });
@@ -37,6 +43,7 @@ class SavedFood {
         'fat': fat,
         'barcode': barcode,
         'extraNutrients': extraNutrients,
+        'servingGrams': ?servingGrams,
         'categoryId': categoryId,
         'createdAt': createdAt.toIso8601String(),
       };
@@ -54,6 +61,7 @@ class SavedFood {
                   (k, v) => MapEntry(k, (v as num).toDouble()),
                 ) ??
                 const {},
+        servingGrams: servingGramsFromJson(json['servingGrams']),
         categoryId: json['categoryId'] as String?,
         createdAt: json['createdAt'] != null
             ? DateTime.parse(json['createdAt'] as String)
@@ -71,6 +79,7 @@ class SavedFood {
     double? fat,
     Object? barcode = _keep,
     Map<String, double>? extraNutrients,
+    double? servingGrams,
     Object? categoryId = _keep,
   }) =>
       SavedFood(
@@ -82,6 +91,7 @@ class SavedFood {
         fat: fat ?? this.fat,
         barcode: barcode == _keep ? this.barcode : barcode as String?,
         extraNutrients: extraNutrients ?? this.extraNutrients,
+        servingGrams: servingGrams ?? this.servingGrams,
         categoryId:
             categoryId == _keep ? this.categoryId : categoryId as String?,
         createdAt: createdAt,

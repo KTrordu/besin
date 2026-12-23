@@ -16,6 +16,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P7 | Küçük hatalar, temizlik, CI | B-12, B-19, B-20 | Bitti (2026-12-23), iOS adımı ertelendi |
 | P8 | Eklerken kalan haklar | Özellik | Bitti (2026-12-24) |
 | P9 | Taslakların saklanması | Özellik | Bitti (2026-12-24) |
+| P10 | Gramla giriş | Özellik | Bitti (2026-12-24) |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
 
@@ -200,4 +201,25 @@ docs/PROMPTLAR.md içindeki ortak kurallara uy.
 
 Testler: geri basıp yeniden açma; uygulamayı yeniden başlatma (yeni provider ve storage ile); gruptaki yarım besin; dünkü taslağın bugüne karışmaması; kayıttan sonra taslağın geri gelmemesi; değiştirilmemiş formun taslak oluşturmaması; bozuk taslak; silinmiş öğünün taslağı; kayıttan sonra kapanmada çift öğün olmaması.
 Commit: "feat: yarım kalan formları sakla"
+```
+
+## P10: Gramla giriş
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy.
+
+Kural: quantity porsiyon çarpanı olarak kalır, hesaplar değişmez. Gram yalnızca bir giriş ve gösterim biçimidir: gram = quantity x servingGrams.
+
+1. SavedFood, RecipeIngredient, MealItem ve Meal'a isteğe bağlı servingGrams (1 porsiyon kaç gram) ekle. Eski kayıt, yedek ve taslaklarda yoktur, onlar porsiyonla aynen çalışır. Geçersiz ya da 0 ve altı değer yok sayılsın, kaydı bozuk saydırmasın.
+2. Miktar alanında "porsiyon / g" seçimi olsun. Gram yalnızca servingGrams biliniyorsa seçilebilsin. Birim değişince miktarın kendisi değişmesin. Grama çevirirken quantity yuvarlanmasın.
+3. "1 porsiyon = ... g" isteğe bağlı alanı: kayıtlı besin, tek besin, gruptaki besin ve tarif malzemesi formlarında.
+4. Barkod: 100 g değeri gelirse servingGrams 100 olsun ve gram seçili gelsin. Porsiyon değeri gelirse Open Food Facts'in serving_quantity alanı kullanılsın, yalnızca birimi g ya da ml ise. Emin değilsen boş bırak.
+5. Yerler: tek besin, gruptaki besin, tarif malzemesi, tariften ekleme. servingGrams kayıtlı besinden gruba ve tarife, tariften öğüne taşınsın.
+6. Kayıtlı tek besinli öğünü düzenlerken miktar da değiştirilebilsin. Miktar değişince kalori, makrolar ve özel besin öğeleri (gizli olanlar dahil) aynı oranda değişsin. Oran yuvarlanmamış değerlerden hesaplansın: 150 -> 15 -> 150 yazınca başlangıç değerlerine dönülsün. Boş ya da geçersiz miktar değerleri değiştirmesin. Elle düzeltilen değer sonraki oranın temeli olsun.
+7. Listelerde servingGrams varsa "x1,5" yerine "150 g" yazsın.
+8. Aynı adlı besin kütüphanede güncellenirken yeni kayıtta servingGrams yoksa eskisi korunmasın: yeni değerler başka bir porsiyona ait olabilir.
+9. Kalan haklar şeridi ve taslaklar gram girişiyle de doğru çalışsın. Seçilen birim taslakta saklansın.
+
+Testler: 100 g'da 250 kcal olan besinden 150 g = 375 kcal; 30 g porsiyonlu besinden 45 g; birim değiştirmenin miktarı değiştirmemesi; 150 -> 15 -> 150; gizli makronun oranlanması; gram bilgisi olmayan eski kayıt, yedek ve taslağın açılması; tariften öğüne gramın taşınması; yedek alıp geri yüklemede gramın korunması; şeridin doğru düşmesi.
+Commit: "feat: gramla giriş"
 ```

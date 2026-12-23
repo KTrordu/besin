@@ -125,7 +125,7 @@
       }
     }
   },
-  "scanRefFromApi": "🌐 API Data: Nutritional values are based on 100g / 100ml reference. Adjust the multiplier accordingly.",
+  "scanRefFromApi": "🌐 API Data: Nutritional values are based on 100g / 100ml reference. Enter the amount in grams.",
   "scanRefFromServing": "🌐 API Data: Nutritional values are based on 1 serving ({size}). Adjust the multiplier accordingly.",
   "@scanRefFromServing": {
     "placeholders": {
@@ -149,6 +149,11 @@
     }
   },
   "singleServing": "Single serving",
+  "unitServing": "serving",
+  "amountG": "Amount (g)",
+  "servingGramsLabel": "1 serving = … g",
+  "nutritionValuesTotal": "Nutritional Values (total)",
+  "valuesFollowAmount": "The values below change with the amount",
   "mealTime": "Meal Time",
   "selectTime": "Select Time",
   "nutritionValues": "Nutritional Values (1 serving)",

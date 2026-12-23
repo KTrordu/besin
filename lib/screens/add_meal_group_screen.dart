@@ -16,6 +16,7 @@ import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
+import '../widgets/quantity_field.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
@@ -207,6 +208,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
         carbs: food.carbs,
         fat: food.fat,
         extraNutrients: food.extraNutrients,
+        servingGrams: food.servingGrams,
       ),
     );
   }
@@ -282,6 +284,11 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
         ],
       ),
     );
+  }
+
+  String _amountOf(MealItem item) {
+    final amount = amountLabel(item.quantity, item.servingGrams);
+    return amount.isEmpty ? '' : '  ($amount)';
   }
 
   @override
@@ -404,7 +411,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
                           ' · ${l10n.protein.substring(0, 1)} ${formatMacro(item.protein * item.quantity)}'
                           ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(item.carbs * item.quantity)}'
                           ' · ${l10n.fat.substring(0, 1)} ${formatMacro(item.fat * item.quantity)}'
-                          '${item.quantity != 1.0 ? '  (×${formatQuantity(item.quantity)})' : ''}',
+                          '${_amountOf(item)}',
                         ),
                         trailing: IconButton(
                           icon: const Icon(Icons.close, size: 18),
@@ -549,7 +556,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
   late final DecimalController _proteinCtrl;
   late final DecimalController _carbsCtrl;
   late final DecimalController _fatCtrl;
-  late final DecimalController _quantityCtrl;
+  late final QuantityController _quantityCtrl;
   bool _isSearchingBarcode = false;
   String? _scanInfo;
   bool _scanFailed = false;
@@ -570,7 +577,13 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
     _proteinCtrl = DecimalController(i?.protein);
     _carbsCtrl = DecimalController(i?.carbs);
     _fatCtrl = DecimalController(i?.fat);
-    _quantityCtrl = DecimalController(i?.quantity ?? 1, formatQuantity);
+    _quantityCtrl = QuantityController(
+      quantity: i?.quantity ?? 1,
+      servingGrams: i?.servingGrams,
+      grams: widget.isPicked
+          ? QuantityController.startsInGrams(i?.servingGrams)
+          : null,
+    );
     _extraNutrients = i?.extraNutrients ?? const {};
 
     final pristine = _capture();
@@ -589,6 +602,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
       _carbsCtrl,
       _fatCtrl,
       _quantityCtrl,
+      _quantityCtrl.serving,
     ]) {
       ctrl.addListener(_report);
     }
@@ -642,6 +656,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
     required double protein,
     required double carbs,
     required double fat,
+    required double? servingGrams,
     required String info,
     Map<String, double> extraNutrients = const {},
   }) {
@@ -651,6 +666,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
       _proteinCtrl.number = protein;
       _carbsCtrl.number = carbs;
       _fatCtrl.number = fat;
+      _quantityCtrl.setFood(servingGrams: servingGrams);
       _extraNutrients = extraNutrients;
       _scanInfo = info;
       _scanFailed = false;
@@ -675,6 +691,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
         carbs: saved.carbs,
         fat: saved.fat,
         extraNutrients: saved.extraNutrients,
+        servingGrams: saved.servingGrams,
         info: l10n.scanRefFromFavorites(formatQuantity(1)),
       );
       return;
@@ -696,6 +713,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
           protein: product.protein,
           carbs: product.carbs,
           fat: product.fat,
+          servingGrams: product.servingGrams,
           info: product.referenceInfo(l10n),
         );
       case BarcodeNotFound():
@@ -731,6 +749,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
         fat: _fatCtrl.number ?? 0,
         quantity: _quantity!,
         extraNutrients: _extraNutrients,
+        servingGrams: _quantityCtrl.servingGrams,
       ),
     );
   }
@@ -840,14 +859,12 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: DecimalField(
-                    controller: _quantityCtrl,
-                    label: l10n.quantityLabel,
-                    allowZero: false,
-                  ),
+                  child: ServingGramsField(controller: _quantityCtrl.serving),
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            QuantityField(controller: _quantityCtrl),
             const SizedBox(height: 12),
             Row(
               children: [

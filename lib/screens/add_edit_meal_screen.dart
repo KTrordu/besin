@@ -10,10 +10,12 @@ import '../providers/nutrition_provider.dart';
 import '../services/ai_food_service.dart';
 import '../services/open_food_facts_service.dart';
 import '../utils/number_input.dart';
+import '../utils/totals_scaler.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
+import '../widgets/quantity_field.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
@@ -33,8 +35,6 @@ class AddEditMealScreen extends StatefulWidget {
 
 class _AddEditMealScreenState extends State<AddEditMealScreen>
     with SaveOnce, DraftForm {
-  static const _maxQuantity = 999.99;
-
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameCtrl;
@@ -44,13 +44,18 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
   late final DecimalController _fatCtrl;
   late MealType _selectedType;
   late bool _addToFavorites;
-  late final DecimalController _quantityCtrl;
+  late final QuantityController _quantityCtrl;
   late TimeOfDay _mealTime;
   String? _barcode;
   bool _isSearchingBarcode = false;
   String? _scanReferenceInfo;
 
-  Map<String, double> _extraNutrients = {};
+  /// Changes the values along with the quantity while they are totals.
+  late final TotalsScaler _scaler;
+
+  /// Custom nutrients as filled in; those with a field are read from there.
+  Map<String, double> get _extraNutrients => _scaler.hidden;
+  set _extraNutrients(Map<String, double> values) => _scaler.hidden = values;
   final Map<String, DecimalController> _extraCtrl = {};
 
   /// The day this form was opened on; it may no longer be the selected one
@@ -88,9 +93,23 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     _wasFavorite = m?.isFavorite ?? false;
     _addToFavorites = _wasFavorite;
     _barcode = m?.barcode;
-    _extraNutrients = Map<String, double>.from(m?.extraNutrients ?? {});
     _mealTime = m?.mealTime ?? TimeOfDay.now();
-    _quantityCtrl = DecimalController(m?.quantity ?? 1, formatQuantity);
+    _quantityCtrl = QuantityController(
+      quantity: m?.quantity ?? 1,
+      servingGrams: m?.servingGrams,
+    );
+    _scaler = TotalsScaler(
+      _quantityCtrl,
+      enabled: _showsTotals,
+      hidden: Map.of(m?.extraNutrients ?? const {}),
+    );
+    _scaler.addFields([
+      _caloriesCtrl,
+      _proteinCtrl,
+      _carbsCtrl,
+      _fatCtrl,
+      for (final key in _customNutrients) _getExtraCtrl(key),
+    ]);
     startDraft(
       DraftKind.meal,
       day: _day,
@@ -102,6 +121,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
         _carbsCtrl,
         _fatCtrl,
         _quantityCtrl,
+        _quantityCtrl.serving,
         for (final key in _customNutrients) _getExtraCtrl(key),
       ],
     );
@@ -117,6 +137,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     'carbs': _carbsCtrl.toJson(),
     'fat': _fatCtrl.toJson(),
     'quantity': _quantityCtrl.toJson(),
+    if (_showsTotals) 'totalsFor': _scaler.appliedQuantity,
     'extraNutrients': Map.of(_extraNutrients),
     'extraFields': {
       for (final key in _customNutrients) key: _getExtraCtrl(key).toJson(),
@@ -128,7 +149,12 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
   };
 
   @override
-  void applyDraft(Map<String, dynamic> state) {
+  void applyDraft(Map<String, dynamic> state) => _scaler.refill(
+    () => _applyDraft(state),
+    quantity: (state['totalsFor'] as num?)?.toDouble(),
+  );
+
+  void _applyDraft(Map<String, dynamic> state) {
     _nameCtrl.text = state['name'] as String;
     _selectedType = MealType.values.byName(state['type'] as String);
     _mealTime = timeFromJson(state['time']);
@@ -166,14 +192,17 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     super.dispose();
   }
 
+  /// Fills in another food; its values belong to the quantity set with them.
+  void _refill(VoidCallback fill) => setState(() => _scaler.refill(fill));
+
   void _fillFromFood(SavedFood food, {String? referenceInfo}) {
-    setState(() {
+    _refill(() {
       _nameCtrl.text = food.name;
       _caloriesCtrl.number = food.calories;
       _proteinCtrl.number = food.protein;
       _carbsCtrl.number = food.carbs;
       _fatCtrl.number = food.fat;
-      _quantityCtrl.number = 1;
+      _quantityCtrl.setFood(servingGrams: food.servingGrams, quantity: 1);
       _barcode = food.barcode;
       _scanReferenceInfo = referenceInfo;
       _extraNutrients = Map<String, double>.from(food.extraNutrients);
@@ -186,13 +215,13 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
 
   // Only fills the form; the user reviews the values and saves manually.
   void _fillFromAi(AiFoodEstimate estimate) {
-    setState(() {
+    _refill(() {
       _nameCtrl.text = estimate.name;
       _caloriesCtrl.number = estimate.totalCalories;
       _proteinCtrl.number = estimate.totalProtein;
       _carbsCtrl.number = estimate.totalCarbs;
       _fatCtrl.number = estimate.totalFat;
-      _quantityCtrl.number = 1;
+      _quantityCtrl.setFood(servingGrams: null, quantity: 1);
       _extraNutrients = {}; // hidden values belonged to the previous food
       if (estimate.mealType != null) _selectedType = estimate.mealType!;
       _barcode = null;
@@ -248,14 +277,17 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
 
     switch (result) {
       case BarcodeFound(:final product):
-        setState(() {
+        _refill(() {
           _nameCtrl.text = product.name;
           _caloriesCtrl.number = product.calories;
           _proteinCtrl.number = product.protein;
           _carbsCtrl.number = product.carbs;
           _fatCtrl.number = product.fat;
           // The form now describes one serving of another food.
-          if (_showsTotals) _quantityCtrl.number = 1;
+          _quantityCtrl.setFood(
+            servingGrams: product.servingGrams,
+            quantity: _showsTotals ? 1 : null,
+          );
           _extraNutrients = {};
           _isSearchingBarcode = false;
           _scanReferenceInfo = product.referenceInfo(l10n);
@@ -328,6 +360,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
       mealType: _selectedType,
       isFavorite: _addToFavorites,
       quantity: qty,
+      servingGrams: _quantityCtrl.servingGrams,
       barcode: _barcode,
       extraNutrients: extraNutrients.map((k, v) => MapEntry(k, v * toTotal)),
     );
@@ -349,6 +382,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
           extraNutrients: extraNutrients.map(
             (k, v) => MapEntry(k, v / servings),
           ),
+          servingGrams: _quantityCtrl.servingGrams,
           createdAt: DateTime.now(),
         ),
       );
@@ -377,6 +411,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
         fat: _fatCtrl.number ?? 0,
         barcode: _barcode,
         extraNutrients: extraNutrients,
+        servingGrams: _quantityCtrl.servingGrams,
         createdAt: DateTime.now(),
       ),
     );
@@ -429,8 +464,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
   /// What saving would add to the day, as far as the fields can be read.
   Nutrients get _entered {
     // The form shows totals while editing and one serving when adding.
-    final qty = _showsTotals ? 1.0 : _quantityCtrl.numberOrZero;
-    final servings = qty > _maxQuantity ? 0.0 : qty;
+    final servings = _showsTotals ? 1.0 : _quantityCtrl.usable ?? 0.0;
     return (
       calories: _caloriesCtrl.numberOrZero * servings,
       protein: _proteinCtrl.numberOrZero * servings,
@@ -533,14 +567,16 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
             _buildMealTimePicker(),
             const SizedBox(height: 16),
 
-            if (!_showsTotals) ...[
-              _buildQuantityField(),
-              const SizedBox(height: 16),
-            ],
+            _buildQuantityField(),
+            const SizedBox(height: 12),
+            ServingGramsField(controller: _quantityCtrl.serving),
+            const SizedBox(height: 16),
 
             if (hasMacros || customNutrients.isNotEmpty) ...[
               Text(
-                l10n.nutritionValues,
+                _showsTotals
+                    ? l10n.nutritionValuesTotal
+                    : l10n.nutritionValues,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                 ),
@@ -682,34 +718,24 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     );
   }
 
-  Widget _buildQuantityField() {
-    final l10n = _l10n;
-    final qty = _quantityCtrl.number ?? 1.0;
-    final hint = qty != 1.0
-        ? l10n.quantityMultiplied(formatQuantity(qty))
-        : l10n.singleServing;
-    return TextFormField(
-      controller: _quantityCtrl,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(
-        labelText: l10n.quantityLabel,
-        prefixIcon: const Icon(Icons.format_list_numbered_outlined),
-        border: const OutlineInputBorder(),
-        helperText: hint,
-      ),
-      onChanged: (_) => setState(() {}),
-      validator: (v) {
-        if (v == null || v.trim().isEmpty) {
-          return l10n.fieldRequired(l10n.quantityLabel);
-        }
-        final n = parseDecimal(v);
-        if (n == null) return l10n.invalidNumber;
-        if (n <= 0) return l10n.negativeNotAllowed;
-        if (n > _maxQuantity) return l10n.invalidValue;
-        return null;
-      },
-    );
-  }
+  Widget _buildQuantityField() => ListenableBuilder(
+    listenable: _quantityCtrl,
+    builder: (_, _) {
+      final l10n = _l10n;
+      final qty = _quantityCtrl.number ?? 1.0;
+      return QuantityField(
+        controller: _quantityCtrl,
+        isRequired: true,
+        // An untouched quantity never stops an old meal from being saved.
+        isAccepted: _isEditing && qty == widget.meal!.quantity,
+        helperText: _showsTotals
+            ? l10n.valuesFollowAmount
+            : qty != 1.0
+            ? l10n.quantityMultiplied(formatQuantity(qty))
+            : l10n.singleServing,
+      );
+    },
+  );
 
   Widget _buildCaloriesField() {
     final l10n = _l10n;

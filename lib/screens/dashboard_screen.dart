@@ -680,6 +680,7 @@ class _MealTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final amount = amountLabel(meal.quantity, meal.servingGrams);
     return Card(
       margin: const EdgeInsets.only(bottom: 6),
       child: ListTile(
@@ -687,7 +688,7 @@ class _MealTile extends StatelessWidget {
         title: Text(meal.name, style: Theme.of(context).textTheme.bodyLarge),
         subtitle: Text(
           '${meal.items.isNotEmpty ? "${l10n.mealGroupItems(meal.items.length)}  " : ""}'
-          '${meal.quantity != 1.0 ? "×${formatQuantity(meal.quantity)}  " : ""}'
+          '${amount.isEmpty ? '' : '$amount  '}'
           '${l10n.protein.substring(0, 1)}: ${meal.protein.toStringAsFixed(1)}g  '
           '${l10n.carbs.substring(0, 1)}: ${meal.carbs.toStringAsFixed(1)}g  '
           '${l10n.fat.substring(0, 1)}: ${meal.fat.toStringAsFixed(1)}g',

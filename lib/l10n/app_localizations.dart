@@ -481,7 +481,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanRefFromApi.
   ///
   /// In en, this message translates to:
-  /// **'🌐 API Data: Nutritional values are based on 100g / 100ml reference. Adjust the multiplier accordingly.'**
+  /// **'🌐 API Data: Nutritional values are based on 100g / 100ml reference. Enter the amount in grams.'**
   String get scanRefFromApi;
 
   /// No description provided for @scanRefFromServing.
@@ -537,6 +537,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Single serving'**
   String get singleServing;
+
+  /// No description provided for @unitServing.
+  ///
+  /// In en, this message translates to:
+  /// **'serving'**
+  String get unitServing;
+
+  /// No description provided for @amountG.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (g)'**
+  String get amountG;
+
+  /// No description provided for @servingGramsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'1 serving = … g'**
+  String get servingGramsLabel;
+
+  /// No description provided for @nutritionValuesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutritional Values (total)'**
+  String get nutritionValuesTotal;
+
+  /// No description provided for @valuesFollowAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The values below change with the amount'**
+  String get valuesFollowAmount;
 
   /// No description provided for @mealTime.
   ///

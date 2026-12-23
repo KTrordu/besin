@@ -62,7 +62,7 @@
   "barcodeRescan": "Yeniden",
   "barcodeScan": "Tara",
   "scanRefFromFavorites": "⭐ Favorilerden Yüklendi: Bu değerler favoriye eklediğiniz porsiyon/adet (Çarpan: {qty}) baz alınarak doldurulmuştur.",
-  "scanRefFromApi": "🌐 API Verisi: Bu besin değerleri 100g / 100ml referans alınarak doldurulmuştur. Çarpanı buna göre ayarlayın.",
+  "scanRefFromApi": "🌐 API Verisi: Bu besin değerleri 100g / 100ml referans alınarak doldurulmuştur. Miktarı gram olarak girin.",
   "scanRefFromServing": "🌐 API Verisi: Bu besin değerleri 1 porsiyon ({size}) referans alınarak doldurulmuştur. Çarpanı buna göre ayarlayın.",
   "@scanRefFromServing": {
     "placeholders": {
@@ -79,6 +79,11 @@
   "quantityLabel": "Adet / Porsiyon",
   "quantityMultiplied": "Toplam değerler {n}x çarpılır",
   "singleServing": "Tek porsiyon",
+  "unitServing": "porsiyon",
+  "amountG": "Miktar (g)",
+  "servingGramsLabel": "1 porsiyon = … g",
+  "nutritionValuesTotal": "Besin Değerleri (toplam)",
+  "valuesFollowAmount": "Miktar değişince aşağıdaki değerler de değişir",
   "mealTime": "Öğün Saati",
   "selectTime": "Saat Seç",
   "nutritionValues": "Besin Değerleri (1 porsiyon)",

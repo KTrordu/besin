@@ -9,6 +9,7 @@ import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
+import '../widgets/quantity_field.dart';
 import '../widgets/save_once.dart';
 
 /// Create or edit a library food ("Besinlerim" item) without logging it to
@@ -31,6 +32,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
   late final DecimalController _proteinCtrl;
   late final DecimalController _carbsCtrl;
   late final DecimalController _fatCtrl;
+  late final DecimalController _servingCtrl;
   late String? _categoryId;
   final Map<String, DecimalController> _extraCtrl = {};
   Map<String, double> _extraNutrients = {};
@@ -49,6 +51,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     _proteinCtrl = DecimalController(f?.protein);
     _carbsCtrl = DecimalController(f?.carbs);
     _fatCtrl = DecimalController(f?.fat);
+    _servingCtrl = DecimalController(f?.servingGrams);
     _categoryId = f?.categoryId ?? widget.initialCategoryId;
     _extraNutrients = Map<String, double>.from(f?.extraNutrients ?? {});
     _customNutrients = context.read<NutritionProvider>().customNutrients;
@@ -61,6 +64,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
         _proteinCtrl,
         _carbsCtrl,
         _fatCtrl,
+        _servingCtrl,
         for (final key in _customNutrients) _getExtraCtrl(key),
       ],
     );
@@ -74,6 +78,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     'protein': _proteinCtrl.toJson(),
     'carbs': _carbsCtrl.toJson(),
     'fat': _fatCtrl.toJson(),
+    'serving': _servingCtrl.toJson(),
     'extraNutrients': Map.of(_extraNutrients),
     'extraFields': {
       for (final key in _customNutrients) key: _getExtraCtrl(key).toJson(),
@@ -91,6 +96,8 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     _proteinCtrl.restore(state['protein']);
     _carbsCtrl.restore(state['carbs']);
     _fatCtrl.restore(state['fat']);
+    // Missing in drafts written before this field existed.
+    if (state['serving'] case final weight?) _servingCtrl.restore(weight);
     _extraNutrients = nutrientsFromJson(state['extraNutrients']);
     restoreExtraFields(state['extraFields'], _customNutrients, _getExtraCtrl);
   }
@@ -109,6 +116,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     _proteinCtrl.dispose();
     _carbsCtrl.dispose();
     _fatCtrl.dispose();
+    _servingCtrl.dispose();
     for (final c in _extraCtrl.values) {
       c.dispose();
     }
@@ -139,6 +147,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
       fat: _fatCtrl.number ?? 0,
       barcode: widget.food?.barcode,
       extraNutrients: extras,
+      servingGrams: _servingCtrl.number,
       categoryId: _categoryId,
       createdAt: widget.food?.createdAt ?? DateTime.now(),
     );
@@ -228,6 +237,8 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
                   ).textTheme.titleSmall?.copyWith(color: cs.primary),
                 ),
                 const SizedBox(height: 8),
+                ServingGramsField(controller: _servingCtrl),
+                const SizedBox(height: 12),
                 TextFormField(
                   controller: _caloriesCtrl,
                   keyboardType: const TextInputType.numberWithOptions(

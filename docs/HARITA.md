@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-24 (P9 sonrası).
+Son güncelleme: 2026-12-24 (P10 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -15,7 +15,7 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Durum yönetimi | `provider` (4 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (298 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (303 anahtar, altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -68,6 +68,8 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | AI kartı / uygulama tarafı / prompt ve model | `widgets/ai_prompt_card.dart` / `services/ai_food_service.dart` / `ai_proxy/src/index.ts`, `ai_proxy/wrangler.toml` |
 | Kayıt anahtarları, yedek dosyası biçimi | `services/storage_service.dart` |
 | Sayı alanlarını okuma ve doldurma (virgül, yuvarlama) | `utils/number_input.dart` (`parseDecimal`, `formatQuantity`, `formatNutrient`, `formatMacro`, `DecimalController`) |
+| Porsiyon / gram miktar alanı ve birim seçimi | `widgets/quantity_field.dart`, `utils/number_input.dart` (`QuantityController`, `amountLabel`) |
+| Düzenlerken toplamların miktarla oranlanması | `utils/totals_scaler.dart` (`TotalsScaler`) |
 | Gece yarısı / öne gelince gün denetimi | `widgets/day_change_watcher.dart` |
 | Tarih seçici (ana ekran + antrenman) | `widgets/date_selector.dart` |
 | Tema | `main.dart` (ana renk), `theme/app_colors.dart` (sabit renkler) |
@@ -99,12 +101,13 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 - **`Meal`**: `calories/protein/carbs/fat` **toplam** değerdir, miktarla çarpılmış halidir. `quantity` yalnızca bilgi olarak saklanır, tekrar çarpılmaz.
 - **`MealItem`, `RecipeIngredient`, `SavedFood`**: değerler **1 porsiyon** içindir. İlk ikisinde toplam = değer x `quantity`. Üçünde de `extraNutrients` vardır; eski grup ve tarif kayıtlarında boştur, geriye dönük doldurulmaz.
 - **`Meal.items` doluysa** kayıt bir öğün grubudur. Yalnızca `Meal.fromItems` ile oluşturulur, toplamlar orada hesaplanır.
-- **Öğün formu** düzenlerken toplamı, eklerken 1 porsiyonu gösterir. Zaten favori olan öğünü düzenlemek kütüphaneye yazmaz; favori düzenlerken yeni açılırsa değerler miktara bölünüp yazılır. `Meal.extraNutrients` de toplamdır.
+- **Öğün formu** düzenlerken toplamı, eklerken 1 porsiyonu gösterir. Düzenlerken miktar değişince toplamlar en son elle girilen değerden oranlanır. Zaten favori olan öğünü düzenlemek kütüphaneye yazmaz; favori düzenlerken yeni açılırsa değerler miktara bölünüp yazılır. `Meal.extraNutrients` de toplamdır.
 - **Ekranda alanı olmayan değerler** (takibi kapalı makro, listeden çıkarılmış besin öğesi) kaydederken korunur.
 - **Tarif malzemeleri kopyadır**: kayıtlı besin silinse ya da değişse tarif etkilenmez.
 - **`WorkoutType` ve `MealType` diske sıra numarasıyla yazılır.** Yeni değer yalnızca sona eklenir. Araya ekleme ya da sıra değişikliği eski kayıtları bozar.
 - **Kategorisi `null` olan besin** "Genel" grubundadır. Bu grup sanaldır, silinemez.
-- **Barkod değerleri** çoğunlukla 100 g içindir: 150 g için miktar 1,5 girilir.
+- **`servingGrams`** (`Meal`, `MealItem`, `RecipeIngredient`, `SavedFood`): 1 porsiyonun gramı ya da ml'si, isteğe bağlı. Hesaplar yalnızca `quantity` kullanır; gram = `quantity` x `servingGrams`, yalnızca giriş ve gösterim içindir. Geçersiz değer okunurken yok sayılır. Birim (porsiyon / g) kayıtta değil, yalnızca taslakta saklanır.
+- **Barkod değerleri** çoğunlukla 100 g içindir: `servingGrams` 100 olur ve gram seçili gelir. Porsiyon değerinde `serving_quantity`, yalnızca `serving_quantity_unit` g ya da ml ise kullanılır.
 
 **Sayı alanları** `DecimalController` kullanır: metne dokunulmadıysa kayıttaki tam değeri geri verir, aç-kaydet yuvarlama yapmaz. `double.tryParse` formlarda doğrudan kullanılmaz.
 

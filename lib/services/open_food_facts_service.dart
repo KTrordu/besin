@@ -15,6 +15,9 @@ class FoodProduct {
   final ReferenceSize referenceSize;
   final String? servingSizeLabel;
 
+  /// Weight in grams or ml of what the values refer to; null when unsure.
+  final double? servingGrams;
+
   const FoodProduct({
     required this.name,
     required this.calories,
@@ -23,6 +26,7 @@ class FoodProduct {
     required this.fat,
     required this.referenceSize,
     this.servingSizeLabel,
+    this.servingGrams,
   });
 }
 
@@ -47,6 +51,17 @@ class OpenFoodFactsService {
   final http.Client _client;
 
   OpenFoodFactsService({http.Client? client}) : _client = client ?? http.Client();
+
+  /// Only with a unit that says so: the number alone could be ounces or pieces.
+  static double? _servingGrams(Map<String, dynamic> product) {
+    final unit = product['serving_quantity_unit'];
+    if (unit is! String) return null;
+    if (!const {'g', 'ml'}.contains(unit.trim().toLowerCase())) return null;
+    final quantity = product['serving_quantity'];
+    return servingGramsFromJson(
+      quantity is String ? parseDecimal(quantity) : quantity,
+    );
+  }
 
   Future<BarcodeResult> lookupBarcode(String barcode) async {
     try {
@@ -103,6 +118,7 @@ class OpenFoodFactsService {
           carbs: safeMacro(carb100),
           fat: safeMacro(fat100),
           referenceSize: ReferenceSize.per100g,
+          servingGrams: 100,
         ));
       }
 
@@ -127,6 +143,7 @@ class OpenFoodFactsService {
           fat: safeMacro(fatServ),
           referenceSize: ReferenceSize.perServing,
           servingSizeLabel: (rawLabel?.isNotEmpty == true) ? rawLabel : null,
+          servingGrams: _servingGrams(product),
         ));
       }
 
@@ -138,6 +155,7 @@ class OpenFoodFactsService {
         carbs: 0,
         fat: 0,
         referenceSize: ReferenceSize.per100g,
+        servingGrams: 100,
       ));
     } on SocketException {
       return BarcodeNetworkError();

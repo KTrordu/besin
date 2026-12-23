@@ -166,6 +166,8 @@ class FoodLibraryProvider extends ChangeNotifier {
             ? food.barcode
             : existing.barcode,
         extraNutrients: food.extraNutrients,
+        // Not the old one: the new values may be for another serving.
+        servingGrams: food.servingGrams,
         categoryId: food.categoryId ?? existing.categoryId,
         createdAt: existing.createdAt,
       );

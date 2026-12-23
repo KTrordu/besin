@@ -1,3 +1,5 @@
+import '../utils/number_input.dart';
+
 // A recipe built from saved foods. Ingredients embed a snapshot of the food's
 // nutrition values so the recipe never breaks when a library food is deleted
 // and never changes silently when one is edited. [foodId] is provenance only.
@@ -17,6 +19,10 @@ class RecipeIngredient {
   /// recipes carried them.
   final Map<String, double> extraNutrients;
 
+  /// Weight of one serving in grams (or ml), so [quantity] × this is the amount
+  /// used. Null when unknown, as in every record saved before it existed.
+  final double? servingGrams;
+
   const RecipeIngredient({
     required this.id,
     this.foodId,
@@ -27,6 +33,7 @@ class RecipeIngredient {
     required this.fat,
     this.quantity = 1.0,
     this.extraNutrients = const {},
+    this.servingGrams,
   });
 
   Map<String, dynamic> toJson() => {
@@ -39,6 +46,7 @@ class RecipeIngredient {
         'fat': fat,
         'quantity': quantity,
         if (extraNutrients.isNotEmpty) 'extraNutrients': extraNutrients,
+        'servingGrams': ?servingGrams,
       };
 
   factory RecipeIngredient.fromJson(Map<String, dynamic> json) =>
@@ -56,6 +64,7 @@ class RecipeIngredient {
                   (k, v) => MapEntry(k, (v as num).toDouble()),
                 ) ??
                 const {},
+        servingGrams: servingGramsFromJson(json['servingGrams']),
       );
 
   RecipeIngredient copyWith({
@@ -66,6 +75,7 @@ class RecipeIngredient {
     double? fat,
     double? quantity,
     Map<String, double>? extraNutrients,
+    double? servingGrams,
   }) =>
       RecipeIngredient(
         id: id,
@@ -77,6 +87,7 @@ class RecipeIngredient {
         fat: fat ?? this.fat,
         quantity: quantity ?? this.quantity,
         extraNutrients: extraNutrients ?? this.extraNutrients,
+        servingGrams: servingGrams ?? this.servingGrams,
       );
 }
 

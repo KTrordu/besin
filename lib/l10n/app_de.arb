@@ -62,7 +62,7 @@
   "barcodeRescan": "Erneut scannen",
   "barcodeScan": "Scannen",
   "scanRefFromFavorites": "⭐ Aus Favoriten geladen: Werte basieren auf gespeicherter Portion/Menge (Multiplikator: {qty}).",
-  "scanRefFromApi": "🌐 API-Daten: Nährwerte basieren auf 100g / 100ml Referenz. Multiplikator entsprechend anpassen.",
+  "scanRefFromApi": "🌐 API-Daten: Nährwerte basieren auf 100g / 100ml Referenz. Menge in Gramm eingeben.",
   "scanRefFromServing": "🌐 API-Daten: Nährwerte basieren auf 1 Portion ({size}). Multiplikator entsprechend anpassen.",
   "@scanRefFromServing": {
     "placeholders": {
@@ -79,6 +79,11 @@
   "quantityLabel": "Menge / Portion",
   "quantityMultiplied": "Gesamtwerte mit {n}x multipliziert",
   "singleServing": "Einzelne Portion",
+  "unitServing": "Portion",
+  "amountG": "Menge (g)",
+  "servingGramsLabel": "1 Portion = … g",
+  "nutritionValuesTotal": "Nährwerte (gesamt)",
+  "valuesFollowAmount": "Die Werte unten ändern sich mit der Menge",
   "mealTime": "Mahlzeitzeit",
   "selectTime": "Zeit auswählen",
   "nutritionValues": "Nährwerte (1 Portion)",

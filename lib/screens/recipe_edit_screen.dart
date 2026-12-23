@@ -8,6 +8,7 @@ import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
+import '../widgets/quantity_field.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 
@@ -65,6 +66,11 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
   double get _totalCalories =>
       _ingredients.fold(0.0, (s, i) => s + i.calories * i.quantity);
 
+  String _amountOf(RecipeIngredient ing) {
+    final amount = amountLabel(ing.quantity, ing.servingGrams);
+    return amount.isEmpty ? '' : '  ($amount)';
+  }
+
   Future<void> _pickFromLibrary() async {
     final food = await showModalBottomSheet<SavedFood>(
       context: context,
@@ -83,6 +89,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
           carbs: food.carbs,
           fat: food.fat,
           extraNutrients: food.extraNutrients,
+          servingGrams: food.servingGrams,
         ),
       );
     });
@@ -178,7 +185,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
                   title: Text(ing.name),
                   subtitle: Text(
                     '${(ing.calories * ing.quantity).toStringAsFixed(0)} kcal'
-                    '${ing.quantity != 1.0 ? '  (×${formatQuantity(ing.quantity)})' : ''}',
+                    '${_amountOf(ing)}',
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.close, size: 18),
@@ -273,7 +280,7 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
   late final DecimalController _proteinCtrl;
   late final DecimalController _carbsCtrl;
   late final DecimalController _fatCtrl;
-  late final DecimalController _quantityCtrl;
+  late final QuantityController _quantityCtrl;
 
   @override
   void initState() {
@@ -284,7 +291,10 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
     _proteinCtrl = DecimalController(i?.protein);
     _carbsCtrl = DecimalController(i?.carbs);
     _fatCtrl = DecimalController(i?.fat);
-    _quantityCtrl = DecimalController(i?.quantity ?? 1, formatQuantity);
+    _quantityCtrl = QuantityController(
+      quantity: i?.quantity ?? 1,
+      servingGrams: i?.servingGrams,
+    );
   }
 
   @override
@@ -315,6 +325,7 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
         quantity: _quantityCtrl.number ?? 1,
         // No field for these here; keep what the ingredient came with.
         extraNutrients: widget.ingredient?.extraNutrients ?? const {},
+        servingGrams: _quantityCtrl.servingGrams,
       ),
     );
   }
@@ -322,7 +333,8 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Padding(
+    // Scrolls when the keyboard leaves too little room for the form.
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
         left: 16,
         right: 16,
@@ -362,14 +374,12 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: DecimalField(
-                    controller: _quantityCtrl,
-                    label: l10n.quantityLabel,
-                    allowZero: false,
-                  ),
+                  child: ServingGramsField(controller: _quantityCtrl.serving),
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            QuantityField(controller: _quantityCtrl),
             const SizedBox(height: 12),
             Row(
               children: [

@@ -10,6 +10,21 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: P10, gramla giriş
+
+- Miktar artık porsiyon ya da gram olarak girilebiliyor. Kayıtta miktar yine porsiyon çarpanı, yanında isteğe bağlı `servingGrams` var. Eski kayıtlar, yedekler ve taslaklar değişmeden açılıyor; yedek sürümü 2 kaldı.
+- Kayıtlı tek besinli öğün düzenlenirken miktar da değişiyor; kalori, makrolar ve özel besin öğeleri gizli olanlarla birlikte oranlanıyor.
+- Kararlar:
+  - Yeni eklenen besinde gram yalnızca 1 porsiyon 100 g ise seçili gelir, diğerlerinde porsiyon. Kayıtlı bir miktar açılırken, listede gram yazdığı için gram seçili gelir.
+  - "1 porsiyon = … g" değişince miktar (çarpan) korunur, gram yeniden hesaplanır. Bu değişiklik kaydedilmiş toplamları etkilemez.
+  - Tariften eklemenin taslağında, tarifteki porsiyon gramı sonradan değiştiyse yazılan gram korunur.
+  - Birimi yazmayan `serving_quantity` kullanılmaz.
+  - Gramda üst sınır 99999,99 g; porsiyondaki 999,99 sınırı aynı.
+- Sınırlar: "1 porsiyon" gramını değiştirmek besin değerlerini çevirmez (100 g'lık değerler 30 g'a kendiliğinden inmez). Sıvılarda da "g" yazıyor. Yalnızca birim değiştirip formu kapatmak da taslak bırakır.
+- Testler: `test/screens/grams_test.dart`, `test/utils/quantity_controller_test.dart`, `test/models/serving_grams_test.dart`. `flutter analyze` temiz, 328 test geçti. `graphify` komutu bulunamadığı için graf güncellenmedi.
+- Bu iş ve taslak düzeltmesi yerelde; push edilmedi, telefona kurulmadı, emülatörde denenmedi.
+- Sıradaki iş: telefonda deneme, sonra hızlı ekleme.
+
 ## 2026-12-24: Taslak ve kalan hak pürüzleri
 
 - B-22, P8 ve P9 telefonda denendi, sorun çıkmadı; main push edildi. GitHub'daki "Analyze and test" akışı geçti.

@@ -219,7 +219,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scanRefFromApi =>
-      '🌐 Données API : Valeurs nutritionnelles basées sur 100g / 100ml. Ajustez le multiplicateur en conséquence.';
+      '🌐 Données API : Valeurs nutritionnelles basées sur 100g / 100ml. Saisissez la quantité en grammes.';
 
   @override
   String scanRefFromServing(String size) {
@@ -253,6 +253,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get singleServing => 'Portion unique';
+
+  @override
+  String get unitServing => 'portion';
+
+  @override
+  String get amountG => 'Quantité (g)';
+
+  @override
+  String get servingGramsLabel => '1 portion = … g';
+
+  @override
+  String get nutritionValuesTotal => 'Valeurs nutritionnelles (total)';
+
+  @override
+  String get valuesFollowAmount =>
+      'Les valeurs ci-dessous changent avec la quantité';
 
   @override
   String get mealTime => 'Heure du repas';

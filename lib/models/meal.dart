@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/number_input.dart';
 
 enum MealType { breakfast, lunch, dinner, snack, extra }
 
@@ -17,6 +18,10 @@ class MealItem {
   /// carried them.
   final Map<String, double> extraNutrients;
 
+  /// Weight of one serving in grams (or ml), so [quantity] × this is the amount
+  /// eaten. Null when unknown, as in every record saved before it existed.
+  final double? servingGrams;
+
   const MealItem({
     required this.id,
     required this.name,
@@ -26,6 +31,7 @@ class MealItem {
     required this.fat,
     this.quantity = 1.0,
     this.extraNutrients = const {},
+    this.servingGrams,
   });
 
   Map<String, dynamic> toJson() => {
@@ -37,6 +43,7 @@ class MealItem {
         'fat': fat,
         'quantity': quantity,
         if (extraNutrients.isNotEmpty) 'extraNutrients': extraNutrients,
+        'servingGrams': ?servingGrams,
       };
 
   factory MealItem.fromJson(Map<String, dynamic> json) => MealItem(
@@ -52,6 +59,7 @@ class MealItem {
                   (k, v) => MapEntry(k, (v as num).toDouble()),
                 ) ??
                 const {},
+        servingGrams: servingGramsFromJson(json['servingGrams']),
       );
 
   MealItem copyWith({
@@ -62,6 +70,7 @@ class MealItem {
     double? fat,
     double? quantity,
     Map<String, double>? extraNutrients,
+    double? servingGrams,
   }) =>
       MealItem(
         id: id,
@@ -72,6 +81,7 @@ class MealItem {
         fat: fat ?? this.fat,
         quantity: quantity ?? this.quantity,
         extraNutrients: extraNutrients ?? this.extraNutrients,
+        servingGrams: servingGrams ?? this.servingGrams,
       );
 }
 
@@ -89,6 +99,10 @@ class Meal {
   final double quantity;
   final String? barcode;
   final Map<String, double> extraNutrients;
+
+  /// Weight of one serving in grams (or ml). Null when unknown and for groups,
+  /// whose [items] carry their own.
+  final double? servingGrams;
 
   /// Non-empty means this Meal is a named group ("öğün") of foods. The
   /// stored calories/protein/carbs/fat are the aggregated item totals
@@ -110,6 +124,7 @@ class Meal {
     this.quantity = 1.0,
     this.barcode,
     this.extraNutrients = const {},
+    this.servingGrams,
     this.items = const [],
   });
 
@@ -160,6 +175,7 @@ class Meal {
         'quantity': quantity,
         'barcode': barcode,
         'extraNutrients': extraNutrients,
+        'servingGrams': ?servingGrams,
         if (items.isNotEmpty)
           'items': items.map((i) => i.toJson()).toList(),
       };
@@ -194,6 +210,7 @@ class Meal {
                 (k, v) => MapEntry(k, (v as num).toDouble()),
               ) ??
               const {},
+      servingGrams: servingGramsFromJson(json['servingGrams']),
       items: (json['items'] as List<dynamic>?)
               ?.map((i) => MealItem.fromJson(i as Map<String, dynamic>))
               .toList() ??
@@ -214,6 +231,7 @@ class Meal {
     double? quantity,
     String? barcode,
     Map<String, double>? extraNutrients,
+    double? servingGrams,
     List<MealItem>? items,
   }) =>
       Meal(
@@ -230,6 +248,7 @@ class Meal {
         quantity: quantity ?? this.quantity,
         barcode: barcode ?? this.barcode,
         extraNutrients: extraNutrients ?? this.extraNutrients,
+        servingGrams: servingGrams ?? this.servingGrams,
         items: items ?? this.items,
       );
 }

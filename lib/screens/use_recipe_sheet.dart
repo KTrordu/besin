@@ -8,6 +8,7 @@ import '../models/recipe.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/draft_form.dart';
+import '../widgets/quantity_field.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 
@@ -53,7 +54,7 @@ class UseRecipeSheet extends StatefulWidget {
 
 class _UseRecipeSheetState extends State<UseRecipeSheet>
     with SaveOnce, DraftForm {
-  late final List<DecimalController> _qtyCtrls;
+  late final List<QuantityController> _qtyCtrls;
   MealType _selectedType = MealType.breakfast;
   TimeOfDay _mealTime = TimeOfDay.now();
 
@@ -66,7 +67,10 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     _day = widget.draft?.day ?? context.read<NutritionProvider>().selectedDate;
     _qtyCtrls = [
       for (final ing in widget.recipe.ingredients)
-        DecimalController(ing.quantity, formatQuantity),
+        QuantityController(
+          quantity: ing.quantity,
+          servingGrams: ing.servingGrams,
+        ),
     ];
     startDraft(
       DraftKind.recipeMeal,
@@ -100,7 +104,10 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     final quantities = state['quantities'] as Map<String, dynamic>;
     for (final (i, ing) in widget.recipe.ingredients.indexed) {
       final quantity = quantities[ing.id];
-      if (quantity != null) _qtyCtrls[i].restore(quantity);
+      if (quantity == null) continue;
+      _qtyCtrls[i]
+        ..restore(quantity)
+        ..changeServing(ing.servingGrams);
     }
   }
 
@@ -172,6 +179,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
           fat: ing.fat,
           quantity: qty,
           extraNutrients: ing.extraNutrients,
+          servingGrams: ing.servingGrams,
         ),
       );
     }
@@ -188,6 +196,30 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     await context.read<NutritionProvider>().addMeal(meal, day: _day);
     await finishDraft();
     if (mounted) Navigator.pop(context);
+  }
+
+  Widget _buildQuantity(int i) {
+    final l10n = AppLocalizations.of(context)!;
+    final ctrl = _qtyCtrls[i];
+    return SizedBox(
+      width: 104,
+      child: TextField(
+        controller: ctrl,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textAlign: TextAlign.center,
+        decoration: InputDecoration(
+          labelText: ctrl.inGrams ? l10n.amountG : l10n.quantityLabel,
+          errorText: _qtyErrorAt(i) ? l10n.invalidNumber : null,
+          errorMaxLines: 3,
+          border: const OutlineInputBorder(),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: 10,
+          ),
+          isDense: true,
+        ),
+      ),
+    );
   }
 
   @override
@@ -304,50 +336,35 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                       for (var i = 0; i < recipe.ingredients.length; i++)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(recipe.ingredients[i].name),
-                                    Text(
-                                      '${(recipe.ingredients[i].calories * _qtyAt(i)).toStringAsFixed(0)} kcal',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: cs.onSurfaceVariant,
-                                          ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(recipe.ingredients[i].name),
+                                        Text(
+                                          '${(recipe.ingredients[i].calories * _qtyAt(i)).toStringAsFixed(0)} kcal',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                color: cs.onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              SizedBox(
-                                width: 96,
-                                child: TextField(
-                                  controller: _qtyCtrls[i],
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
-                                  textAlign: TextAlign.center,
-                                  decoration: InputDecoration(
-                                    labelText: l10n.quantityLabel,
-                                    errorText: _qtyErrorAt(i)
-                                        ? l10n.invalidNumber
-                                        : null,
-                                    errorMaxLines: 3,
-                                    border: const OutlineInputBorder(),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 10,
-                                    ),
-                                    isDense: true,
                                   ),
-                                ),
+                                  const SizedBox(width: 12),
+                                  _buildQuantity(i),
+                                ],
                               ),
+                              if (_qtyCtrls[i].servingGrams != null)
+                                UnitSelector(controller: _qtyCtrls[i]),
                             ],
                           ),
                         ),
