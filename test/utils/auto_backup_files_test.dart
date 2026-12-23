@@ -51,6 +51,37 @@ void main() {
     });
   });
 
+  test('several backups on one day take the place of only one', () {
+    final latest = _at(2026, 12, 24, 20);
+    final names = [
+      for (var day = 15; day <= 24; day++) _at(2026, 12, day, 9),
+      for (var hour = 10; hour <= 19; hour++) _at(2026, 12, 24, hour),
+      _at(2026, 12, 23, 18),
+      latest,
+    ];
+    final kept = names.toSet().difference(autoBackupsToDelete(names, latest));
+    expect(kept, {
+      for (var day = 18; day <= 22; day++) _at(2026, 12, day, 9),
+      _at(2026, 12, 23, 18),
+      latest,
+    });
+  });
+
+  test('the backup just made stands for its day even if another looks newer', () {
+    final latest = _at(2026, 12, 24, 8);
+    final names = [
+      for (var day = 17; day <= 23; day++) _at(2026, 12, day),
+      _at(2026, 12, 24, 23),
+      latest,
+    ];
+    final kept = names.toSet().difference(autoBackupsToDelete(names, latest));
+    expect(kept, {
+      for (var day = 18; day <= 23; day++) _at(2026, 12, day),
+      latest,
+      _at(2026, 12, 24, 23), // the newest of the month
+    });
+  });
+
   test('up to 7 backups nothing is deleted', () {
     final names = [for (var day = 1; day <= 7; day++) _at(2026, 12, day)];
     expect(autoBackupsToDelete(names, names.last), isEmpty);

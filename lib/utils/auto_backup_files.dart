@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 
-const _keptNewest = 7;
+const _keptDays = 7;
 const _keptMonths = 6;
 
 final _name = RegExp(r'^besin_auto_(\d{8})_(\d{6})\.json$');
@@ -20,20 +20,27 @@ bool isAutoBackupName(String name) {
 }
 
 /// The names among [names] to delete once [latest] has been verified. Kept are
-/// the newest 7 and the newest of each of the last 6 months with a backup.
-/// [latest] always stays, even if the clock was set back since the others.
+/// the newest backup of each of the last 7 days with one, and the newest of
+/// each of the last 6 months with one. [latest] always stays and stands for its
+/// day, even if the clock was set back since the others.
 Set<String> autoBackupsToDelete(Iterable<String> names, String latest) {
   final others = {
     for (final name in names)
       if (name != latest && isAutoBackupName(name)) name,
-  }.toList()..sort((a, b) => b.compareTo(a));
-  final kept = {latest, ...others.take(_keptNewest - 1)};
+  };
+  final newestFirst = [latest, ...others]..sort((a, b) => b.compareTo(a));
 
+  final newestOfDay = <String, String>{_dayOf(latest): latest};
   final newestOfMonth = <String, String>{};
-  for (final name in [latest, ...others]..sort((a, b) => b.compareTo(a))) {
-    final month = name.substring(0, 'besin_auto_yyyyMM'.length);
-    newestOfMonth.putIfAbsent(month, () => name);
+  for (final name in newestFirst) {
+    newestOfDay.putIfAbsent(_dayOf(name), () => name);
+    newestOfMonth.putIfAbsent(_monthOf(name), () => name);
   }
-  kept.addAll(newestOfMonth.values.take(_keptMonths));
-  return others.toSet().difference(kept);
+  return others.difference({
+    ...newestOfDay.values.take(_keptDays),
+    ...newestOfMonth.values.take(_keptMonths),
+  });
 }
+
+String _dayOf(String name) => name.substring(0, 'besin_auto_yyyyMMdd'.length);
+String _monthOf(String name) => name.substring(0, 'besin_auto_yyyyMM'.length);

@@ -155,6 +155,7 @@ Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla v
 
 - Uygulama açılınca (ilk kareden sonra) ve öne gelince `backUpIfDue` çalışır. İçerik `buildBackupMap` ile aynıdır, ayrı isolate'te hazırlanır.
 - Sıra: klasörü listele, adı `unverified` listesine yaz, dosyayı oluştur, yaz, geri oku ve karşılaştır, başarıyı kaydet, eskileri sil. Yarım kalan dosya `unverified` içinde kalır, yedek sayılmaz ve sonraki başarılı yedekten sonra silinir.
+- Silme kuralı (`autoBackupsToDelete`): yedek olan en yeni 7 günün ve en yeni 6 ayın son yedekleri kalır. Aynı günün eski yedekleri silinir. Az önce alınan yedek her zaman kalır ve kendi gününü temsil eder.
 - Kullanıcı kaydı yoksa (`_hasUserRecords`) yedek alınmaz. Yeni bir kayıt türü eklenirse orası da güncellenmeli.
 - Yedek yüklenirken (`StorageService.isRestoring`) otomatik yedek başlamaz.
 - Kotlin yalnızca dosya işlerini yapar. Hangi dosyanın yedek olduğuna ve silineceğine Dart karar verir.

@@ -1,6 +1,6 @@
 # Sorunlar
 
-Son güncelleme: 2026-12-23. Kaynak: kodun okunarak incelenmesi. Uygulama çalıştırılmadı ve Flutter testleri koşulmadı; düzeltmeden önce her madde için sorunu gösteren bir test yazılmalı.
+Son güncelleme: 2026-12-24. Kaynak: kodun okunarak incelenmesi (B-01 - B-22: 2026-12-22, uygulama çalıştırılmadan). Düzeltmeden önce her madde için sorunu gösteren bir test yazılır. Çözülmüş maddelerin açıklaması ve satır numaraları bulundukları günü anlatır.
 
 Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değişmez, çözülen madde silinmez. Yollar `lib/` altına göredir.
 
@@ -83,7 +83,7 @@ Her gün kendi hedef kopyasını taşır. `updateDefaultGoals` yalnızca varsay�
 - Çözüm: SQLite'a geçiş. Önce B-01 ve B-02 bitmeli, geçişten önce otomatik yedek alınmalı.
 
 ### B-12 iOS derleme akışı
-`.github/workflows/ios_build.yml` `AI_PROXY_URL` vermiyor, bu yüzden çıkan IPA'da AI kartı gizli. `flutter analyze` ve `flutter test` adımları yok, Flutter sürümü sabit değil.
+`.github/workflows/ios_build.yml` `AI_PROXY_URL` vermiyor, bu yüzden çıkan IPA'da AI kartı gizli. Flutter sürümü de sabit değil. Analyze ve testler ayrı akışta (`test.yml`) her push'ta çalışıyor.
 
 ### B-13 Grupta barkod birimi
 Tek besin formu değerin 100 g için olduğunu gösterir, `_ItemEditorSheet` göstermez. Miktar 1 bırakılırsa 100 g kaydedilir.
@@ -93,10 +93,10 @@ Tek besin formu değerin 100 g için olduğunu gösterir, `_ItemEditorSheet` gö
 `MealItem` ve `RecipeIngredient` modellerinde `extraNutrients` yok. Kayıtlı besinden gruba ya da tarife eklenen lif, sodyum gibi değerler günlük toplama girmez.
 
 ### B-15 Kilo kaydı
-`addOrUpdateWeight` yalnızca bugüne yazar. Geçmiş güne ekleme, düzeltme ve silme yok. Kilo grafiği günleri eşit aralıklı çizer, aradaki boşluklar görünmez.
+Kilo yalnızca bugüne yazılabiliyor, düzeltilip silinemiyordu; grafik günleri eşit aralıklı çiziyordu. Çözüldü: Ayarlar'da kilo geçmişi ekranı var, grafik takvim gününe göre çiziyor.
 
 ### B-16 Antrenman sekmesi
-Ayar yalnızca ana ekrandaki etiketi gizler, alt menüdeki sekme her zaman durur.
+Ayar yalnızca ana ekrandaki etiketi gizliyordu, alt menüdeki sekme her zaman duruyordu. Çözüldü: sekme de gizleniyor, kayıtlar duruyor.
 
 ### B-17 Barkod hata mesajları
 Open Food Facts'in 429 ve 5xx yanıtları "ürün bulunamadı" olarak gösteriliyor. Besin değeri metin olarak gelirse dönüşüm hatası "bağlantı hatası" oluyor (`open_food_facts_service.dart:54, 67-70, 139`).
@@ -106,6 +106,7 @@ Open Food Facts'in 429 ve 5xx yanıtları "ürün bulunamadı" olarak gösterili
 
 ### B-21 Güvenlik kopyaları
 Yedek yüklemeden önce alınan güvenlik kopyası (`besin_before_restore_*.json`, uygulama belgeler klasörü) uygulama içinden açılamıyor ve eski kopyalar birikiyor.
+- Çözüm (2026-12-23): kopyalar Ayarlar'da listeleniyor, paylaşılıyor ve geri yükleniyor; en yeni 3 kopya kalıyor.
 
 ## Düşük
 
@@ -128,7 +129,7 @@ P7'de yapıldı. Bilerek bırakılanlar: büyük ekran dosyalarının bölünmes
 - Büyük dosyalar: `stats_screen` 1327, `dashboard_screen` 1170, `add_edit_meal_screen` 935, `settings_screen` 914 satır.
 - `graphify-out/` için 240 önbellek dosyası repoda izleniyor.
 - `README.md` ve `pubspec.yaml` açıklaması hâlâ Flutter şablonu.
-- Widget testi yok. Yukarıdaki form hatalarını (B-04, B-06, B-07, B-08, B-09) hiçbir test yakalamıyor.
+- O gün widget testi yoktu. Artık form hatalarını (B-04, B-06, B-07, B-08, B-09) `test/screens/` altındaki testler yakalıyor.
 
 ### B-22 CSV Türkçe Excel'de bozuk açılıyor
 CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dönebiliyor. Dosya her dilde virgülle ayrılıyor ve ondalıkta nokta kullanıyordu; Türkçe Excel noktalı virgül ve ondalık virgül bekler.
@@ -137,4 +138,4 @@ CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dö
 ## Bilinen sınırlar
 
 - AI anahtarı (`X-App-Key`) uygulama dosyasından çıkarılabilir; kişisel kullanım için kabul edilebilir, herkese açık yayından önce gerçek kimlik doğrulama gerekir. Kaynak: `ai_proxy/README.md`.
-- Otomatik yedek yok. Uygulama silinirse veri yalnızca elle alınmış JSON yedeğinden döner.
+- Otomatik yedek yalnızca Android'de var ve kullanıcı klasör seçince çalışır (P12). Klasör telefonun içindeyse telefon kaybolunca yedek de gider; ara sıra başka yere gönderilmeli. iOS'ta ve otomatik yedek kapalıyken veri yalnızca elle alınmış JSON yedeğinden döner.

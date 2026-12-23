@@ -132,8 +132,14 @@ void main() {
 
     test('two backups in the same second get different names', () async {
       await turnOn();
+      final first = autoBackupName(now);
+      expect(folder.names, {first});
       expect(await backup().backUpNow(), AutoBackupResult.done);
-      expect(folder.files, hasLength(2));
+      // Written next to the first one, which only then makes room for it.
+      expect(folder.names, {
+        autoBackupName(now.add(const Duration(seconds: 1))),
+      });
+      expect(folder.deleted, [first]);
     });
 
     test('elsewhere than on Android it does nothing', () async {

@@ -7,6 +7,7 @@ import 'package:kalori_takip/screens/settings_screen.dart';
 import 'package:kalori_takip/services/storage_service.dart';
 import 'package:kalori_takip/widgets/auto_backup_section.dart';
 import 'package:provider/provider.dart';
+import 'package:kalori_takip/utils/auto_backup_files.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_backup_folder.dart';
@@ -100,7 +101,8 @@ void main() {
 
     now = now.add(const Duration(minutes: 5));
     await tap(t, find.text(en.backUpNow));
-    expect(folder.files, hasLength(2));
+    // The newer one takes the place of the other from the same day.
+    expect(folder.names, {autoBackupName(now)});
 
     await tap(t, toggle());
     expect(app.autoBackup.isOn, isFalse);

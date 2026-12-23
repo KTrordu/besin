@@ -1,0 +1,17 @@
+# Gece çalışması, 2026-12-24
+
+Dal: `gece-2026-12-24` (P12, `4b01e99` üzerinden). Push edilmedi, `main` değişmedi. Başlangıçta analyze temiz, 400 test geçiyordu.
+
+Oturum kesilirse: aşağıdaki ilk "bitti" olmayan işten devam et.
+
+Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5582`) sahte veriyle yapıldı. Kayıtlı emülatörde yer kalmadığı için ona dokunulmadı. Gerçek telefon bağlı değildi.
+
+## G1: Küçük düzeltmeler - bitti
+
+- **Yedek kuralı:** en yeni 7 **gün** sayılıyor, her günün yalnızca son yedeği kalıyor. Az önce alınan yedek ve son 6 ayın son yedekleri duruyor.
+- **Emülatör:** 60 gün, 360 öğün otomatik yedeklendi, veriler başka sahte kayıtlarla değiştirildi, "Geri Yükle (JSON)" ile yedek yüklendi. Günler, kilolar, hedefler, besinler ve kategoriler birebir aynı döndü. Aynı gün ikinci yedek alınınca klasörde yalnızca yenisi kaldı.
+- **CI:** `actions/checkout@v7` (Node 24). `subosito/flutter-action@v2` zaten uyarı vermeyen sürümleri kullanıyor.
+- **Karar:** aynı günün iki yedeği de dursun diyen iki eski test yeni kurala göre değiştirildi; ikisi de artık klasördeki dosyaları tek tek denetliyor.
+- **Karar:** iOS akışındaki `checkout@v4` ve `upload-artifact@v4` kapsam dışı bırakıldı (B-12).
+- **Denenmeyen:** CI akışı push edilmediği için GitHub'da çalışmadı.
+- Test: analyze temiz, 402 test geçti. Commit: `fix: otomatik yedekte gün sayımı`.
