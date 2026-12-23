@@ -13,6 +13,10 @@ class RecipeIngredient {
   /// Serving multiplier — same semantics as Meal.quantity.
   final double quantity;
 
+  /// Custom nutrients per single serving. Empty in records saved before
+  /// recipes carried them.
+  final Map<String, double> extraNutrients;
+
   const RecipeIngredient({
     required this.id,
     this.foodId,
@@ -22,6 +26,7 @@ class RecipeIngredient {
     required this.carbs,
     required this.fat,
     this.quantity = 1.0,
+    this.extraNutrients = const {},
   });
 
   Map<String, dynamic> toJson() => {
@@ -33,6 +38,7 @@ class RecipeIngredient {
         'carbs': carbs,
         'fat': fat,
         'quantity': quantity,
+        if (extraNutrients.isNotEmpty) 'extraNutrients': extraNutrients,
       };
 
   factory RecipeIngredient.fromJson(Map<String, dynamic> json) =>
@@ -45,6 +51,11 @@ class RecipeIngredient {
         carbs: (json['carbs'] as num?)?.toDouble() ?? 0,
         fat: (json['fat'] as num?)?.toDouble() ?? 0,
         quantity: (json['quantity'] as num?)?.toDouble() ?? 1.0,
+        extraNutrients:
+            (json['extraNutrients'] as Map<String, dynamic>?)?.map(
+                  (k, v) => MapEntry(k, (v as num).toDouble()),
+                ) ??
+                const {},
       );
 
   RecipeIngredient copyWith({
@@ -54,6 +65,7 @@ class RecipeIngredient {
     double? carbs,
     double? fat,
     double? quantity,
+    Map<String, double>? extraNutrients,
   }) =>
       RecipeIngredient(
         id: id,
@@ -64,6 +76,7 @@ class RecipeIngredient {
         carbs: carbs ?? this.carbs,
         fat: fat ?? this.fat,
         quantity: quantity ?? this.quantity,
+        extraNutrients: extraNutrients ?? this.extraNutrients,
       );
 }
 

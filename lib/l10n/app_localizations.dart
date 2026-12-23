@@ -1114,6 +1114,12 @@ abstract class AppLocalizations {
   /// **'This will overwrite all current data with the backup. This cannot be undone.'**
   String get restoreConfirmBody;
 
+  /// No description provided for @barcodeServiceError.
+  ///
+  /// In en, this message translates to:
+  /// **'The food database is not responding right now. Please try again later.'**
+  String get barcodeServiceError;
+
   /// No description provided for @networkError.
   ///
   /// In en, this message translates to:

@@ -573,6 +573,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dadurch werden alle aktuellen Daten überschrieben. Dieser Vorgang kann nicht rückgängig gemacht werden.';
 
   @override
+  String get barcodeServiceError =>
+      'Die Lebensmitteldatenbank antwortet gerade nicht. Bitte später erneut versuchen.';
+
+  @override
   String get networkError => 'Netzwerkfehler. Bitte Internetverbindung prüfen.';
 
   @override

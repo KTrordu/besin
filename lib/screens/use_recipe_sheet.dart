@@ -118,6 +118,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> {
         carbs: ing.carbs,
         fat: ing.fat,
         quantity: qty,
+        extraNutrients: ing.extraNutrients,
       ));
     }
     if (items.isEmpty) return;

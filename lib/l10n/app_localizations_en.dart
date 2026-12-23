@@ -570,6 +570,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This will overwrite all current data with the backup. This cannot be undone.';
 
   @override
+  String get barcodeServiceError =>
+      'The food database is not responding right now. Please try again later.';
+
+  @override
   String get networkError =>
       'Network error. Please check your internet connection.';
 

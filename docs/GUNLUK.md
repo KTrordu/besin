@@ -9,6 +9,16 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-22 | Proje dokümanlarının ana kopyası repodaki `docs/` klasörü | Kodla birlikte sürümlenir, Claude ve Codex aynı kaynağı okur |
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 
+## 2026-12-23: P5, öğün grubu ve barkod (B-13, B-14, B-17, B-18)
+
+- P1-P4 telefonda denendi, sorun çıkmadı; main push edildi. P5 yerelde, push edilmedi.
+- Öğün grubundaki besin formu barkod değerinin 100 g mı 1 porsiyon mu olduğunu gösteriyor. Barkod hataları da formun içinde görünüyor; form klavye açıkken kaydırılabiliyor.
+- Özel besin öğeleri kayıtlı besinden gruba ve tarife, tariften öğüne taşınıyor ve miktarla çarpılıyor. Bu formlarda alanları yok, yalnızca taşınıyorlar.
+- Eski grup ve tarif kayıtları değişmedi. Eski bir tarifte lif gibi değerlerin sayılması için malzeme yeniden eklenmeli.
+- Open Food Facts: 404 "bulunamadı"; 429, 5xx ve okunamayan yanıt "veritabanına ulaşılamıyor". Metin olarak gelen sayılar okunuyor.
+- Testler: `test/screens/meal_group_test.dart`, servis ve model testlerine ekler. `flutter analyze` temiz, 207 test geçti.
+- Sıradaki iş: P5'i telefonda deneme, sonra push ve P6.
+
 ## 2026-12-23: P4, yedek yükleme ve bozuk kayıt (B-01, B-02)
 
 - Yedek yüklenince üç provider da yenileniyor. Yükleme sırasında ekran kilitli.

@@ -11,7 +11,7 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 - [x] P2: Öğün düzenleme (B-07, B-08, B-09)
 - [x] P3: Gün geçişi ve hedef (B-05, B-10)
 - [x] P4: Yedek yükleme ve bozuk kayıt (B-01, B-02)
-- [ ] P5: Öğün grubu ve barkod (B-13, B-14, B-17, B-18)
+- [x] P5: Öğün grubu ve barkod (B-13, B-14, B-17, B-18)
 - [ ] P6: Kilo geçmişi ve Antrenman sekmesi (B-15, B-16)
 - [ ] P7: Küçük hatalar, temizlik, CI (B-12, B-19, B-20)
 

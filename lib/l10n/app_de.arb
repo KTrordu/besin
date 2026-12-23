@@ -189,6 +189,7 @@
   },
   "restoreConfirmTitle": "Sicherung wiederherstellen?",
   "restoreConfirmBody": "Dadurch werden alle aktuellen Daten überschrieben. Dieser Vorgang kann nicht rückgängig gemacht werden.",
+  "barcodeServiceError": "Die Lebensmitteldatenbank antwortet gerade nicht. Bitte später erneut versuchen.",
   "networkError": "Netzwerkfehler. Bitte Internetverbindung prüfen.",
   "csvDate": "Datum",
   "csvWorkout": "Training",

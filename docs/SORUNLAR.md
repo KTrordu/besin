@@ -20,12 +20,12 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-10 | Yüksek | Hedef değişikliği, kaydı başlamış bugüne yansımıyor | Çözüldü (2026-12-23, P3) |
 | B-11 | Orta | Bütün günler tek metin olarak saklanıyor | Açık |
 | B-12 | Orta | GitHub'dan çıkan iOS sürümünde AI yok, testler çalışmıyor | Açık |
-| B-13 | Orta | Öğün grubunda barkodun 100 g için olduğu söylenmiyor | Açık |
-| B-14 | Orta | Öğün grubu ve tariflerde özel besin öğeleri kayboluyor | Açık |
+| B-13 | Orta | Öğün grubunda barkodun 100 g için olduğu söylenmiyor | Çözüldü (2026-12-23, P5) |
+| B-14 | Orta | Öğün grubu ve tariflerde özel besin öğeleri kayboluyor | Çözüldü (2026-12-23, P5) |
 | B-15 | Orta | Kilo yalnızca bugüne girilebiliyor, silinemiyor | Açık |
 | B-16 | Orta | Antrenman takibi kapalıyken Antrenman sekmesi duruyor | Açık |
-| B-17 | Orta | Barkod hataları yanlış mesaj gösteriyor | Açık |
-| B-18 | Orta | Bazı uyarılar açık pencerenin arkasında kalıyor | Açık |
+| B-17 | Orta | Barkod hataları yanlış mesaj gösteriyor | Çözüldü (2026-12-23, P5) |
+| B-18 | Orta | Bazı uyarılar açık pencerenin arkasında kalıyor | Çözüldü (2026-12-23, P5) |
 | B-19 | Düşük | Küçük hatalar | Açık |
 | B-20 | Düşük | Kod ve repo temizliği | Açık |
 

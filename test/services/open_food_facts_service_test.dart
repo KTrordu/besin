@@ -199,6 +199,39 @@ void main() {
       });
     });
 
+    group('values sent as text', () {
+      test('are read like numbers', () async {
+        stubResponse(_offJson(nutriments: {
+          'energy-kcal_100g': '350',
+          'proteins_100g': '25.5',
+          'carbohydrates_100g': '40,5',
+          'fat_100g': 8,
+        }));
+
+        final result = await service.lookupBarcode('5901234123457');
+        expect(result, isA<BarcodeFound>());
+        final product = (result as BarcodeFound).product;
+        expect(product.calories, 350);
+        expect(product.protein, 25.5);
+        expect(product.carbs, 40.5);
+        expect(product.fat, 8);
+      });
+
+      test('that are unreadable count as missing', () async {
+        stubResponse(_offJson(nutriments: {
+          'energy-kcal_100g': '',
+          'energy_100g': '418.4',
+          'proteins_100g': 'traces',
+        }));
+
+        final result = await service.lookupBarcode('5901234123457');
+        expect(result, isA<BarcodeFound>());
+        final product = (result as BarcodeFound).product;
+        expect(product.calories, closeTo(100, 0.01));
+        expect(product.protein, 0);
+      });
+    });
+
     // ── Error handling ──────────────────────────────
     group('error handling', () {
       test('returns BarcodeNotFound when API status != 1', () async {
@@ -215,11 +248,28 @@ void main() {
         expect(result, isA<BarcodeNotFound>());
       });
 
-      test('returns BarcodeNotFound when HTTP status != 200', () async {
+      test('returns BarcodeNotFound on HTTP 404', () async {
         stubResponse(_offJson(), statusCode: 404);
 
         final result = await service.lookupBarcode('5901234123457');
         expect(result, isA<BarcodeNotFound>());
+      });
+
+      for (final status in [429, 500, 502, 503]) {
+        test('returns BarcodeServiceError on HTTP $status', () async {
+          stubResponse(_offJson(), statusCode: status);
+
+          final result = await service.lookupBarcode('5901234123457');
+          expect(result, isA<BarcodeServiceError>());
+        });
+      }
+
+      test('returns BarcodeServiceError when the body is not JSON', () async {
+        when(() => mockClient.get(any(), headers: any(named: 'headers')))
+            .thenAnswer((_) async => http.Response('<html></html>', 200));
+
+        final result = await service.lookupBarcode('5901234123457');
+        expect(result, isA<BarcodeServiceError>());
       });
 
       test('returns BarcodeNetworkError on SocketException', () async {

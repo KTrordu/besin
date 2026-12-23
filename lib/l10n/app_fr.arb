@@ -189,6 +189,7 @@
   },
   "restoreConfirmTitle": "Restaurer la sauvegarde ?",
   "restoreConfirmBody": "Cela écrasera toutes les données actuelles. Cette action est irréversible.",
+  "barcodeServiceError": "La base de données alimentaire ne répond pas pour le moment. Réessayez plus tard.",
   "networkError": "Erreur réseau. Vérifiez votre connexion Internet.",
   "csvDate": "Date",
   "csvWorkout": "Entraînement",

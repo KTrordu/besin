@@ -30,6 +30,10 @@ class MealItem {
   final double fat;
   final double quantity;
 
+  /// Custom nutrients per single serving. Empty in records saved before groups
+  /// carried them.
+  final Map<String, double> extraNutrients;
+
   const MealItem({
     required this.id,
     required this.name,
@@ -38,6 +42,7 @@ class MealItem {
     required this.carbs,
     required this.fat,
     this.quantity = 1.0,
+    this.extraNutrients = const {},
   });
 
   Map<String, dynamic> toJson() => {
@@ -48,6 +53,7 @@ class MealItem {
         'carbs': carbs,
         'fat': fat,
         'quantity': quantity,
+        if (extraNutrients.isNotEmpty) 'extraNutrients': extraNutrients,
       };
 
   factory MealItem.fromJson(Map<String, dynamic> json) => MealItem(
@@ -58,6 +64,11 @@ class MealItem {
         carbs: (json['carbs'] as num?)?.toDouble() ?? 0,
         fat: (json['fat'] as num?)?.toDouble() ?? 0,
         quantity: (json['quantity'] as num?)?.toDouble() ?? 1.0,
+        extraNutrients:
+            (json['extraNutrients'] as Map<String, dynamic>?)?.map(
+                  (k, v) => MapEntry(k, (v as num).toDouble()),
+                ) ??
+                const {},
       );
 
   MealItem copyWith({
@@ -67,6 +78,7 @@ class MealItem {
     double? carbs,
     double? fat,
     double? quantity,
+    Map<String, double>? extraNutrients,
   }) =>
       MealItem(
         id: id,
@@ -76,6 +88,7 @@ class MealItem {
         carbs: carbs ?? this.carbs,
         fat: fat ?? this.fat,
         quantity: quantity ?? this.quantity,
+        extraNutrients: extraNutrients ?? this.extraNutrients,
       );
 }
 
@@ -126,20 +139,28 @@ class Meal {
     required DateTime timestamp,
     TimeOfDay mealTime = const TimeOfDay(hour: 12, minute: 0),
     required MealType mealType,
-  }) =>
-      Meal(
-        id: id,
-        name: name,
-        calories:
-            items.fold(0.0, (s, i) => s + i.calories * i.quantity),
-        protein: items.fold(0.0, (s, i) => s + i.protein * i.quantity),
-        carbs: items.fold(0.0, (s, i) => s + i.carbs * i.quantity),
-        fat: items.fold(0.0, (s, i) => s + i.fat * i.quantity),
-        timestamp: timestamp,
-        mealTime: mealTime,
-        mealType: mealType,
-        items: items,
-      );
+  }) {
+    final extraNutrients = <String, double>{};
+    for (final item in items) {
+      item.extraNutrients.forEach((key, value) {
+        extraNutrients[key] =
+            (extraNutrients[key] ?? 0) + value * item.quantity;
+      });
+    }
+    return Meal(
+      id: id,
+      name: name,
+      calories: items.fold(0.0, (s, i) => s + i.calories * i.quantity),
+      protein: items.fold(0.0, (s, i) => s + i.protein * i.quantity),
+      carbs: items.fold(0.0, (s, i) => s + i.carbs * i.quantity),
+      fat: items.fold(0.0, (s, i) => s + i.fat * i.quantity),
+      timestamp: timestamp,
+      mealTime: mealTime,
+      mealType: mealType,
+      extraNutrients: extraNutrients,
+      items: items,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,

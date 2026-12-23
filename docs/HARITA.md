@@ -15,7 +15,7 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Durum yönetimi | `provider` (3 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (264 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (270 anahtar, altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -53,6 +53,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | Hedefler, kilo, seri kuralları, CSV, yedekleme | `screens/settings_screen.dart` |
 | Seri hesabı, günün başarılı sayılması | `providers/nutrition_provider.dart` (`_isDaySuccessful`, `_recalculateStreak`) |
 | Barkod sonucunun yorumlanması | `services/open_food_facts_service.dart` |
+| Barkod bilgi / hata kutusu (100 g mı, 1 porsiyon mu) | `widgets/scan_info_banner.dart` |
 | AI kartı / uygulama tarafı / prompt ve model | `widgets/ai_prompt_card.dart` / `services/ai_food_service.dart` / `ai_proxy/src/index.ts`, `ai_proxy/wrangler.toml` |
 | Kayıt anahtarları, yedek dosyası biçimi | `services/storage_service.dart` |
 | Sayı alanlarını okuma ve doldurma (virgül, yuvarlama) | `utils/number_input.dart` (`parseDecimal`, `formatQuantity`, `formatNutrient`, `DecimalController`) |
@@ -81,7 +82,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 
 - **`DailyLog`**: bir günün öğünleri, suyu, cheat day bilgisi, antrenman etiketi ve **o günün hedeflerinin kopyası**. Anahtar `YYYY-AA-GG`.
 - **`Meal`**: `calories/protein/carbs/fat` **toplam** değerdir, miktarla çarpılmış halidir. `quantity` yalnızca bilgi olarak saklanır, tekrar çarpılmaz.
-- **`MealItem`, `RecipeIngredient`, `SavedFood`**: değerler **1 porsiyon** içindir. İlk ikisinde toplam = değer x `quantity`.
+- **`MealItem`, `RecipeIngredient`, `SavedFood`**: değerler **1 porsiyon** içindir. İlk ikisinde toplam = değer x `quantity`. Üçünde de `extraNutrients` vardır; eski grup ve tarif kayıtlarında boştur, geriye dönük doldurulmaz.
 - **`Meal.items` doluysa** kayıt bir öğün grubudur. Yalnızca `Meal.fromItems` ile oluşturulur, toplamlar orada hesaplanır.
 - **Öğün formu** düzenlerken toplamı, eklerken 1 porsiyonu gösterir. Zaten favori olan öğünü düzenlemek kütüphaneye yazmaz; favori düzenlerken yeni açılırsa değerler miktara bölünüp yazılır. `Meal.extraNutrients` de toplamdır.
 - **Ekranda alanı olmayan değerler** (takibi kapalı makro, listeden çıkarılmış besin öğesi) kaydederken korunur.

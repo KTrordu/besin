@@ -322,6 +322,7 @@
   },
   "restoreConfirmTitle": "Restore Backup?",
   "restoreConfirmBody": "This will overwrite all current data with the backup. This cannot be undone.",
+  "barcodeServiceError": "The food database is not responding right now. Please try again later.",
   "networkError": "Network error. Please check your internet connection.",
   "csvDate": "Date",
   "csvWorkout": "Workout",

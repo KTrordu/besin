@@ -57,6 +57,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> {
           protein: food.protein,
           carbs: food.carbs,
           fat: food.fat,
+          extraNutrients: food.extraNutrients,
         ),
       );
     });
@@ -279,6 +280,8 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
         carbs: _carbsCtrl.number ?? 0,
         fat: _fatCtrl.number ?? 0,
         quantity: _quantityCtrl.number ?? 1,
+        // No field for these here; keep what the ingredient came with.
+        extraNutrients: widget.ingredient?.extraNutrients ?? const {},
       ),
     );
   }

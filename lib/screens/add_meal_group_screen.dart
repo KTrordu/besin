@@ -12,6 +12,7 @@ import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/saved_food_picker_sheet.dart';
+import '../widgets/scan_info_banner.dart';
 
 String _formatNum(double v) =>
     v.toStringAsFixed(1).replaceAll(RegExp(r'\.?0+$'), '');
@@ -139,6 +140,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
         protein: food.protein,
         carbs: food.carbs,
         fat: food.fat,
+        extraNutrients: food.extraNutrients,
       ),
     );
   }
@@ -406,6 +408,11 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
   late final DecimalController _fatCtrl;
   late final DecimalController _quantityCtrl;
   bool _isSearchingBarcode = false;
+  String? _scanInfo;
+  bool _scanFailed = false;
+
+  /// Not editable here, only carried along with the food.
+  late Map<String, double> _extraNutrients;
 
   @override
   void initState() {
@@ -417,6 +424,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
     _carbsCtrl = DecimalController(i?.carbs);
     _fatCtrl = DecimalController(i?.fat);
     _quantityCtrl = DecimalController(i?.quantity ?? 1, formatQuantity);
+    _extraNutrients = i?.extraNutrients ?? const {};
   }
 
   @override
@@ -436,6 +444,8 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
     required double protein,
     required double carbs,
     required double fat,
+    required String info,
+    Map<String, double> extraNutrients = const {},
   }) {
     setState(() {
       _nameCtrl.text = name;
@@ -443,6 +453,9 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
       _proteinCtrl.number = protein;
       _carbsCtrl.number = carbs;
       _fatCtrl.number = fat;
+      _extraNutrients = extraNutrients;
+      _scanInfo = info;
+      _scanFailed = false;
     });
   }
 
@@ -462,11 +475,16 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
         protein: saved.protein,
         carbs: saved.carbs,
         fat: saved.fat,
+        extraNutrients: saved.extraNutrients,
+        info: l10n.scanRefFromFavorites(formatQuantity(1)),
       );
       return;
     }
 
-    setState(() => _isSearchingBarcode = true);
+    setState(() {
+      _isSearchingBarcode = true;
+      _scanInfo = null;
+    });
     final result = await OpenFoodFactsService().lookupBarcode(code);
     if (!mounted) return;
     setState(() => _isSearchingBarcode = false);
@@ -479,23 +497,22 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
           protein: product.protein,
           carbs: product.carbs,
           fat: product.fat,
+          info: product.referenceInfo(l10n),
         );
       case BarcodeNotFound():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.productNotFound),
-            duration: const Duration(seconds: 4),
-          ),
-        );
+        _showScanError(l10n.productNotFound);
+      case BarcodeServiceError():
+        _showScanError(l10n.barcodeServiceError);
       case BarcodeNetworkError():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.networkError),
-            duration: const Duration(seconds: 4),
-          ),
-        );
+        _showScanError(l10n.networkError);
     }
   }
+
+  // Shown inside the sheet: a snack bar would stay hidden behind it.
+  void _showScanError(String message) => setState(() {
+    _scanInfo = message;
+    _scanFailed = true;
+  });
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
@@ -509,6 +526,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
         carbs: _carbsCtrl.number ?? 0,
         fat: _fatCtrl.number ?? 0,
         quantity: _quantityCtrl.number ?? 1,
+        extraNutrients: _extraNutrients,
       ),
     );
   }
@@ -546,7 +564,8 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Padding(
+    // Scrolls when the keyboard leaves too little room for the form.
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
         left: 16,
         right: 16,
@@ -591,6 +610,10 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
                   ),
               ],
             ),
+            if (_scanInfo != null) ...[
+              const SizedBox(height: 12),
+              ScanInfoBanner(message: _scanInfo!, isError: _scanFailed),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _nameCtrl,

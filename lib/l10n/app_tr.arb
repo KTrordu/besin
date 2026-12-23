@@ -189,6 +189,7 @@
   },
   "restoreConfirmTitle": "Yedek Geri Yüklensin mi?",
   "restoreConfirmBody": "Bu işlem mevcut tüm verilerin üzerine yazacak. Bu işlem geri alınamaz.",
+  "barcodeServiceError": "Besin veritabanına şu an ulaşılamıyor. Daha sonra tekrar deneyin.",
   "networkError": "Ağ hatası. İnternet bağlantınızı kontrol edin.",
   "csvDate": "Tarih",
   "csvWorkout": "Antrenman",

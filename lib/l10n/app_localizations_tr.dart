@@ -573,6 +573,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu işlem mevcut tüm verilerin üzerine yazacak. Bu işlem geri alınamaz.';
 
   @override
+  String get barcodeServiceError =>
+      'Besin veritabanına şu an ulaşılamıyor. Daha sonra tekrar deneyin.';
+
+  @override
   String get networkError => 'Ağ hatası. İnternet bağlantınızı kontrol edin.';
 
   @override

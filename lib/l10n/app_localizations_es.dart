@@ -577,6 +577,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esto sobreescribirá todos los datos actuales. Esta acción no se puede deshacer.';
 
   @override
+  String get barcodeServiceError =>
+      'La base de datos de alimentos no responde ahora. Inténtalo más tarde.';
+
+  @override
   String get networkError => 'Error de red. Comprueba tu conexión a Internet.';
 
   @override

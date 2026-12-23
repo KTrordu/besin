@@ -50,6 +50,26 @@ void main() {
       expect(restored.mealTime, const TimeOfDay(hour: 13, minute: 15));
     });
 
+    test('custom nutrients of an item survive and are optional', () {
+      final old = items[1].toJson()..remove('extraNutrients');
+      final fromOld = MealItem.fromJson(old);
+      expect(fromOld.toJson(), items[1].toJson());
+
+      final restored = MealItem.fromJson({
+        ...old,
+        'extraNutrients': {'Fiber': 2},
+      });
+      expect(restored.toJson()['extraNutrients'], {'Fiber': 2.0});
+      final meal = Meal.fromItems(
+        id: 'm1',
+        name: 'Pilav',
+        items: [restored, restored, fromOld],
+        timestamp: DateTime(2026, 7, 9, 12),
+        mealType: MealType.lunch,
+      );
+      expect(meal.extraNutrients, {'Fiber': 6.0});
+    });
+
     test('plain meal omits items key and reads back empty', () {
       final meal = Meal(
         id: 'm2',

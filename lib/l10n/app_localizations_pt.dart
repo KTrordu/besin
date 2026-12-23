@@ -574,6 +574,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Isso substituirá todos os dados atuais. Esta ação não pode ser desfeita.';
 
   @override
+  String get barcodeServiceError =>
+      'O banco de dados de alimentos não está respondendo agora. Tente mais tarde.';
+
+  @override
   String get networkError =>
       'Erro de rede. Verifique sua conexão com a internet.';
 

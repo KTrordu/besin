@@ -12,6 +12,7 @@ import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/saved_food_picker_sheet.dart';
+import '../widgets/scan_info_banner.dart';
 
 class AddEditMealScreen extends StatefulWidget {
   const AddEditMealScreen({super.key, this.meal});
@@ -180,13 +181,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
           if (_isEditing) _quantityCtrl.number = 1;
           _extraNutrients = {};
           _isSearchingBarcode = false;
-          _scanReferenceInfo = switch (product.referenceSize) {
-            ReferenceSize.per100g => l10n.scanRefFromApi,
-            ReferenceSize.perServing =>
-              product.servingSizeLabel?.isNotEmpty == true
-                  ? l10n.scanRefFromServing(product.servingSizeLabel!)
-                  : l10n.scanRefFromServingGeneric,
-          };
+          _scanReferenceInfo = product.referenceInfo(l10n);
         });
       case BarcodeNotFound():
         setState(() {
@@ -201,7 +196,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
             ),
           );
         }
-      case BarcodeNetworkError():
+      case BarcodeNetworkError() || BarcodeServiceError():
         setState(() {
           _isSearchingBarcode = false;
           _scanReferenceInfo = null;
@@ -210,7 +205,11 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(l10n.networkError),
+              content: Text(
+                result is BarcodeServiceError
+                    ? l10n.barcodeServiceError
+                    : l10n.networkError,
+              ),
               duration: const Duration(seconds: 4),
             ),
           );
@@ -394,7 +393,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
               _buildBarcodeRow(),
               if (_scanReferenceInfo != null) ...[
                 const SizedBox(height: 8),
-                _ScanReferenceInfoBanner(message: _scanReferenceInfo!),
+                ScanInfoBanner(message: _scanReferenceInfo!),
               ],
               const SizedBox(height: 12),
 
@@ -749,46 +748,6 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-// ──────────────────────────────────────────────────
-// Barkod Referans Bilgi Kutusu
-// ──────────────────────────────────────────────────
-
-class _ScanReferenceInfoBanner extends StatelessWidget {
-  const _ScanReferenceInfoBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final infoColor = cs.primary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: infoColor.withAlpha(20),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: infoColor.withAlpha(80)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline, size: 18, color: infoColor),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: cs.onSurface,
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

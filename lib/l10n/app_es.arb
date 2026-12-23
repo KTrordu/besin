@@ -189,6 +189,7 @@
   },
   "restoreConfirmTitle": "¿Restaurar copia de seguridad?",
   "restoreConfirmBody": "Esto sobreescribirá todos los datos actuales. Esta acción no se puede deshacer.",
+  "barcodeServiceError": "La base de datos de alimentos no responde ahora. Inténtalo más tarde.",
   "networkError": "Error de red. Comprueba tu conexión a Internet.",
   "csvDate": "Fecha",
   "csvWorkout": "Entrenamiento",

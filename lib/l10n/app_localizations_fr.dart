@@ -578,6 +578,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cela écrasera toutes les données actuelles. Cette action est irréversible.';
 
   @override
+  String get barcodeServiceError =>
+      'La base de données alimentaire ne répond pas pour le moment. Réessayez plus tard.';
+
+  @override
   String get networkError =>
       'Erreur réseau. Vérifiez votre connexion Internet.';
 

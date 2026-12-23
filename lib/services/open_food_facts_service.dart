@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import '../utils/number_input.dart';
 
 enum ReferenceSize { per100g, perServing }
 
@@ -36,6 +37,9 @@ class BarcodeNotFound extends BarcodeResult {}
 
 class BarcodeNetworkError extends BarcodeResult {}
 
+/// The service was reached but gave no usable answer (rate limit, outage).
+class BarcodeServiceError extends BarcodeResult {}
+
 class OpenFoodFactsService {
   static const _baseUrl = 'https://world.openfoodfacts.org/api/v2/product';
   static const _timeout = Duration(seconds: 10);
@@ -51,7 +55,8 @@ class OpenFoodFactsService {
           .get(uri, headers: {'User-Agent': 'BesinApp/1.0'})
           .timeout(_timeout);
 
-      if (response.statusCode != 200) return BarcodeNotFound();
+      if (response.statusCode == 404) return BarcodeNotFound();
+      if (response.statusCode != 200) return BarcodeServiceError();
 
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       if ((json['status'] as num?)?.toInt() != 1) return BarcodeNotFound();
@@ -64,10 +69,12 @@ class OpenFoodFactsService {
 
       final nutriments = product['nutriments'] as Map<String, dynamic>?;
 
-      double? parseNutrient(String key) {
-        final v = nutriments?[key];
-        return (v as num?)?.toDouble();
-      }
+      // Values are sometimes sent as text; unreadable ones count as missing.
+      double? parseNutrient(String key) => switch (nutriments?[key]) {
+            final num v => v.toDouble(),
+            final String v => parseDecimal(v),
+            _ => null,
+          };
 
       // Clamps calories: negative or > 10000 are treated as 0.
       double safeCalories(double? raw) {
@@ -136,6 +143,10 @@ class OpenFoodFactsService {
       return BarcodeNetworkError();
     } on TimeoutException {
       return BarcodeNetworkError();
+    } on FormatException {
+      return BarcodeServiceError(); // the reply is not JSON
+    } on TypeError {
+      return BarcodeServiceError(); // JSON with an unexpected structure
     } catch (_) {
       return BarcodeNetworkError();
     }
