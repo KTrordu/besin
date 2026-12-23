@@ -848,20 +848,16 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
                   v == null || v.trim().isEmpty ? l10n.mealNameRequired : null,
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: DecimalField(
-                    controller: _caloriesCtrl,
-                    label: l10n.caloriesKcal,
-                    emptyError: l10n.fieldRequired(l10n.caloriesKcal),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ServingGramsField(controller: _quantityCtrl.serving),
-                ),
-              ],
+            // A row of its own: the label is too long for half the width.
+            ServingGramsField.perServing(
+              controller: _quantityCtrl.serving,
+              values: [_caloriesCtrl, _proteinCtrl, _carbsCtrl, _fatCtrl],
+            ),
+            const SizedBox(height: 12),
+            DecimalField(
+              controller: _caloriesCtrl,
+              label: l10n.caloriesKcal,
+              emptyError: l10n.fieldRequired(l10n.caloriesKcal),
             ),
             const SizedBox(height: 12),
             QuantityField(controller: _quantityCtrl),

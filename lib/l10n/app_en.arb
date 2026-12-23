@@ -152,6 +152,15 @@
   "unitServing": "serving",
   "amountG": "Amount (g)",
   "servingGramsLabel": "1 serving = … g",
+  "valuesForGramsLabel": "How many g are these values for?",
+  "valuesKeptForGrams": "The values did not change; they will count as the values for {grams} g",
+  "@valuesKeptForGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "nutritionValuesTotal": "Nutritional Values (total)",
   "valuesFollowAmount": "The values below change with the amount",
   "mealTime": "Meal Time",

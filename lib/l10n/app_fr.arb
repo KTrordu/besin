@@ -82,6 +82,15 @@
   "unitServing": "portion",
   "amountG": "Quantité (g)",
   "servingGramsLabel": "1 portion = … g",
+  "valuesForGramsLabel": "Pour combien de g sont ces valeurs ?",
+  "valuesKeptForGrams": "Les valeurs n'ont pas changé, elles compteront pour {grams} g",
+  "@valuesKeptForGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "nutritionValuesTotal": "Valeurs nutritionnelles (total)",
   "valuesFollowAmount": "Les valeurs ci-dessous changent avec la quantité",
   "mealTime": "Heure du repas",

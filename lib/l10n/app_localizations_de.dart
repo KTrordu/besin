@@ -264,6 +264,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get servingGramsLabel => '1 Portion = … g';
 
   @override
+  String get valuesForGramsLabel => 'Für wie viel g gelten diese Werte?';
+
+  @override
+  String valuesKeptForGrams(String grams) {
+    return 'Die Werte wurden nicht geändert und gelten dann für $grams g';
+  }
+
+  @override
   String get nutritionValuesTotal => 'Nährwerte (gesamt)';
 
   @override

@@ -556,6 +556,18 @@ abstract class AppLocalizations {
   /// **'1 serving = … g'**
   String get servingGramsLabel;
 
+  /// No description provided for @valuesForGramsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How many g are these values for?'**
+  String get valuesForGramsLabel;
+
+  /// No description provided for @valuesKeptForGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'The values did not change; they will count as the values for {grams} g'**
+  String valuesKeptForGrams(String grams);
+
   /// No description provided for @nutritionValuesTotal.
   ///
   /// In en, this message translates to:

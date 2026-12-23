@@ -569,7 +569,19 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
 
             _buildQuantityField(),
             const SizedBox(height: 12),
-            ServingGramsField(controller: _quantityCtrl.serving),
+            if (_showsTotals)
+              ServingGramsField(controller: _quantityCtrl.serving)
+            else
+              ServingGramsField.perServing(
+                controller: _quantityCtrl.serving,
+                values: [
+                  _caloriesCtrl,
+                  _proteinCtrl,
+                  _carbsCtrl,
+                  _fatCtrl,
+                  for (final key in customNutrients) _getExtraCtrl(key),
+                ],
+              ),
             const SizedBox(height: 16),
 
             if (hasMacros || customNutrients.isNotEmpty) ...[

@@ -188,10 +188,10 @@ void main() {
     await app.open(t, const AddEditMealScreen());
     await tapText(t, 'g');
     expect(field(en.amountG), findsNothing);
-    await type(t, en.servingGramsLabel, '30');
+    await type(t, en.valuesForGramsLabel, '30');
     await tapText(t, 'g');
     expect(fieldText(t, en.amountG), '30');
-    await type(t, en.servingGramsLabel, '0');
+    await type(t, en.valuesForGramsLabel, '0');
     await type(t, en.mealName, 'X');
     await type(t, en.caloriesKcal, '1');
     for (final label in [en.proteinG, en.carbsG, en.fatG]) {
@@ -224,7 +224,7 @@ void main() {
     await app.open(t, const SavedFoodEditScreen());
     await type(t, en.mealName, 'Oats');
     await type(t, en.caloriesKcal, '120');
-    await type(t, en.servingGramsLabel, '30');
+    await type(t, en.valuesForGramsLabel, '30');
     await tapText(t, en.add);
     expect(app.library.savedFoods.single.servingGrams, 30);
 
@@ -270,6 +270,84 @@ void main() {
     expect(app.library.savedFoods.single.servingGrams, null);
   });
 
+  // ── What the values are for ───────────────────
+
+  testWidgets('forms per serving ask what the values are for', (t) async {
+    await app.nutrition.addMeal(_meal);
+    for (final (screen, open) in [
+      (const AddEditMealScreen(), null),
+      (const AddMealGroupScreen(), en.addItem),
+      (const RecipeEditScreen(), en.addIngredient),
+      (const SavedFoodEditScreen(), null),
+    ]) {
+      await app.open(t, screen);
+      if (open != null) await tapText(t, open);
+      expect(field(en.valuesForGramsLabel), findsOneWidget, reason: '$screen');
+      expect(field(en.servingGramsLabel), findsNothing, reason: '$screen');
+      // Nothing was known before, so there is nothing to warn about.
+      await type(t, en.valuesForGramsLabel, '30');
+      await type(t, en.valuesForGramsLabel, '50');
+      expect(find.text(en.valuesKeptForGrams('50')), findsNothing);
+      await t.pumpWidget(const SizedBox());
+    }
+    await app.open(t, AddEditMealScreen(meal: _meal));
+    expect(field(en.valuesForGramsLabel), findsNothing);
+    await type(t, en.servingGramsLabel, '50');
+    expect(find.text(en.valuesKeptForGrams('50')), findsNothing);
+  });
+
+  Future<void> expectWarning(WidgetTester t) async {
+    final warning = find.text(en.valuesKeptForGrams('30'));
+    expect(warning, findsNothing);
+    await type(t, en.valuesForGramsLabel, '30');
+    expect(warning, findsOneWidget);
+    expect(fieldText(t, en.caloriesKcal), '250');
+    expect(fieldText(t, en.proteinG), '10');
+    await type(t, en.valuesForGramsLabel, '');
+    expect(warning, findsNothing);
+    await type(t, en.valuesForGramsLabel, '100');
+    expect(find.text(en.valuesKeptForGrams('100')), findsNothing);
+    await type(t, en.valuesForGramsLabel, '30');
+    expect(warning, findsOneWidget);
+    // The user is adapting the values: "did not change" is no longer true.
+    await type(t, en.caloriesKcal, '75');
+    expect(warning, findsNothing);
+    await type(t, en.caloriesKcal, '250');
+    expect(warning, findsOneWidget);
+  }
+
+  testWidgets('a new meal warns that the values did not change', (t) async {
+    await app.library.addSavedFood(_food(100));
+    await app.open(t, const AddEditMealScreen());
+    await pick(t);
+    await expectWarning(t);
+    await back(t);
+    await app.open(t, const AddEditMealScreen()); // from the draft
+    expect(find.text(en.valuesKeptForGrams('30')), findsOneWidget);
+  });
+
+  testWidgets('a food in a group warns', (t) async {
+    await app.library.addSavedFood(_food(100));
+    await app.open(t, const AddMealGroupScreen());
+    await pick(t);
+    await expectWarning(t);
+  });
+
+  testWidgets('a recipe ingredient warns', (t) async {
+    await app.open(t, RecipeEditScreen(recipe: _recipe()));
+    await tapText(t, 'Oats');
+    await expectWarning(t);
+  });
+
+  testWidgets('a saved food warns', (t) async {
+    await app.library.addSavedFood(_food(100));
+    await app.open(
+      t,
+      SavedFoodEditScreen(food: app.library.savedFoods.single),
+    );
+    await expectWarning(t);
+  });
+
   // ── Barcode ───────────────────────────────────
 
   testWidgets('values per 100 g come with grams selected', (t) async {
@@ -277,7 +355,7 @@ void main() {
     await scan(t, {
       'nutriments': {'energy-kcal_100g': 250},
     });
-    expect(fieldText(t, en.servingGramsLabel), '100');
+    expect(fieldText(t, en.valuesForGramsLabel), '100');
     await type(t, en.amountG, '150');
     await tapText(t, en.add);
     expect(logged().calories, 375);
@@ -298,7 +376,7 @@ void main() {
         'serving_quantity': quantity,
         'serving_quantity_unit': ?unit,
       });
-      expect(fieldText(t, en.servingGramsLabel), expected);
+      expect(fieldText(t, en.valuesForGramsLabel), expected);
       expect(fieldText(t, en.quantityLabel), '1');
     });
   }

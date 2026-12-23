@@ -10,6 +10,7 @@ class DecimalField extends StatelessWidget {
     required this.label,
     this.emptyError,
     this.allowZero = true,
+    this.warning,
   });
 
   final TextEditingController controller;
@@ -19,6 +20,9 @@ class DecimalField extends StatelessWidget {
   final String? emptyError;
   final bool allowZero;
 
+  /// Shown below the field without stopping the form from being saved.
+  final String? warning;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -27,6 +31,9 @@ class DecimalField extends StatelessWidget {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: InputDecoration(
         labelText: label,
+        helperText: warning,
+        helperMaxLines: 3,
+        helperStyle: TextStyle(color: Theme.of(context).colorScheme.tertiary),
         border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,

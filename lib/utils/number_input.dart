@@ -57,6 +57,11 @@ class DecimalController extends TextEditingController {
     return _parse();
   }
 
+  /// The number the field was filled with, whatever has been typed since.
+  double? get filledWith => _original;
+
+  bool get isEdited => number != _original;
+
   /// The entered number, counting anything a form would reject as 0.
   double get numberOrZero => max(0, number ?? 0);
 

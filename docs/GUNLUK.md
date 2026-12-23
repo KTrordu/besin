@@ -10,6 +10,14 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: Porsiyon gramı etiketi
+
+- P10 telefonda denendi, sorun çıkmadı; main push edildi. GitHub'daki "Analyze and test" akışı geçti.
+- Değerlerin 1 porsiyon için girildiği formlarda alanın adı "Bu değerler kaç g için?" oldu. Toplam gösteren öğün düzenlemede "1 porsiyon = … g" kaldı.
+- Gramı bilinen bir besinde yalnızca bu alan değişirse altında "Değerler değişmedi, … g için geçerli sayılacak" yazıyor. Kaydı engellemiyor. Kalori ya da makrolardan biri de düzeltilince ya da gram eski haline dönünce uyarı kayboluyor.
+- Etiket yarım satıra sığmadığı için gruptaki besin ve tarif malzemesi formunda alan kendi satırına alındı.
+- Testler: `grams_test.dart` ekleri. `flutter analyze` temiz, 333 test geçti. Yerelde, push edilmedi.
+
 ## 2026-12-24: P10, gramla giriş
 
 - Miktar artık porsiyon ya da gram olarak girilebiliyor. Kayıtta miktar yine porsiyon çarpanı, yanında isteğe bağlı `servingGrams` var. Eski kayıtlar, yedekler ve taslaklar değişmeden açılıyor; yedek sürümü 2 kaldı.

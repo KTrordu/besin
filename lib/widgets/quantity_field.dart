@@ -131,14 +131,54 @@ class UnitSelector extends StatelessWidget {
 
 /// The optional weight of one serving.
 class ServingGramsField extends StatelessWidget {
-  const ServingGramsField({super.key, required this.controller});
+  /// For a form that shows the totals of a meal.
+  const ServingGramsField({super.key, required this.controller})
+    : values = null;
+
+  /// For a form whose [values] are for one serving. The weight says what they
+  /// are for, so changing the known one alone is probably a mistake.
+  const ServingGramsField.perServing({
+    super.key,
+    required this.controller,
+    required List<DecimalController> this.values,
+  });
 
   final DecimalController controller;
+  final List<DecimalController>? values;
+
+  /// The new weight, when the values still are the ones of the known weight.
+  double? get _keptFor {
+    final known = controller.filledWith;
+    final grams = controller.number;
+    if (known == null || known <= 0 || !controller.isEdited) return null;
+    if (grams == null || grams <= 0) return null;
+    return values!.any((value) => value.isEdited) ? null : grams;
+  }
 
   @override
-  Widget build(BuildContext context) => DecimalField(
-    controller: controller,
-    label: AppLocalizations.of(context)!.servingGramsLabel,
-    allowZero: false,
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final values = this.values;
+    if (values == null) {
+      return DecimalField(
+        controller: controller,
+        label: l10n.servingGramsLabel,
+        allowZero: false,
+      );
+    }
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller, ...values]),
+      builder: (_, _) {
+        final keptFor = _keptFor;
+        return DecimalField(
+          controller: controller,
+          label: l10n.valuesForGramsLabel,
+          allowZero: false,
+          warning: keptFor == null
+              ? null
+              : l10n.valuesKeptForGrams(formatNutrient(keptFor)),
+        );
+      },
+    );
+  }
 }

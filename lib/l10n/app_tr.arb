@@ -82,6 +82,15 @@
   "unitServing": "porsiyon",
   "amountG": "Miktar (g)",
   "servingGramsLabel": "1 porsiyon = … g",
+  "valuesForGramsLabel": "Bu değerler kaç g için?",
+  "valuesKeptForGrams": "Değerler değişmedi, {grams} g için geçerli sayılacak",
+  "@valuesKeptForGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "nutritionValuesTotal": "Besin Değerleri (toplam)",
   "valuesFollowAmount": "Miktar değişince aşağıdaki değerler de değişir",
   "mealTime": "Öğün Saati",

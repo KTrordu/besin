@@ -15,7 +15,7 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Durum yönetimi | `provider` (4 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (303 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (305 anahtar, altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -69,6 +69,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Kayıt anahtarları, yedek dosyası biçimi | `services/storage_service.dart` |
 | Sayı alanlarını okuma ve doldurma (virgül, yuvarlama) | `utils/number_input.dart` (`parseDecimal`, `formatQuantity`, `formatNutrient`, `formatMacro`, `DecimalController`) |
 | Porsiyon / gram miktar alanı ve birim seçimi | `widgets/quantity_field.dart`, `utils/number_input.dart` (`QuantityController`, `amountLabel`) |
+| "Bu değerler kaç g için?" alanı ve "değerler değişmedi" uyarısı | `widgets/quantity_field.dart` (`ServingGramsField.perServing`) |
 | Düzenlerken toplamların miktarla oranlanması | `utils/totals_scaler.dart` (`TotalsScaler`) |
 | Gece yarısı / öne gelince gün denetimi | `widgets/day_change_watcher.dart` |
 | Tarih seçici (ana ekran + antrenman) | `widgets/date_selector.dart` |

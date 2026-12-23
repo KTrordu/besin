@@ -237,7 +237,16 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
                   ).textTheme.titleSmall?.copyWith(color: cs.primary),
                 ),
                 const SizedBox(height: 8),
-                ServingGramsField(controller: _servingCtrl),
+                ServingGramsField.perServing(
+                  controller: _servingCtrl,
+                  values: [
+                    _caloriesCtrl,
+                    _proteinCtrl,
+                    _carbsCtrl,
+                    _fatCtrl,
+                    for (final key in customNutrients) _getExtraCtrl(key),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _caloriesCtrl,
