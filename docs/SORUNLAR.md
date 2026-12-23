@@ -26,7 +26,7 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-16 | Orta | Antrenman takibi kapalıyken Antrenman sekmesi duruyor | Çözüldü (2026-12-23, P6) |
 | B-17 | Orta | Barkod hataları yanlış mesaj gösteriyor | Çözüldü (2026-12-23, P5) |
 | B-18 | Orta | Bazı uyarılar açık pencerenin arkasında kalıyor | Çözüldü (2026-12-23, P5) |
-| B-19 | Düşük | Küçük hatalar | Açık |
+| B-19 | Düşük | Küçük hatalar | Çözüldü (2026-12-23, P7) |
 | B-20 | Düşük | Kod ve repo temizliği | Açık |
 | B-21 | Orta | Yedek yüklemeden önce alınan güvenlik kopyası uygulama içinden açılamıyor ve eski kopyalar birikiyor | Çözüldü (2026-12-23) |
 
@@ -109,6 +109,7 @@ Yedek yüklemeden önce alınan güvenlik kopyası (`besin_before_restore_*.json
 ## Düşük
 
 ### B-19 Küçük hatalar
+Hepsi çözüldü (2026-12-23, P7; barkod maddesi P2, açılış hata ekranı P4).
 - Kalori grafiğinin üst sınırı hedefin 1,3 katı; daha yüksek günler taşar (`stats_screen.dart:275-279`).
 - Alfabetik kategori sıralaması Türkçe değil; ç, ş, ö, ü ile başlayanlar z'den sonra gelir.
 - CSV'de özel besin öğeleri yok; dosyada BOM olmadığı için Excel Türkçe harfleri bozabilir.

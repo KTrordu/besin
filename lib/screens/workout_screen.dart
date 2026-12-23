@@ -7,9 +7,6 @@ import '../utils/number_input.dart';
 import '../widgets/date_selector.dart';
 import 'exercise_stats_screen.dart';
 
-String _formatNum(double v) =>
-    v.toStringAsFixed(1).replaceAll(RegExp(r'\.?0+$'), '');
-
 /// Workout tab: per-day exercise log (sets × reps × weight) with free-text
 /// exercise names suggested from history.
 class WorkoutScreen extends StatelessWidget {
@@ -27,6 +24,29 @@ class WorkoutScreen extends StatelessWidget {
     );
     if (entry == null) return;
     await provider.addEntry(entry, day: day);
+  }
+
+  Future<void> _removeSaved(BuildContext context, SavedExercise saved) async {
+    final l10n = AppLocalizations.of(context)!;
+    final provider = context.read<WorkoutProvider>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteExercise),
+        content: Text(l10n.deleteSavedExerciseConfirm(saved.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await provider.deleteSavedExercise(saved.id);
   }
 
   @override
@@ -57,7 +77,7 @@ class WorkoutScreen extends StatelessWidget {
                 child: _SavedExercisesBar(
                   exercises: provider.savedExercises,
                   onTap: provider.addEntryFromSaved,
-                  onRemove: provider.deleteSavedExercise,
+                  onRemove: (exercise) => _removeSaved(context, exercise),
                 ),
               ),
             ),
@@ -127,7 +147,7 @@ class _SavedExercisesBar extends StatelessWidget {
 
   final List<SavedExercise> exercises;
   final void Function(SavedExercise) onTap;
-  final void Function(String id) onRemove;
+  final void Function(SavedExercise) onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +187,7 @@ class _SavedExercisesBar extends StatelessWidget {
               final ex = exercises[index];
               return GestureDetector(
                 onTap: () => onTap(ex),
-                onLongPress: () => onRemove(ex.id),
+                onLongPress: () => onRemove(ex),
                 child: Container(
                   width: 124,
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -194,7 +214,7 @@ class _SavedExercisesBar extends StatelessWidget {
                         ex.sets.isEmpty
                             ? '—'
                             : '${l10n.setsCount(ex.sets.length)}'
-                                '${ex.sets.any((s) => s.weightKg > 0) ? ' · ${_formatNum(ex.sets.map((s) => s.weightKg).reduce((a, b) => a > b ? a : b))} kg' : ''}',
+                                '${ex.sets.any((s) => s.weightKg > 0) ? ' · ${formatNutrient(ex.sets.map((s) => s.weightKg).reduce((a, b) => a > b ? a : b))} kg' : ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style:
@@ -354,7 +374,7 @@ class _ExerciseCard extends StatelessWidget {
                     child: Text(
                       l10n.setSummary(
                         entry.sets[i].reps,
-                        _formatNum(entry.sets[i].weightKg),
+                        formatNutrient(entry.sets[i].weightKg),
                       ),
                     ),
                   ),

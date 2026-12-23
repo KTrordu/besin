@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -273,11 +274,12 @@ class _CalorieBarChart extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
 
     // D-9: guard against zero maxY when all goal values are 0
-    final rawMax = logs.fold<double>(
+    final highest = logs.fold<double>(
       0,
-      (m, l) => l.goals.calories > m ? l.goals.calories : m,
+      (m, l) => max(m, max(l.goals.calories * 1.3, l.totalCalories * 1.1)),
     );
-    final maxY = rawMax < 1 ? 500.0 : rawMax * 1.3;
+    final maxY = highest < 1 ? 500.0 : highest;
+    final gridStep = maxY > 5000 ? 1000.0 : 500.0;
 
     final groups = logs.asMap().entries.map((e) {
       final log = e.value;
@@ -319,7 +321,7 @@ class _CalorieBarChart extends StatelessWidget {
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                horizontalInterval: 500,
+                horizontalInterval: gridStep,
                 getDrawingHorizontalLine: (v) =>
                     FlLine(color: cs.outlineVariant, strokeWidth: 0.5),
               ),
@@ -335,7 +337,7 @@ class _CalorieBarChart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 42,
-                    interval: 500,
+                    interval: gridStep,
                     getTitlesWidget: (v, _) => Text(
                       v.toInt().toString(),
                       style: TextStyle(

@@ -947,4 +947,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String restoreCopyConfirm(String date) {
     return 'Verileriniz $date tarihli kopyaya dönecek. Önce mevcut verilerin güvenlik kopyası alınır.';
   }
+
+  @override
+  String get csvShareSubject => 'Besin verilerim';
+
+  @override
+  String deleteSavedExerciseConfirm(String name) {
+    return '“$name” kayıtlı egzersizlerden kaldırılacak. Antrenman kayıtları silinmez.';
+  }
 }

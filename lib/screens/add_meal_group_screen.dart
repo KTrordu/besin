@@ -11,6 +11,7 @@ import '../services/open_food_facts_service.dart';
 import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
+import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 import '../widgets/scan_info_banner.dart';
 
@@ -39,7 +40,8 @@ class AddMealGroupScreen extends StatefulWidget {
   State<AddMealGroupScreen> createState() => _AddMealGroupScreenState();
 }
 
-class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
+class _AddMealGroupScreenState extends State<AddMealGroupScreen>
+    with SaveOnce {
   late final TextEditingController _nameCtrl;
   late MealType _selectedType;
   late TimeOfDay _mealTime;
@@ -155,7 +157,10 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> {
       return;
     }
     if (_items.isEmpty) return;
+    await saveOnce(() => _saveMeal(name));
+  }
 
+  Future<void> _saveMeal(String name) async {
     final provider = context.read<NutritionProvider>();
     final meal = Meal.fromItems(
       id: widget.meal?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),

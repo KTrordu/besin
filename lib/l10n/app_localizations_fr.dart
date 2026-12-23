@@ -956,4 +956,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String restoreCopyConfirm(String date) {
     return 'Vos données reviendront à la copie du $date. Une copie de sécurité des données actuelles est créée avant.';
   }
+
+  @override
+  String get csvShareSubject => 'Mes données Besin';
+
+  @override
+  String deleteSavedExerciseConfirm(String name) {
+    return '« $name » sera retiré de vos exercices enregistrés. Les entraînements notés sont conservés.';
+  }
 }

@@ -955,4 +955,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String restoreCopyConfirm(String date) {
     return 'Tus datos volverán a la copia del $date. Antes se crea una copia de emergencia de los datos actuales.';
   }
+
+  @override
+  String get csvShareSubject => 'Mis datos de Besin';
+
+  @override
+  String deleteSavedExerciseConfirm(String name) {
+    return '“$name” se quitará de tus ejercicios guardados. Los entrenamientos registrados se conservan.';
+  }
 }

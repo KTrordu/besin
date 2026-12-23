@@ -317,5 +317,14 @@
         "type": "String"
       }
     }
+  },
+  "csvShareSubject": "Meine Besin-Daten",
+  "deleteSavedExerciseConfirm": "„{name}“ wird aus den gespeicherten Übungen entfernt. Eingetragene Trainings bleiben erhalten.",
+  "@deleteSavedExerciseConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

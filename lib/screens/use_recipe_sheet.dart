@@ -6,6 +6,7 @@ import '../models/meal.dart';
 import '../models/recipe.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/save_once.dart';
 
 String _formatNum(double v) =>
     v.toStringAsFixed(1).replaceAll(RegExp(r'\.?0+$'), '');
@@ -31,7 +32,7 @@ class UseRecipeSheet extends StatefulWidget {
   State<UseRecipeSheet> createState() => _UseRecipeSheetState();
 }
 
-class _UseRecipeSheetState extends State<UseRecipeSheet> {
+class _UseRecipeSheetState extends State<UseRecipeSheet> with SaveOnce {
   late final List<DecimalController> _qtyCtrls;
   MealType _selectedType = MealType.breakfast;
   TimeOfDay _mealTime = TimeOfDay.now();
@@ -296,7 +297,9 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> {
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: _totalCalories <= 0 || _hasQtyError ? null : _log,
+                onPressed: _totalCalories <= 0 || _hasQtyError
+                    ? null
+                    : () => saveOnce(_log),
                 icon: const Icon(Icons.add),
                 label: Text(l10n.logRecipe),
                 style: FilledButton.styleFrom(

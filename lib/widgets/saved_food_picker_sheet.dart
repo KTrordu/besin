@@ -69,6 +69,7 @@ class _SavedFoodPickerSheetState extends State<SavedFoodPickerSheet> {
                   ? _CategoryList(
                       categories: lib.sortedCategories(
                         (category) => category.displayName(l10n),
+                        languageCode: l10n.localeName,
                       ),
                       generalCount: lib.foodsInCategory(null).length,
                       onGeneralTap: () => setState(() => _showGeneral = true),

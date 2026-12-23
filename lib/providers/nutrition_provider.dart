@@ -6,6 +6,7 @@ import '../models/meal.dart';
 import '../models/streak.dart';
 import '../models/weight_log.dart';
 import '../services/storage_service.dart';
+import '../utils/days.dart';
 
 class NutritionProvider extends ChangeNotifier {
   final StorageService _storage;
@@ -65,11 +66,11 @@ class NutritionProvider extends ChangeNotifier {
   }
 
   DailyLog get currentDailyLog =>
-      _dailyLogs[_dateKey(_selectedDate)] ??
+      _dailyLogs[dateKey(_selectedDate)] ??
       DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
 
   bool get todayGoalsMet {
-    final todayKey = _dateKey(_today());
+    final todayKey = dateKey(_today());
     final log = _dailyLogs[todayKey];
     return log != null && _isDaySuccessful(log);
   }
@@ -80,9 +81,6 @@ class NutritionProvider extends ChangeNotifier {
     final now = _clock();
     return DateTime(now.year, now.month, now.day);
   }
-
-  String _dateKey(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   Future<void> init() async {
     await _storage.ensureInitialized();
@@ -132,7 +130,7 @@ class NutritionProvider extends ChangeNotifier {
 
   Future<void> addMeal(Meal meal, {DateTime? day}) async {
     final date = day ?? _selectedDate;
-    final key = _dateKey(date);
+    final key = dateKey(date);
     final log = _dailyLogs[key] ??
         DailyLog(date: date, meals: const [], goals: _defaultGoals);
     _dailyLogs[key] = log.copyWith(meals: [...log.meals, meal]);
@@ -142,7 +140,7 @@ class NutritionProvider extends ChangeNotifier {
   }
 
   Future<void> updateMeal(Meal updated, {DateTime? day}) async {
-    final key = _dateKey(day ?? _selectedDate);
+    final key = dateKey(day ?? _selectedDate);
     final log = _dailyLogs[key];
     if (log == null) return;
     _dailyLogs[key] = log.copyWith(
@@ -154,7 +152,7 @@ class NutritionProvider extends ChangeNotifier {
   }
 
   Future<void> deleteMeal(String mealId, {DateTime? day}) async {
-    final key = _dateKey(day ?? _selectedDate);
+    final key = dateKey(day ?? _selectedDate);
     final log = _dailyLogs[key];
     if (log == null) return;
     _dailyLogs[key] =
@@ -171,7 +169,7 @@ class NutritionProvider extends ChangeNotifier {
   Future<void> updateDefaultGoals(DailyGoals goals) async {
     _defaultGoals = goals;
     await _storage.saveDefaultGoals(goals);
-    final todayKey = _dateKey(_today());
+    final todayKey = dateKey(_today());
     final affected = _dailyLogs.keys
         .where((key) => key.compareTo(todayKey) >= 0)
         .toList();
@@ -290,10 +288,10 @@ class NutritionProvider extends ChangeNotifier {
     DateTime? replacing,
   }) async {
     final date = DateTime(day.year, day.month, day.day);
-    final replaced = {_dateKey(date), if (replacing != null) _dateKey(replacing)};
+    final replaced = {dateKey(date), if (replacing != null) dateKey(replacing)};
     _weightLogs = [
       for (final w in _weightLogs)
-        if (!replaced.contains(_dateKey(w.date))) w,
+        if (!replaced.contains(dateKey(w.date))) w,
       WeightLog(date: date, weightKg: weightKg),
     ]..sort((a, b) => a.date.compareTo(b.date));
     await _storage.saveWeightLogs(_weightLogs);
@@ -301,8 +299,8 @@ class NutritionProvider extends ChangeNotifier {
   }
 
   Future<void> deleteWeight(DateTime day) async {
-    final key = _dateKey(day);
-    _weightLogs = _weightLogs.where((w) => _dateKey(w.date) != key).toList();
+    final key = dateKey(day);
+    _weightLogs = _weightLogs.where((w) => dateKey(w.date) != key).toList();
     await _storage.saveWeightLogs(_weightLogs);
     notifyListeners();
   }
@@ -310,7 +308,7 @@ class NutritionProvider extends ChangeNotifier {
   // ── Workout type ──────────────────────────────
 
   Future<void> updateWorkoutType(WorkoutType type) async {
-    final key = _dateKey(_selectedDate);
+    final key = dateKey(_selectedDate);
     final log = _dailyLogs[key] ??
         DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
     _dailyLogs[key] = log.copyWith(workoutType: type);
@@ -319,7 +317,7 @@ class NutritionProvider extends ChangeNotifier {
   }
 
   Future<void> addWater(int ml) async {
-    final key = _dateKey(_selectedDate);
+    final key = dateKey(_selectedDate);
     final log = _dailyLogs[key] ??
         DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
     final newIntake = (log.waterIntake + ml).clamp(0, 10000);
@@ -329,7 +327,7 @@ class NutritionProvider extends ChangeNotifier {
   }
 
   Future<void> updateCheatDay(bool isCheat) async {
-    final key = _dateKey(_selectedDate);
+    final key = dateKey(_selectedDate);
     final log = _dailyLogs[key] ??
         DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
     _dailyLogs[key] = log.copyWith(isCheatDay: isCheat);
@@ -355,8 +353,8 @@ class NutritionProvider extends ChangeNotifier {
   List<DailyLog> getRecentLogs(int days) {
     final now = _today();
     return List.generate(days, (i) {
-      final date = now.subtract(Duration(days: days - 1 - i));
-      return _dailyLogs[_dateKey(date)] ??
+      final date = addDays(now, i - days + 1);
+      return _dailyLogs[dateKey(date)] ??
           DailyLog(date: date, meals: const [], goals: _defaultGoals);
     });
   }
@@ -392,18 +390,18 @@ class NutritionProvider extends ChangeNotifier {
 
     // Today is "in progress": count it only if it's already successful.
     // A pending/empty today must never break a streak built on prior days.
-    final todayLog = _dailyLogs[_dateKey(today)];
+    final todayLog = _dailyLogs[dateKey(today)];
     if (todayLog != null && _isDaySuccessful(todayLog)) {
       streak = 1;
     }
 
     // Scan consecutive successful days backwards starting from yesterday.
-    var checkDate = today.subtract(const Duration(days: 1));
+    var checkDate = addDays(today, -1);
     for (int i = 0; i < 365; i++) {
-      final log = _dailyLogs[_dateKey(checkDate)];
+      final log = _dailyLogs[dateKey(checkDate)];
       if (log == null || !_isDaySuccessful(log)) break;
       streak++;
-      checkDate = checkDate.subtract(const Duration(days: 1));
+      checkDate = addDays(checkDate, -1);
     }
 
     _streakData = StreakData(

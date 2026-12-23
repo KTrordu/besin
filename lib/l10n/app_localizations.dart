@@ -1803,6 +1803,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data will go back to the copy from {date}. A safety copy of the current data is made first.'**
   String restoreCopyConfirm(String date);
+
+  /// No description provided for @csvShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'My Besin data'**
+  String get csvShareSubject;
+
+  /// No description provided for @deleteSavedExerciseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed from your saved exercises. Logged workouts stay.'**
+  String deleteSavedExerciseConfirm(String name);
 }
 
 class _AppLocalizationsDelegate

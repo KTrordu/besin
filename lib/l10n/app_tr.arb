@@ -317,5 +317,14 @@
         "type": "String"
       }
     }
+  },
+  "csvShareSubject": "Besin verilerim",
+  "deleteSavedExerciseConfirm": "“{name}” kayıtlı egzersizlerden kaldırılacak. Antrenman kayıtları silinmez.",
+  "@deleteSavedExerciseConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

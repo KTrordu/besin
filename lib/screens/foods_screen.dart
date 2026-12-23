@@ -105,6 +105,7 @@ class _FavoritesTab extends StatelessWidget {
     final lib = context.watch<FoodLibraryProvider>();
     final categories = lib.sortedCategories(
       (category) => category.displayName(l10n),
+      languageCode: l10n.localeName,
     );
     final generalFoods = lib.foodsInCategory(null);
 
@@ -249,7 +250,10 @@ class _CategoryOrderSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final ids = await _chooseOrder(
       context,
-      lib.sortedCategories((category) => category.displayName(l10n)),
+      lib.sortedCategories(
+        (category) => category.displayName(l10n),
+        languageCode: l10n.localeName,
+      ),
     );
     if (ids != null && context.mounted) await lib.reorderCategories(ids);
   }
@@ -265,7 +269,10 @@ class _CategoryOrderSheet extends StatelessWidget {
     final lib = context.read<FoodLibraryProvider>();
     final ids = await _chooseOrder(
       context,
-      lib.sortedCategories((category) => category.displayName(l10n)),
+      lib.sortedCategories(
+        (category) => category.displayName(l10n),
+        languageCode: l10n.localeName,
+      ),
     );
     if (ids != null && context.mounted) {
       await lib.addCategorySortPreset(name, ids);

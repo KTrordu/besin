@@ -5,6 +5,7 @@ import '../models/recipe.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 
 /// Create or edit a recipe: a named list of ingredients (snapshots of saved
@@ -18,7 +19,7 @@ class RecipeEditScreen extends StatefulWidget {
   State<RecipeEditScreen> createState() => _RecipeEditScreenState();
 }
 
-class _RecipeEditScreenState extends State<RecipeEditScreen> {
+class _RecipeEditScreenState extends State<RecipeEditScreen> with SaveOnce {
   late final TextEditingController _nameCtrl;
   late List<RecipeIngredient> _ingredients;
 
@@ -90,7 +91,10 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> {
       return;
     }
     if (_ingredients.isEmpty) return;
+    await saveOnce(() => _saveRecipe(name));
+  }
 
+  Future<void> _saveRecipe(String name) async {
     final lib = context.read<FoodLibraryProvider>();
     final recipe = Recipe(
       id: widget.recipe?.id ?? 'rcp_${DateTime.now().millisecondsSinceEpoch}',

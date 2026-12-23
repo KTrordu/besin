@@ -4,6 +4,7 @@ import '../models/food_category_sort_preset.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
 import '../services/storage_service.dart';
+import '../utils/name_order.dart';
 
 /// Owns the food library: saved foods, their categories and recipes.
 /// Persisted separately from the daily nutrition state so library edits
@@ -36,17 +37,16 @@ class FoodLibraryProvider extends ChangeNotifier {
   }
 
   List<FoodCategory> sortedCategories(
-    String Function(FoodCategory category) displayName,
-  ) {
+    String Function(FoodCategory category) displayName, {
+    String languageCode = 'en',
+  }) {
     final sorted = [..._categories];
     switch (_categorySortSelection.mode) {
       case FoodCategorySortMode.manual:
         sorted.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
       case FoodCategorySortMode.alphabetical:
         sorted.sort(
-          (a, b) => displayName(
-            a,
-          ).toLowerCase().compareTo(displayName(b).toLowerCase()),
+          (a, b) => compareNames(displayName(a), displayName(b), languageCode),
         );
       case FoodCategorySortMode.newest:
         sorted.sort((a, b) => b.createdAtMillis.compareTo(a.createdAtMillis));

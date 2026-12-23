@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/exercise_log.dart';
 import '../services/storage_service.dart';
+import '../utils/days.dart';
 
 /// Owns per-day exercise logs (sets/reps/weights) — orthogonal to the
 /// nutrition state, persisted under its own key.
@@ -33,9 +34,6 @@ class WorkoutProvider extends ChangeNotifier {
     return DateTime(now.year, now.month, now.day);
   }
 
-  String _dateKey(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
   Future<void> init() async {
     await _storage.ensureInitialized();
     // Own growable copies — never mutate collections handed out by storage.
@@ -63,10 +61,10 @@ class WorkoutProvider extends ChangeNotifier {
   }
 
   List<ExerciseEntry> get currentEntries =>
-      List.unmodifiable(_logs[_dateKey(_selectedDate)] ?? const []);
+      List.unmodifiable(_logs[dateKey(_selectedDate)] ?? const []);
 
   List<ExerciseEntry> entriesFor(DateTime date) =>
-      List.unmodifiable(_logs[_dateKey(date)] ?? const []);
+      List.unmodifiable(_logs[dateKey(date)] ?? const []);
 
   /// Distinct exercise names across all days, case-insensitively deduped,
   /// most recently used first. Feeds the add-exercise autocomplete.
@@ -149,14 +147,14 @@ class WorkoutProvider extends ChangeNotifier {
   // can move on at midnight while they are still open.
 
   Future<void> addEntry(ExerciseEntry entry, {DateTime? day}) async {
-    final key = _dateKey(day ?? _selectedDate);
+    final key = dateKey(day ?? _selectedDate);
     _logs.putIfAbsent(key, () => []).add(entry);
     await _storage.saveExerciseLogs(_logs);
     notifyListeners();
   }
 
   Future<void> updateEntry(ExerciseEntry entry, {DateTime? day}) async {
-    final key = _dateKey(day ?? _selectedDate);
+    final key = dateKey(day ?? _selectedDate);
     final list = _logs[key];
     if (list == null) return;
     final idx = list.indexWhere((e) => e.id == entry.id);
@@ -167,7 +165,7 @@ class WorkoutProvider extends ChangeNotifier {
   }
 
   Future<void> deleteEntry(String entryId, {DateTime? day}) async {
-    final key = _dateKey(day ?? _selectedDate);
+    final key = dateKey(day ?? _selectedDate);
     final list = _logs[key];
     if (list == null) return;
     list.removeWhere((e) => e.id == entryId);
@@ -177,7 +175,7 @@ class WorkoutProvider extends ChangeNotifier {
   }
 
   Future<void> addSet(String entryId, ExerciseSet set, {DateTime? day}) async {
-    final key = _dateKey(day ?? _selectedDate);
+    final key = dateKey(day ?? _selectedDate);
     final list = _logs[key];
     if (list == null) return;
     final idx = list.indexWhere((e) => e.id == entryId);
@@ -188,7 +186,7 @@ class WorkoutProvider extends ChangeNotifier {
   }
 
   Future<void> removeSet(String entryId, int setIndex, {DateTime? day}) async {
-    final key = _dateKey(day ?? _selectedDate);
+    final key = dateKey(day ?? _selectedDate);
     final list = _logs[key];
     if (list == null) return;
     final idx = list.indexWhere((e) => e.id == entryId);

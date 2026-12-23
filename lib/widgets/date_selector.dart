@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/days.dart';
 
 // Shared previous/next day selector card, used by the dashboard and the
 // workout screen.
@@ -24,8 +25,7 @@ class DateSelector extends StatelessWidget {
           children: [
             IconButton(
               icon: const Icon(Icons.chevron_left),
-              onPressed: () =>
-                  onChanged(date.subtract(const Duration(days: 1))),
+              onPressed: () => onChanged(addDays(date, -1)),
             ),
             Expanded(
               child: GestureDetector(
@@ -59,7 +59,7 @@ class DateSelector extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.chevron_right),
-              onPressed: () => onChanged(date.add(const Duration(days: 1))),
+              onPressed: () => onChanged(addDays(date, 1)),
             ),
           ],
         ),

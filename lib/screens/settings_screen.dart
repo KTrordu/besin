@@ -6,13 +6,13 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
-import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
 import '../models/daily_log.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../providers/restore_backup.dart';
 import '../providers/workout_provider.dart';
+import '../services/csv_export.dart';
 import '../services/storage_service.dart'
     show BackupTooNewException, SafetyCopy;
 import '../theme/app_colors.dart';
@@ -98,64 +98,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  static String _csvEscape(String value) {
-    if (value.contains(',') || value.contains('"') || value.contains('\n')) {
-      return '"${value.replaceAll('"', '""')}"';
-    }
-    return value;
-  }
-
   Future<void> _exportCsv() async {
     setState(() => _isExporting = true);
     try {
       final provider = context.read<NutritionProvider>();
       final l10n = AppLocalizations.of(context)!;
-      final logs = provider.allDailyLogs;
-      final dateFmt = DateFormat('yyyy-MM-dd');
-
-      final buf = StringBuffer();
-      buf.writeln(
-        '${l10n.csvDate},${l10n.csvWorkout},${l10n.csvCheatDay},${l10n.csvWaterMl},'
-        '${l10n.csvTotalCalories},${l10n.csvTotalProtein},${l10n.csvTotalCarbs},${l10n.csvTotalFat},'
-        '${l10n.csvMealCategory},${l10n.csvMealName},${l10n.calories},${l10n.proteinG},${l10n.carbsG},${l10n.fatG},${l10n.barcode}',
-      );
-
-      for (final log in logs) {
-        final date = dateFmt.format(log.date);
-        final workout = _csvEscape(log.workoutType.l10nName(l10n));
-        final cheat = log.isCheatDay ? l10n.csvYes : l10n.csvNo;
-        final water = log.waterIntake.toString();
-        final totCal = log.totalCalories.toStringAsFixed(0);
-        final totPro = log.totalProtein.toStringAsFixed(1);
-        final totCarb = log.totalCarbs.toStringAsFixed(1);
-        final totFat = log.totalFat.toStringAsFixed(1);
-
-        if (log.meals.isEmpty) {
-          buf.writeln('$date,$workout,$cheat,$water,$totCal,$totPro,$totCarb,$totFat,,,,,,');
-        } else {
-          for (final meal in log.meals) {
-            buf.writeln(
-              '$date,$workout,$cheat,$water,$totCal,$totPro,$totCarb,$totFat,'
-              '${_csvEscape(meal.mealType.l10nName(l10n))},'
-              '${_csvEscape(meal.name)},'
-              '${meal.calories.toStringAsFixed(0)},'
-              '${meal.protein.toStringAsFixed(1)},'
-              '${meal.carbs.toStringAsFixed(1)},'
-              '${meal.fat.toStringAsFixed(1)},'
-              '${meal.barcode ?? ''}',
-            );
-          }
-        }
-      }
+      final csv = buildCsv(provider.allDailyLogs, l10n);
 
       final dir = await getTemporaryDirectory();
       final stamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
       final file = File('${dir.path}/besin_export_$stamp.csv');
-      await file.writeAsString(buf.toString(), encoding: utf8);
+      await file.writeAsString(csv);
 
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'text/csv')],
-        subject: 'Besin Verilerim',
+        subject: l10n.csvShareSubject,
       );
     } catch (e) {
       if (mounted) {

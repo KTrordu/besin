@@ -502,5 +502,14 @@
         "type": "String"
       }
     }
+  },
+  "csvShareSubject": "My Besin data",
+  "deleteSavedExerciseConfirm": "“{name}” will be removed from your saved exercises. Logged workouts stay.",
+  "@deleteSavedExerciseConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -11,6 +11,7 @@ import '../services/open_food_facts_service.dart';
 import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
+import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 import '../widgets/scan_info_banner.dart';
 
@@ -23,7 +24,8 @@ class AddEditMealScreen extends StatefulWidget {
   State<AddEditMealScreen> createState() => _AddEditMealScreenState();
 }
 
-class _AddEditMealScreenState extends State<AddEditMealScreen> {
+class _AddEditMealScreenState extends State<AddEditMealScreen>
+    with SaveOnce {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameCtrl;
@@ -219,6 +221,10 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    await saveOnce(_saveMeal);
+  }
+
+  Future<void> _saveMeal() async {
     final provider = context.read<NutritionProvider>();
 
     // Macros with tracking off have no field, but their controller still holds
@@ -283,6 +289,10 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> {
 
   Future<void> _saveToFavoritesOnly() async {
     if (!_formKey.currentState!.validate()) return;
+    await saveOnce(_saveFavorite);
+  }
+
+  Future<void> _saveFavorite() async {
     final l10n = _l10n;
     final provider = context.read<NutritionProvider>();
     final extraNutrients = _collectExtraNutrients(provider.customNutrients);

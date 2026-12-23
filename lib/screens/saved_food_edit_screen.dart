@@ -6,6 +6,7 @@ import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/save_once.dart';
 
 /// Create or edit a library food ("Besinlerim" item) without logging it to
 /// a day: name, nutrition per serving, optional category.
@@ -19,7 +20,8 @@ class SavedFoodEditScreen extends StatefulWidget {
   State<SavedFoodEditScreen> createState() => _SavedFoodEditScreenState();
 }
 
-class _SavedFoodEditScreenState extends State<SavedFoodEditScreen> {
+class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
+    with SaveOnce {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameCtrl;
   late final DecimalController _caloriesCtrl;
@@ -67,6 +69,10 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    await saveOnce(_saveFood);
+  }
+
+  Future<void> _saveFood() async {
     final nutrition = context.read<NutritionProvider>();
     // Nutrients without a field (removed from settings) keep their value.
     final extras = Map.of(_extraNutrients)
@@ -154,6 +160,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen> {
                   ),
                   for (final c in lib.sortedCategories(
                     (category) => category.displayName(l10n),
+                    languageCode: l10n.localeName,
                   ))
                     DropdownMenuItem<String?>(
                       value: c.id,

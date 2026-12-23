@@ -4,9 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/workout_provider.dart';
-
-String _formatNum(double v) =>
-    v.toStringAsFixed(1).replaceAll(RegExp(r'\.?0+$'), '');
+import '../utils/number_input.dart';
 
 /// Per-exercise progression: max weight and total volume per session as line
 /// charts, plus the raw session history.
@@ -117,7 +115,7 @@ class _ExerciseStatsScreenState extends State<ExerciseStatsScreen> {
                   subtitle: Text(
                     [
                       for (final s in h.$2.sets)
-                        l10n.setSummary(s.reps, _formatNum(s.weightKg)),
+                        l10n.setSummary(s.reps, formatNutrient(s.weightKg)),
                     ].join('  ·  '),
                   ),
                 ),
@@ -223,7 +221,7 @@ class _ChartCard extends StatelessWidget {
                         showTitles: true,
                         reservedSize: 52,
                         getTitlesWidget: (v, _) => Text(
-                          '${_formatNum(v)} $unit',
+                          '${formatNutrient(v)} $unit',
                           style: TextStyle(
                             fontSize: scaler.scale(9),
                             color: cs.onSurfaceVariant,
@@ -262,7 +260,7 @@ class _ChartCard extends StatelessWidget {
                       getTooltipItems: (spots) => spots
                           .map(
                             (s) => LineTooltipItem(
-                              '${_formatNum(s.y)} $unit',
+                              '${formatNutrient(s.y)} $unit',
                               TextStyle(
                                 color: cs.onSurface,
                                 fontWeight: FontWeight.bold,
