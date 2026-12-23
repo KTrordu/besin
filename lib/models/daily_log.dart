@@ -19,30 +19,8 @@ enum WorkoutType {
   fullBody,
 }
 
-extension WorkoutTypeExtension on WorkoutType {
-  String get displayName {
-    switch (this) {
-      case WorkoutType.push:
-        return 'Push';
-      case WorkoutType.pull:
-        return 'Pull';
-      case WorkoutType.legs:
-        return 'Legs';
-      case WorkoutType.rest:
-        return 'Dinlenme';
-      case WorkoutType.none:
-        return 'Belirtilmedi';
-      case WorkoutType.light:
-        return 'Hafif Egzersiz';
-      case WorkoutType.upperBody:
-        return 'Upper Body';
-      case WorkoutType.lowerBody:
-        return 'Lower Body';
-      case WorkoutType.fullBody:
-        return 'Full Body';
-    }
-  }
-}
+/// Daily water goal, the same for every day.
+const waterGoalMl = 2000;
 
 // ──────────────────────────────────────────────────
 // DailyGoals

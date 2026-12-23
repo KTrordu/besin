@@ -1071,7 +1071,6 @@ class _WaterStatsCard extends StatelessWidget {
 
   final List<DailyLog> logs;
 
-  static const _goalMl = 2000;
   static const _waterBlue = kWaterColor;
 
   @override
@@ -1083,7 +1082,7 @@ class _WaterStatsCard extends StatelessWidget {
         ? 0.0
         : daysWithData.fold(0.0, (s, l) => s + l.waterIntake) /
               daysWithData.length;
-    final daysMetGoal = logs.where((l) => l.waterIntake >= _goalMl).length;
+    final daysMetGoal = logs.where((l) => l.waterIntake >= waterGoalMl).length;
 
     return Card(
       child: Padding(

@@ -430,12 +430,6 @@ abstract class AppLocalizations {
   /// **'Edit Meal'**
   String get editMeal;
 
-  /// No description provided for @favoriteMeals.
-  ///
-  /// In en, this message translates to:
-  /// **'Favorite Meals'**
-  String get favoriteMeals;
-
   /// No description provided for @longPressRemove.
   ///
   /// In en, this message translates to:

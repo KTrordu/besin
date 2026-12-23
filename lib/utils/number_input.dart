@@ -13,6 +13,9 @@ String formatQuantity(double value) => _trimmed(value, 3);
 /// Nutrition, goal or weight value: up to 2 decimals. 72.50 → "72.5"
 String formatNutrient(double value) => _trimmed(value, 2);
 
+/// Macro shown in a list or total: 1 decimal. 12.34 → "12.3"
+String formatMacro(double value) => _trimmed(value, 1);
+
 String _trimmed(double value, int decimals) =>
     value.toStringAsFixed(decimals).replaceFirst(RegExp(r'\.?0+$'), '');
 

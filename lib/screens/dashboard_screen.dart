@@ -848,7 +848,6 @@ class _WaterTrackerCard extends StatelessWidget {
 
   final NutritionProvider provider;
 
-  static const _goalMl = 2000;
   static const _stepMl = 250;
   static const _waterBlue = kWaterColor;
 
@@ -856,7 +855,7 @@ class _WaterTrackerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final intake = provider.currentDailyLog.waterIntake;
-    final progress = (intake / _goalMl).clamp(0.0, 1.0);
+    final progress = (intake / waterGoalMl).clamp(0.0, 1.0);
     final cs = Theme.of(context).colorScheme;
 
     return Card(
@@ -880,7 +879,7 @@ class _WaterTrackerCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$intake / $_goalMl ml',
+                  '$intake / $waterGoalMl ml',
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -904,7 +903,7 @@ class _WaterTrackerCard extends StatelessWidget {
                 Text(
                   progress >= 1.0
                       ? l10n.waterGoalReached
-                      : l10n.waterRemaining(_goalMl - intake),
+                      : l10n.waterRemaining(waterGoalMl - intake),
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),

@@ -191,9 +191,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get editMeal => 'Öğünü Düzenle';
 
   @override
-  String get favoriteMeals => 'Favori Öğünler';
-
-  @override
   String get longPressRemove => '(uzun bas: kaldır)';
 
   @override

@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-22. Temel alınan durum: `main` @ `89c1e85f` + commit edilmemiş AI değişiklikleri.
+Son güncelleme: 2026-12-23 (P7 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -15,7 +15,7 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Durum yönetimi | `provider` (3 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (270 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (284 anahtar, altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -53,6 +53,8 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | CSV içeriği | `services/csv_export.dart` |
 | Gün anahtarı ve gün hesabı | `utils/days.dart` (`dateKey`, `addDays`; `Duration(days:)` kullanma) |
 | Alfabetik sıralama (Türkçe harfler) | `utils/name_order.dart` |
+| Ortak sayı alanı (öğün, tarif, kayıtlı besin formları) | `widgets/decimal_field.dart` |
+| Su hedefi | `models/daily_log.dart` (`waterGoalMl`) |
 | Çift dokunmada iki kez kaydetmeyi önleme | `widgets/save_once.dart` |
 | Hedefler, bugünkü kilo, seri kuralları, CSV, yedekleme | `screens/settings_screen.dart` |
 | Kilo geçmişi: ekleme, düzeltme, silme | `screens/weight_history_screen.dart` |
@@ -62,7 +64,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | Barkod bilgi / hata kutusu (100 g mı, 1 porsiyon mu) | `widgets/scan_info_banner.dart` |
 | AI kartı / uygulama tarafı / prompt ve model | `widgets/ai_prompt_card.dart` / `services/ai_food_service.dart` / `ai_proxy/src/index.ts`, `ai_proxy/wrangler.toml` |
 | Kayıt anahtarları, yedek dosyası biçimi | `services/storage_service.dart` |
-| Sayı alanlarını okuma ve doldurma (virgül, yuvarlama) | `utils/number_input.dart` (`parseDecimal`, `formatQuantity`, `formatNutrient`, `DecimalController`) |
+| Sayı alanlarını okuma ve doldurma (virgül, yuvarlama) | `utils/number_input.dart` (`parseDecimal`, `formatQuantity`, `formatNutrient`, `formatMacro`, `DecimalController`) |
 | Gece yarısı / öne gelince gün denetimi | `widgets/day_change_watcher.dart` |
 | Tarih seçici (ana ekran + antrenman) | `widgets/date_selector.dart` |
 | Tema | `main.dart` (ana renk), `theme/app_colors.dart` (sabit renkler) |

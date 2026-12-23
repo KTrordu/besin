@@ -11,6 +11,7 @@ import '../services/open_food_facts_service.dart';
 import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
+import '../widgets/decimal_field.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 import '../widgets/scan_info_banner.dart';
@@ -24,8 +25,7 @@ class AddEditMealScreen extends StatefulWidget {
   State<AddEditMealScreen> createState() => _AddEditMealScreenState();
 }
 
-class _AddEditMealScreenState extends State<AddEditMealScreen>
-    with SaveOnce {
+class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameCtrl;
@@ -438,7 +438,10 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
               ],
 
               for (final key in customNutrients) ...[
-                _buildExtraNutrientField(key),
+                DecimalField(
+                  controller: _getExtraCtrl(key),
+                  label: l10n.extraNutrientG(key),
+                ),
                 const SizedBox(height: 12),
               ],
 
@@ -613,27 +616,11 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     TextEditingController ctrl,
     String label, {
     required String fieldName,
-  }) {
-    final l10n = _l10n;
-    return TextFormField(
-      controller: ctrl,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
-      ),
-      validator: (v) => _validateNumber(
-        v,
-        emptyError: l10n.fieldRequired(fieldName),
-        invalidError: l10n.invalidNumber,
-        negativeError: l10n.negativeNotAllowed,
-      ),
-    );
-  }
+  }) => DecimalField(
+    controller: ctrl,
+    label: label,
+    emptyError: _l10n.fieldRequired(fieldName),
+  );
 
   Widget _buildMacroRow(bool tp, bool tc, bool tf) {
     final l10n = _l10n;
@@ -650,28 +637,6 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
       if (i < fields.length - 1) rowChildren.add(const SizedBox(width: 12));
     }
     return Row(children: rowChildren);
-  }
-
-  Widget _buildExtraNutrientField(String key) {
-    final l10n = _l10n;
-    return TextFormField(
-      controller: _getExtraCtrl(key),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(
-        labelText: l10n.extraNutrientG(key),
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
-      ),
-      validator: (v) {
-        if (v == null || v.trim().isEmpty) return null;
-        final n = parseDecimal(v);
-        if (n == null || n < 0) return l10n.invalidNumber;
-        return null;
-      },
-    );
   }
 
   String? _validateNumber(
@@ -756,146 +721,6 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
                 ),
               ),
             ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ──────────────────────────────────────────────────
-// Favori Öğünler Çubuğu
-// ──────────────────────────────────────────────────
-
-// ignore: unused_element
-class _FavoritesBar extends StatelessWidget {
-  const _FavoritesBar({
-    required this.favorites,
-    required this.categoryLabels,
-    required this.onTap,
-    required this.onRemove,
-  });
-
-  final List<SavedFood> favorites;
-  final Map<String?, String> categoryLabels;
-  final void Function(SavedFood, {String? referenceInfo}) onTap;
-  final ValueChanged<String> onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(Icons.star_rounded, size: 16, color: Colors.amber),
-            const SizedBox(width: 6),
-            Text(
-              l10n.favoriteMeals,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(color: cs.primary),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              l10n.longPressRemove,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 76,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: favorites.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final food = favorites[index];
-              return _FavoriteChip(
-                food: food,
-                categoryLabel:
-                    categoryLabels[food.categoryId] ?? categoryLabels[null]!,
-                onTap: () => onTap(food),
-                onLongPress: () => onRemove(food.id),
-              );
-            },
-          ),
-        ),
-        const Divider(height: 20),
-      ],
-    );
-  }
-}
-
-class _FavoriteChip extends StatelessWidget {
-  const _FavoriteChip({
-    required this.food,
-    required this.categoryLabel,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  final SavedFood food;
-  final String categoryLabel;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Container(
-        width: 112,
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-        decoration: BoxDecoration(
-          color: cs.primaryContainer,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: cs.primary.withAlpha(60)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.star_rounded, size: 12, color: Colors.amber),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    categoryLabel,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: cs.onPrimaryContainer,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              food.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: cs.onPrimaryContainer,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              '${food.calories.toStringAsFixed(0)} kcal',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: cs.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
           ],
         ),
       ),

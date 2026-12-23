@@ -47,3 +47,6 @@ app.*.map.json
 # Android signing — never commit real keystores or passwords
 *.jks
 *.keystore
+
+# graphify önbelleği (graph.json izlenir, önbellek yeniden üretilir)
+/graphify-out/cache/

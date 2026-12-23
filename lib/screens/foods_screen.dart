@@ -7,12 +7,10 @@ import '../models/food_category_sort_preset.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
+import '../utils/number_input.dart';
 import 'recipe_edit_screen.dart';
 import 'saved_food_edit_screen.dart';
 import 'use_recipe_sheet.dart';
-
-String _formatNum(double v) =>
-    v.toStringAsFixed(1).replaceAll(RegExp(r'\.?0+$'), '');
 
 /// "My Foods" tab: the food library (favorites grouped by category) and the
 /// recipe book, as two top tabs sharing one bottom-nav destination.
@@ -494,9 +492,9 @@ class _FoodTile extends StatelessWidget {
         title: Text(food.name),
         subtitle: Text(
           '${food.calories.toStringAsFixed(0)} kcal'
-          ' · ${l10n.protein.substring(0, 1)} ${_formatNum(food.protein)}'
-          ' · ${l10n.carbs.substring(0, 1)} ${_formatNum(food.carbs)}'
-          ' · ${l10n.fat.substring(0, 1)} ${_formatNum(food.fat)}',
+          ' · ${l10n.protein.substring(0, 1)} ${formatMacro(food.protein)}'
+          ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(food.carbs)}'
+          ' · ${l10n.fat.substring(0, 1)} ${formatMacro(food.fat)}',
         ),
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline, size: 20),
@@ -569,9 +567,9 @@ class _RecipeCard extends StatelessWidget {
             subtitle: Text(
               '${l10n.ingredientCount(recipe.ingredients.length)}'
               ' · ${recipe.totalCalories.toStringAsFixed(0)} kcal'
-              ' · ${l10n.protein.substring(0, 1)} ${_formatNum(recipe.totalProtein)}'
-              ' · ${l10n.carbs.substring(0, 1)} ${_formatNum(recipe.totalCarbs)}'
-              ' · ${l10n.fat.substring(0, 1)} ${_formatNum(recipe.totalFat)}',
+              ' · ${l10n.protein.substring(0, 1)} ${formatMacro(recipe.totalProtein)}'
+              ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(recipe.totalCarbs)}'
+              ' · ${l10n.fat.substring(0, 1)} ${formatMacro(recipe.totalFat)}',
             ),
             onTap: () => Navigator.push(
               context,

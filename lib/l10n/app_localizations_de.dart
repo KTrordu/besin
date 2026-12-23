@@ -192,9 +192,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editMeal => 'Mahlzeit bearbeiten';
 
   @override
-  String get favoriteMeals => 'Lieblingsmahlzeiten';
-
-  @override
   String get longPressRemove => '(lang drücken: entfernen)';
 
   @override

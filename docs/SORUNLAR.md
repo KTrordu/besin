@@ -27,7 +27,7 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-17 | Orta | Barkod hataları yanlış mesaj gösteriyor | Çözüldü (2026-12-23, P5) |
 | B-18 | Orta | Bazı uyarılar açık pencerenin arkasında kalıyor | Çözüldü (2026-12-23, P5) |
 | B-19 | Düşük | Küçük hatalar | Çözüldü (2026-12-23, P7) |
-| B-20 | Düşük | Kod ve repo temizliği | Açık |
+| B-20 | Düşük | Kod ve repo temizliği | Çözüldü (2026-12-23, P7), iki parça bilerek kaldı |
 | B-21 | Orta | Yedek yüklemeden önce alınan güvenlik kopyası uygulama içinden açılamıyor ve eski kopyalar birikiyor | Çözüldü (2026-12-23) |
 
 ## Kritik
@@ -121,6 +121,7 @@ Hepsi çözüldü (2026-12-23, P7; barkod maddesi P2, açılış hata ekranı P4
 - CSV paylaşım başlığı sabit Türkçe. (Açılış hata ekranı P4'te çözüldü.)
 
 ### B-20 Temizlik
+P7'de yapıldı. Bilerek bırakılanlar: büyük ekran dosyalarının bölünmesi ve iki öğün ekranındaki barkod akışı (hata gösterimi ve doldurulan alanlar farklı). Aşağıdaki liste eski durumu anlatır.
 - Kullanılmayan kod: `_FavoritesBar`, `_FavoriteChip`, iki adet `_FoodPickerSheet`, yalnızca Türkçe `displayName` uzantıları.
 - Aynı kod birden çok yerde: `_formatNum` / `_formatQty` 8 dosyada, `_dateKey` 2 provider'da, sayı alanı ve barkod akışı 2 ekranda, su hedefi (2000 ml) 2 yerde sabit.
 - Büyük dosyalar: `stats_screen` 1327, `dashboard_screen` 1170, `add_edit_meal_screen` 935, `settings_screen` 914 satır.

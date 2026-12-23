@@ -5,6 +5,7 @@ import '../models/recipe.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/decimal_field.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 
@@ -290,36 +291,6 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
     );
   }
 
-  Widget _numField(
-    TextEditingController ctrl,
-    String label, {
-    bool required = false,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    return TextFormField(
-      controller: ctrl,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
-      ),
-      validator: (v) {
-        if (v == null || v.trim().isEmpty) {
-          return required ? l10n.fieldRequired(label) : null;
-        }
-        final n = parseDecimal(v);
-        if (n == null) return l10n.invalidNumber;
-        if (n < 0) return l10n.negativeNotAllowed;
-        if (n == 0 && ctrl == _quantityCtrl) return l10n.invalidValue;
-        return null;
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -355,82 +326,46 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
             Row(
               children: [
                 Expanded(
-                  child: _numField(
-                    _caloriesCtrl,
-                    l10n.caloriesKcal,
-                    required: true,
+                  child: DecimalField(
+                    controller: _caloriesCtrl,
+                    label: l10n.caloriesKcal,
+                    emptyError: l10n.fieldRequired(l10n.caloriesKcal),
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: _numField(_quantityCtrl, l10n.quantityLabel)),
+                Expanded(
+                  child: DecimalField(
+                    controller: _quantityCtrl,
+                    label: l10n.quantityLabel,
+                    allowZero: false,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: _numField(_proteinCtrl, l10n.proteinG)),
+                Expanded(
+                  child: DecimalField(
+                    controller: _proteinCtrl,
+                    label: l10n.proteinG,
+                  ),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: _numField(_carbsCtrl, l10n.carbsG)),
+                Expanded(
+                  child: DecimalField(
+                    controller: _carbsCtrl,
+                    label: l10n.carbsG,
+                  ),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: _numField(_fatCtrl, l10n.fatG)),
+                Expanded(
+                  child: DecimalField(controller: _fatCtrl, label: l10n.fatG),
+                ),
               ],
             ),
             const SizedBox(height: 16),
             FilledButton(onPressed: _submit, child: Text(l10n.save)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ──────────────────────────────────────────────────
-// Saved food picker sheet
-// ──────────────────────────────────────────────────
-
-// ignore: unused_element
-class _FoodPickerSheet extends StatelessWidget {
-  const _FoodPickerSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final foods = context.watch<FoodLibraryProvider>().savedFoods;
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                l10n.pickFromFoods,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: foods.length,
-                itemBuilder: (context, index) {
-                  final f = foods[index];
-                  return ListTile(
-                    leading: const Icon(
-                      Icons.star_rounded,
-                      color: Colors.amber,
-                      size: 20,
-                    ),
-                    title: Text(f.name),
-                    subtitle: Text('${f.calories.toStringAsFixed(0)} kcal'),
-                    onTap: () => Navigator.pop(context, f),
-                  );
-                },
-              ),
-            ),
           ],
         ),
       ),

@@ -2,23 +2,6 @@ import 'package:flutter/material.dart';
 
 enum MealType { breakfast, lunch, dinner, snack, extra }
 
-extension MealTypeExtension on MealType {
-  String get displayName {
-    switch (this) {
-      case MealType.breakfast:
-        return 'Kahvaltı';
-      case MealType.lunch:
-        return 'Öğle';
-      case MealType.dinner:
-        return 'Akşam';
-      case MealType.snack:
-        return 'Ara Öğün';
-      case MealType.extra:
-        return 'Atıştırmalık';
-    }
-  }
-}
-
 // One food inside a named meal group. Macro values are per single serving;
 // [quantity] is the serving multiplier applied when aggregating the group.
 class MealItem {

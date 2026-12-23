@@ -8,9 +8,6 @@ import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/save_once.dart';
 
-String _formatNum(double v) =>
-    v.toStringAsFixed(1).replaceAll(RegExp(r'\.?0+$'), '');
-
 /// Shows [UseRecipeSheet] and logs the result to the selected day.
 Future<void> showUseRecipeSheet(BuildContext context, Recipe recipe) {
   return showModalBottomSheet<void>(
@@ -282,9 +279,9 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> with SaveOnce {
                       ),
                       Text(
                         '${_totalCalories.toStringAsFixed(0)} kcal'
-                        ' · ${l10n.protein.substring(0, 1)} ${_formatNum(_totalProtein)}'
-                        ' · ${l10n.carbs.substring(0, 1)} ${_formatNum(_totalCarbs)}'
-                        ' · ${l10n.fat.substring(0, 1)} ${_formatNum(_totalFat)}',
+                        ' · ${l10n.protein.substring(0, 1)} ${formatMacro(_totalProtein)}'
+                        ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(_totalCarbs)}'
+                        ' · ${l10n.fat.substring(0, 1)} ${formatMacro(_totalFat)}',
                         style:
                             Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   color: cs.onPrimaryContainer,

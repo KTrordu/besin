@@ -192,9 +192,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editMeal => 'Editar comida';
 
   @override
-  String get favoriteMeals => 'Comidas favoritas';
-
-  @override
   String get longPressRemove => '(pulsación larga: eliminar)';
 
   @override

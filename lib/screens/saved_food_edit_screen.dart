@@ -6,6 +6,7 @@ import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/decimal_field.dart';
 import '../widgets/save_once.dart';
 
 /// Create or edit a library food ("Besinlerim" item) without logging it to
@@ -104,11 +105,9 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     if (mounted) Navigator.pop(context);
   }
 
-  String? _validateNumber(String? v, {required bool required}) {
+  String? _validateCalories(String? v) {
     final l10n = AppLocalizations.of(context)!;
-    if (v == null || v.trim().isEmpty) {
-      return required ? l10n.cannotBeEmpty : null;
-    }
+    if (v == null || v.trim().isEmpty) return l10n.cannotBeEmpty;
     final n = parseDecimal(v);
     if (n == null) return l10n.invalidNumber;
     if (n < 0) return l10n.negativeNotAllowed;
@@ -187,82 +186,35 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
                   prefixIcon: const Icon(Icons.local_fire_department_outlined),
                   border: const OutlineInputBorder(),
                 ),
-                validator: (v) => _validateNumber(v, required: true),
+                validator: (v) => _validateCalories(v),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
-                    child: TextFormField(
+                    child: DecimalField(
                       controller: _proteinCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: l10n.proteinG,
-                        border: const OutlineInputBorder(),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 14,
-                        ),
-                      ),
-                      validator: (v) => _validateNumber(v, required: false),
+                      label: l10n.proteinG,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: TextFormField(
+                    child: DecimalField(
                       controller: _carbsCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: l10n.carbsG,
-                        border: const OutlineInputBorder(),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 14,
-                        ),
-                      ),
-                      validator: (v) => _validateNumber(v, required: false),
+                      label: l10n.carbsG,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: TextFormField(
-                      controller: _fatCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: l10n.fatG,
-                        border: const OutlineInputBorder(),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 14,
-                        ),
-                      ),
-                      validator: (v) => _validateNumber(v, required: false),
-                    ),
+                    child: DecimalField(controller: _fatCtrl, label: l10n.fatG),
                   ),
                 ],
               ),
               for (final key in customNutrients) ...[
                 const SizedBox(height: 12),
-                TextFormField(
+                DecimalField(
                   controller: _getExtraCtrl(key),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: l10n.extraNutrientG(key),
-                    border: const OutlineInputBorder(),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                  ),
-                  validator: (v) => _validateNumber(v, required: false),
+                  label: l10n.extraNutrientG(key),
                 ),
               ],
               const SizedBox(height: 24),
