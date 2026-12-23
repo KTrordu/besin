@@ -19,7 +19,7 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-09 | Yüksek | Özel besin öğeleri miktarla çarpılmıyor | Çözüldü (2026-12-23, P2) |
 | B-10 | Yüksek | Hedef değişikliği, kaydı başlamış bugüne yansımıyor | Çözüldü (2026-12-23, P3) |
 | B-11 | Orta | Bütün günler tek metin olarak saklanıyor | Açık |
-| B-12 | Orta | GitHub'dan çıkan iOS sürümünde AI yok, testler çalışmıyor | Açık |
+| B-12 | Orta | GitHub'dan çıkan iOS sürümünde AI yok, testler çalışmıyor | Kısmen (2026-12-23, P7): testler her push'ta çalışıyor, iOS akışı ertelendi |
 | B-13 | Orta | Öğün grubunda barkodun 100 g için olduğu söylenmiyor | Çözüldü (2026-12-23, P5) |
 | B-14 | Orta | Öğün grubu ve tariflerde özel besin öğeleri kayboluyor | Çözüldü (2026-12-23, P5) |
 | B-15 | Orta | Kilo yalnızca bugüne girilebiliyor, silinemiyor | Çözüldü (2026-12-23, P6) |

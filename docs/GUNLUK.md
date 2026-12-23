@@ -10,6 +10,17 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-23: P7, küçük hatalar, temizlik, CI (B-19, B-20, B-12'nin test kısmı)
+
+- B-19'daki bütün maddeler düzeltildi. CSV'nin sonuna her özel besin öğesi için bir sütun eklendi, eski sütunların sırası aynı.
+- Kullanılmayan kod silindi, tekrar eden yardımcılar birleştirildi. Barkod akışı iki ekranda ayrı kaldı, büyük dosyalar bölünmedi.
+- `graphify-out/cache` izlenmiyor, diskte duruyor. `graphify` komutu bulunamadığı için graf güncellenmedi.
+- Her push'ta `flutter analyze` ve `flutter test` çalışacak. Akış henüz GitHub'da çalışmadı, ilk push'ta görülecek.
+- iOS adımı ertelendi: uygulama Android'de kullanılıyor.
+- Testler: `small_fixes_test.dart`, `csv_export_test.dart`, `name_order_test.dart`. Yaz saati düzeltmesi Türkiye saatinde denenemedi, yalnızca takvim hesabı test edildi.
+- `flutter analyze` temiz, 241 test geçti. P6, B-21 ve P7 yerelde; push edilmedi, telefona kurulmadı.
+- Sıradaki iş: telefonda deneme, sonra push.
+
 ## 2026-12-23: Güvenlik kopyaları (B-21)
 
 - Ayarlar'ın altında "Güvenlik Kopyaları" bölümü var: tarihiyle liste, paylaşma ve onaylı geri yükleme (mevcut güvenli yükleme akışı).

@@ -13,7 +13,8 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 - [x] P4: Yedek yükleme ve bozuk kayıt (B-01, B-02)
 - [x] P5: Öğün grubu ve barkod (B-13, B-14, B-17, B-18)
 - [x] P6: Kilo geçmişi ve Antrenman sekmesi (B-15, B-16)
-- [ ] P7: Küçük hatalar, temizlik, CI (B-12, B-19, B-20)
+- [x] P7: Küçük hatalar, temizlik, CI (B-19, B-20, B-12'nin test kısmı)
+- [ ] iOS derleme akışı: AI adresi ve sabit Flutter sürümü (B-12). iOS kullanılacağı zaman
 
 ## Sonrası
 

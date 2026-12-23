@@ -69,6 +69,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | Tarih seçici (ana ekran + antrenman) | `widgets/date_selector.dart` |
 | Tema | `main.dart` (ana renk), `theme/app_colors.dart` (sabit renkler) |
 | Metinler | `l10n/app_*.arb` |
+| Her push'ta analyze ve test | `.github/workflows/test.yml` (Flutter 3.41.9) |
 | iOS derlemesi | `.github/workflows/ios_build.yml` |
 | Android imzalama | `android/app/build.gradle.kts` + `android/key.properties` (repoda yok, olmamalı) |
 
