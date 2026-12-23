@@ -30,11 +30,14 @@ class DateSelector extends StatelessWidget {
             Expanded(
               child: GestureDetector(
                 onTap: () async {
+                  // The arrows can go further than the calendar's usual range.
+                  final first = DateTime(2020);
+                  final last = addDays(DateTime.now(), 365);
                   final picked = await showDatePicker(
                     context: context,
                     initialDate: date,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                    firstDate: date.isBefore(first) ? date : first,
+                    lastDate: date.isAfter(last) ? date : last,
                   );
                   if (picked != null) onChanged(picked);
                 },

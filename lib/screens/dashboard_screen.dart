@@ -305,6 +305,24 @@ class DashboardScreen extends StatelessWidget {
 String _dayLabel(DateTime day, AppLocalizations l10n) =>
     DateFormat('d MMMM yyyy', l10n.localeName).format(day);
 
+void _showMessage(
+  ScaffoldMessengerState messenger,
+  String text, {
+  SnackBarAction? action,
+}) {
+  if (!messenger.mounted) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        action: action,
+        duration: const Duration(seconds: 6),
+        persist: false,
+      ),
+    );
+}
+
 /// Copies [meal] to [day] and offers to take that back.
 Future<void> _copyMeal(BuildContext context, Meal meal, DateTime day) async {
   final l10n = AppLocalizations.of(context)!;
@@ -312,23 +330,10 @@ Future<void> _copyMeal(BuildContext context, Meal meal, DateTime day) async {
   final nutrition = context.read<NutritionProvider>();
   final drafts = context.read<DraftProvider>();
 
-  void show(String text, {SnackBarAction? action}) {
-    if (!messenger.mounted) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(text),
-          action: action,
-          duration: const Duration(seconds: 6),
-          persist: false,
-        ),
-      );
-  }
-
   try {
     final copy = await nutrition.copyMeal(meal, day: day);
-    show(
+    _showMessage(
+      messenger,
       l10n.mealCopied(meal.name, _dayLabel(day, l10n)),
       action: SnackBarAction(
         label: l10n.undo,
@@ -337,13 +342,13 @@ Future<void> _copyMeal(BuildContext context, Meal meal, DateTime day) async {
             await nutrition.deleteMeal(copy.id, day: day);
             await drafts.removeMealEdits(copy.id, day: day);
           } catch (_) {
-            show(l10n.changeNotSaved);
+            _showMessage(messenger, l10n.changeNotSaved);
           }
         },
       ),
     );
   } catch (_) {
-    show(l10n.changeNotSaved);
+    _showMessage(messenger, l10n.changeNotSaved);
   }
 }
 
@@ -467,7 +472,7 @@ class _CalorieSummaryCard extends StatelessWidget {
     final consumed = log.totalCalories;
     final goal = log.goals.calories;
     final remaining = goal - consumed;
-    final progress = (consumed / goal).clamp(0.0, 1.0);
+    final progress = goal > 0 ? (consumed / goal).clamp(0.0, 1.0) : 0.0;
     final cs = Theme.of(context).colorScheme;
 
     return Card(
@@ -767,6 +772,7 @@ class _MealTypeSection extends StatelessWidget {
   ) {
     final day = provider.selectedDate;
     final drafts = context.read<DraftProvider>();
+    final messenger = ScaffoldMessenger.of(context);
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -778,11 +784,14 @@ class _MealTypeSection extends StatelessWidget {
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              provider
-                  .deleteMeal(mealId, day: day)
-                  .then((_) => drafts.removeMealEdits(mealId, day: day));
+              try {
+                await provider.deleteMeal(mealId, day: day);
+                await drafts.removeMealEdits(mealId, day: day);
+              } catch (_) {
+                _showMessage(messenger, l10n.changeNotSaved);
+              }
             },
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,

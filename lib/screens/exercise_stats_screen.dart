@@ -219,11 +219,11 @@ class _ChartCard extends StatelessWidget {
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 52,
+                        reservedSize: scaler.scale(52),
                         getTitlesWidget: (v, _) => Text(
                           '${formatNutrient(v)} $unit',
                           style: TextStyle(
-                            fontSize: scaler.scale(9),
+                            fontSize: 9,
                             color: cs.onSurfaceVariant,
                           ),
                         ),
@@ -232,7 +232,7 @@ class _ChartCard extends StatelessWidget {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 28,
+                        reservedSize: scaler.scale(28),
                         getTitlesWidget: (value, _) {
                           final idx = value.toInt();
                           if (idx < 0 || idx >= points.length) {
@@ -246,7 +246,7 @@ class _ChartCard extends StatelessWidget {
                             child: Text(
                               DateFormat('dd/MM').format(points[idx].$1),
                               style: TextStyle(
-                                fontSize: scaler.scale(9),
+                                fontSize: 9,
                                 color: cs.onSurfaceVariant,
                               ),
                             ),

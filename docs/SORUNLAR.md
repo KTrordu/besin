@@ -30,6 +30,17 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-20 | Düşük | Kod ve repo temizliği | Çözüldü (2026-12-23, P7), iki parça bilerek kaldı |
 | B-21 | Orta | Yedek yüklemeden önce alınan güvenlik kopyası uygulama içinden açılamıyor ve eski kopyalar birikiyor | Çözüldü (2026-12-23) |
 | B-22 | Düşük | CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dönebiliyor | Çözüldü (2026-12-23) |
+| B-23 | Yüksek | Barkod ya da AI ile değiştirilen besin, önceki besinin özel besin öğeleriyle kaydediliyor | Çözüldü (2026-12-24, G2) |
+| B-24 | Orta | Barkod araması ağ hatasıyla bitince öğünün eski barkodu siliniyor | Çözüldü (2026-12-24, G2) |
+| B-25 | Düşük | Seri 366 günde duruyor | Çözüldü (2026-12-24, G2) |
+| B-26 | Orta | Kategorisi artık olmayan besin hiçbir listede görünmüyor ve düzenlenemiyor | Çözüldü (2026-12-24, G2) |
+| B-27 | Düşük | Oklarla 2020 öncesine ya da bir yıldan ileriye gidilince takvim açılmıyor | Çözüldü (2026-12-24, G2) |
+| B-28 | Orta | Silinemeyen öğün için uyarı çıkmıyor | Çözüldü (2026-12-24, G2) |
+| B-29 | Düşük | İstatistik ekranı açıkken gün değişirse grafiklerde eski günler kalıyor | Çözüldü (2026-12-24, G2) |
+| B-30 | Orta | Büyük yazı tipinde grafik yazıları iki kez büyüyor, istatistik başlıkları taşıyor | Çözüldü (2026-12-24, G2) |
+| B-31 | Düşük | Yedekten gelen 0 hedef istatistik ekranını bozuyor | Çözüldü (2026-12-24, G2) |
+| B-32 | Orta | Su, antrenman türü, cheat day, hedef, kilo ve ayarlar diske yazılamazsa kullanıcı fark etmiyor | Açık |
+| B-33 | Düşük | 0 kalorili tarif öğün olarak eklenemiyor | Açık |
 
 ## Kritik
 
@@ -134,6 +145,29 @@ P7'de yapıldı. Bilerek bırakılanlar: büyük ekran dosyalarının bölünmes
 ### B-22 CSV Türkçe Excel'de bozuk açılıyor
 CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dönebiliyor. Dosya her dilde virgülle ayrılıyor ve ondalıkta nokta kullanıyordu; Türkçe Excel noktalı virgül ve ondalık virgül bekler.
 - Çözüm (2026-12-23): uygulama dili İngilizce değilse sütun ayırıcı `;`, ondalık ayırıcı `,`. İngilizcede biçim aynı kaldı (`services/csv_export.dart`).
+
+## Gece taraması (2026-12-24, G2)
+
+`lib/` altındaki bütün kod okundu. Çözülenlerin her biri önce `test/screens/bug_scan_test.dart` içinde başarısız testle gösterildi.
+
+- **B-23** `add_edit_meal_screen.dart`: ekranda alanı olan özel besin öğeleri yalnızca kütüphaneden seçince yenileniyordu. Barkod ve AI da artık aynı yolu (`_setExtraNutrients`) kullanıyor. AI yolu ayrıca test edilmedi.
+- **B-24** Arama başlarken eski barkodun üstüne yazılıyor, hata olunca boşaltılıyordu. Artık eski barkod geri geliyor.
+- **B-25** `_recalculateStreak` 365 günle sınırlıydı. Döngü zaten kayıtsız ilk günde bitiyor.
+- **B-26** Bozuk kategori atlanınca, eski yedekte ya da kategori silinirken uygulama kapanınca olabilir. Böyle besinler artık "Genel" altında.
+- **B-27** Seçili gün takvimin aralığını genişletiyor.
+- **B-28** Silme hatası artık "Kaydedilemedi. Hiçbir şey değişmedi." gösteriyor.
+- **B-29** Yeniden çizme kararı tarihe ve hedefe bakmıyordu.
+- **B-30** `Text` ve `fl_chart` yazıyı kendisi büyütüyor, kod bir kez daha büyütüyordu. Eksen payları da yazıyla birlikte büyüyor.
+- **B-31** Ayarlar 0 hedefe izin vermiyor; yalnızca elle değiştirilmiş yedekte olur. Sıfıra bölme kaldırıldı.
+- **B-32 (açık)** Öğün, besin ve tarif yazılamazsa bellek geri alınıyor ve kullanıcı uyarılıyor. `addWater`, `updateWorkoutType`, `updateCheatDay`, `updateDefaultGoals`, kilo, kategori, egzersiz ve ayarlarda bu yok; ekran yeni değeri gösterir ama yeniden açılınca kaybolur. Çözüm bütün kaydediciler ile bunları çağıran ekranları kapsar, bu yüzden yalnızca yazıldı.
+- **B-33 (açık)** `use_recipe_sheet.dart` toplam 0 ise eklemeye izin vermiyor (su, sade çay gibi).
+
+Şüpheli, doğrulanmadı ya da bilinçli olabilir:
+- `recipe_edit_screen.dart` `_addOrEditManual`: `await` sonrası `mounted` denetimi yok. Pencere açıkken alttaki ekranın kapandığı bir yol bulunamadı.
+- Tarif malzemesi penceresinin içeriği taslağa girmiyor; pencere açıkken uygulama kapanırsa yazılanlar kaybolur.
+- Kütüphaneye aynı adla besin eklemek eskisinin değerlerini uyarısız değiştirir (kodda bilinçli olduğu yazıyor).
+- En uzun seri, yanlış girilip silinen öğünden sonra düşmez.
+- Yüzdeler her dilde Türkçe biçimde (`%85`).
 
 ## Bilinen sınırlar
 

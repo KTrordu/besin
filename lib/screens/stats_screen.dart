@@ -19,7 +19,8 @@ import '../utils/number_input.dart';
 bool _calorieSectionChanged(List<DailyLog> a, List<DailyLog> b) {
   if (a.length != b.length) return true;
   for (var i = 0; i < a.length; i++) {
-    if (a[i].totalCalories != b[i].totalCalories ||
+    if (a[i].date != b[i].date ||
+        a[i].totalCalories != b[i].totalCalories ||
         a[i].goals.calories != b[i].goals.calories) {
       return true;
     }
@@ -30,7 +31,8 @@ bool _calorieSectionChanged(List<DailyLog> a, List<DailyLog> b) {
 bool _macroSectionChanged(List<DailyLog> a, List<DailyLog> b) {
   if (a.length != b.length) return true;
   for (var i = 0; i < a.length; i++) {
-    if (a[i].totalCalories != b[i].totalCalories ||
+    if (a[i].date != b[i].date ||
+        a[i].totalCalories != b[i].totalCalories ||
         a[i].totalProtein != b[i].totalProtein ||
         a[i].totalCarbs != b[i].totalCarbs ||
         a[i].totalFat != b[i].totalFat ||
@@ -52,7 +54,8 @@ bool _workoutSectionChanged(
     if (bl == null) return true;
     if (al!.length != bl.length) return true;
     for (var i = 0; i < al.length; i++) {
-      if (al[i].totalCalories != bl[i].totalCalories ||
+      if (al[i].goals != bl[i].goals ||
+          al[i].totalCalories != bl[i].totalCalories ||
           al[i].totalProtein != bl[i].totalProtein ||
           al[i].totalCarbs != bl[i].totalCarbs ||
           al[i].totalFat != bl[i].totalFat) {
@@ -224,7 +227,9 @@ class _SectionTitle extends StatelessWidget {
       children: [
         Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: 8),
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        Expanded(
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
       ],
     );
   }
@@ -336,12 +341,12 @@ class _CalorieBarChart extends StatelessWidget {
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 42,
+                    reservedSize: scaler.scale(42),
                     interval: gridStep,
                     getTitlesWidget: (v, _) => Text(
                       v.toInt().toString(),
                       style: TextStyle(
-                        fontSize: scaler.scale(10), // D-2
+                        fontSize: 10,
                         color: cs.onSurfaceVariant,
                       ),
                     ),
@@ -350,7 +355,7 @@ class _CalorieBarChart extends StatelessWidget {
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 28,
+                    reservedSize: scaler.scale(28),
                     getTitlesWidget: (value, _) {
                       final idx = value.toInt();
                       if (idx < 0 || idx >= logs.length) {
@@ -363,7 +368,7 @@ class _CalorieBarChart extends StatelessWidget {
                         child: Text(
                           DateFormat('dd/MM').format(logs[idx].date),
                           style: TextStyle(
-                            fontSize: scaler.scale(9), // D-2
+                            fontSize: 9,
                             color: isCheat
                                 ? kStreakGold.withAlpha(180)
                                 : cs.onSurfaceVariant,
@@ -404,7 +409,7 @@ class _CalorieBarChart extends StatelessWidget {
                           style: TextStyle(
                             color: cs.onSurfaceVariant,
                             fontWeight: FontWeight.normal,
-                            fontSize: scaler.scale(11), // D-2
+                            fontSize: 11,
                           ),
                         ),
                       ],
@@ -462,12 +467,11 @@ class _MacroBarChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: 16,
           children: [
             _Legend(color: kProteinColor, label: l10n.protein),
-            const SizedBox(width: 16),
             _Legend(color: kCarbsColor, label: l10n.carbs),
-            const SizedBox(width: 16),
             _Legend(color: kFatColor, label: l10n.fat),
           ],
         ),
@@ -497,11 +501,11 @@ class _MacroBarChart extends StatelessWidget {
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 36,
+                        reservedSize: scaler.scale(36),
                         getTitlesWidget: (v, _) => Text(
                           '${v.toInt()}g',
                           style: TextStyle(
-                            fontSize: scaler.scale(9), // D-2
+                            fontSize: 9,
                             color: cs.onSurfaceVariant,
                           ),
                         ),
@@ -510,7 +514,7 @@ class _MacroBarChart extends StatelessWidget {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 28,
+                        reservedSize: scaler.scale(28),
                         getTitlesWidget: (value, _) {
                           final idx = value.toInt();
                           if (idx < 0 || idx >= logs.length) {
@@ -522,7 +526,7 @@ class _MacroBarChart extends StatelessWidget {
                             child: Text(
                               DateFormat('dd/MM').format(logs[idx].date),
                               style: TextStyle(
-                                fontSize: scaler.scale(9), // D-2
+                                fontSize: 9,
                                 color: isCheat
                                     ? kStreakGold.withAlpha(180)
                                     : cs.onSurfaceVariant,
@@ -560,7 +564,7 @@ class _MacroBarChart extends StatelessWidget {
                           TextStyle(
                             color: cs.onSurface,
                             fontWeight: FontWeight.bold,
-                            fontSize: scaler.scale(11),
+                            fontSize: 11,
                           ),
                         );
                       },
@@ -585,6 +589,7 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 12,
@@ -686,20 +691,17 @@ class _WeightLineChart extends StatelessWidget {
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 48,
+                    reservedSize: scaler.scale(48),
                     getTitlesWidget: (v, _) => Text(
                       '${v.toStringAsFixed(1)} kg',
-                      style: TextStyle(
-                        fontSize: scaler.scale(9), // D-2
-                        color: cs.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: 9, color: cs.onSurfaceVariant),
                     ),
                   ),
                 ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 28,
+                    reservedSize: scaler.scale(28),
                     interval: labelEvery.toDouble(),
                     getTitlesWidget: (value, _) {
                       final day = value.round();
@@ -713,7 +715,7 @@ class _WeightLineChart extends StatelessWidget {
                             DateTime(first.year, first.month, first.day + day),
                           ),
                           style: TextStyle(
-                            fontSize: scaler.scale(9), // D-2
+                            fontSize: 9,
                             color: cs.onSurfaceVariant,
                           ),
                         ),
@@ -759,7 +761,6 @@ class _MacroPieChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final scaler = MediaQuery.textScalerOf(context);
 
     final proteinKcal = log.totalProtein * 4;
     final carbsKcal = log.totalCarbs * 4;
@@ -775,9 +776,9 @@ class _MacroPieChart extends StatelessWidget {
       return pct >= 10 ? '${pct.toStringAsFixed(0)}%' : '';
     }
 
-    // D-2: scale font; D-4: white is intentional on colored pie sections
+    // D-4: white is intentional on colored pie sections
     final titleStyle = TextStyle(
-      fontSize: scaler.scale(11),
+      fontSize: 11,
       fontWeight: FontWeight.bold,
       color: cs.onInverseSurface,
     );
@@ -980,12 +981,15 @@ class _WorkoutTypeRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final count = logs.length;
+    double ratio(double eaten, double goal) => goal > 0 ? eaten / goal : 0;
     final avgProtein =
-        logs.fold(0.0, (s, l) => s + l.totalProtein / l.goals.protein) / count;
+        logs.fold(0.0, (s, l) => s + ratio(l.totalProtein, l.goals.protein)) /
+        count;
     final avgCarbs =
-        logs.fold(0.0, (s, l) => s + l.totalCarbs / l.goals.carbs) / count;
+        logs.fold(0.0, (s, l) => s + ratio(l.totalCarbs, l.goals.carbs)) /
+        count;
     final avgFat =
-        logs.fold(0.0, (s, l) => s + l.totalFat / l.goals.fat) / count;
+        logs.fold(0.0, (s, l) => s + ratio(l.totalFat, l.goals.fat)) / count;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1278,30 +1282,32 @@ class _StatTile extends StatelessWidget {
         children: [
           Icon(icon, size: 22, color: iconColor),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              Text(
-                label,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-              if (sub != null)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  sub!,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: cs.onSurfaceVariant.withAlpha(160),
-                    fontSize: 10,
+                  value,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-            ],
+                Text(
+                  label,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                if (sub != null)
+                  Text(
+                    sub!,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: cs.onSurfaceVariant.withAlpha(160),
+                      fontSize: 10,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       );

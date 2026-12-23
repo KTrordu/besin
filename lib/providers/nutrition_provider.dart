@@ -429,7 +429,7 @@ class NutritionProvider extends ChangeNotifier {
 
     // Scan consecutive successful days backwards starting from yesterday.
     var checkDate = addDays(today, -1);
-    for (int i = 0; i < 365; i++) {
+    while (true) {
       final log = _dailyLogs[dateKey(checkDate)];
       if (log == null || !_isDaySuccessful(log)) break;
       streak++;

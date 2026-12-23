@@ -52,7 +52,9 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     _carbsCtrl = DecimalController(f?.carbs);
     _fatCtrl = DecimalController(f?.fat);
     _servingCtrl = DecimalController(f?.servingGrams);
-    _categoryId = f?.categoryId ?? widget.initialCategoryId;
+    final category = f?.categoryId ?? widget.initialCategoryId;
+    final categories = context.read<FoodLibraryProvider>().categories;
+    _categoryId = categories.any((c) => c.id == category) ? category : null;
     _extraNutrients = Map<String, double>.from(f?.extraNutrients ?? {});
     _customNutrients = context.read<NutritionProvider>().customNutrients;
     startDraft(

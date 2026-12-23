@@ -132,8 +132,15 @@ class FoodLibraryProvider extends ChangeNotifier {
 
   // ── Saved foods ───────────────────────────────
 
-  List<SavedFood> foodsInCategory(String? categoryId) =>
-      _foods.where((f) => f.categoryId == categoryId).toList();
+  /// The foods of a category; null is "General". Foods whose category no longer
+  /// exists count as General, or they could not be reached at all.
+  List<SavedFood> foodsInCategory(String? categoryId) {
+    if (categoryId != null) {
+      return _foods.where((f) => f.categoryId == categoryId).toList();
+    }
+    final known = {for (final c in _categories) c.id};
+    return _foods.where((f) => !known.contains(f.categoryId)).toList();
+  }
 
   SavedFood? savedFoodByBarcode(String barcode) {
     for (final f in _foods) {

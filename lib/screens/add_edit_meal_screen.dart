@@ -203,6 +203,15 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
   /// Fills in another food; its values belong to the quantity set with them.
   void _refill(VoidCallback fill) => setState(() => _scaler.refill(fill));
 
+  /// Another food replaces the custom nutrients too, shown or not.
+  void _setExtraNutrients(Map<String, double> values) {
+    _extraNutrients = Map.of(values);
+    for (final entry in _extraCtrl.entries) {
+      final val = values[entry.key];
+      entry.value.number = val != null && val > 0 ? val : null;
+    }
+  }
+
   void _fillFromFood(
     SavedFood food, {
     String? referenceInfo,
@@ -222,11 +231,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
       );
       _barcode = food.barcode;
       _scanReferenceInfo = referenceInfo;
-      _extraNutrients = Map<String, double>.from(food.extraNutrients);
-      for (final entry in _extraCtrl.entries) {
-        final val = _extraNutrients[entry.key];
-        entry.value.number = val != null && val > 0 ? val : null;
-      }
+      _setExtraNutrients(food.extraNutrients);
     });
     // Only now, so that totals are scaled from one serving to this amount.
     if (quantity != 1) _quantityCtrl.number = quantity;
@@ -241,7 +246,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
       _carbsCtrl.number = estimate.totalCarbs;
       _fatCtrl.number = estimate.totalFat;
       _quantityCtrl.setFood(servingGrams: null, quantity: 1);
-      _extraNutrients = {}; // hidden values belonged to the previous food
+      _setExtraNutrients(const {});
       if (estimate.mealType case final type?) {
         _selectedType = type;
         _typeFollowsTime = false;
@@ -285,6 +290,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
       return;
     }
 
+    final previousBarcode = _barcode;
     setState(() {
       _barcode = code;
       _isSearchingBarcode = true;
@@ -307,7 +313,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
             servingGrams: product.servingGrams,
             quantity: _showsTotals ? 1 : null,
           );
-          _extraNutrients = {};
+          _setExtraNutrients(const {});
           _isSearchingBarcode = false;
           _scanReferenceInfo = product.referenceInfo(l10n);
         });
@@ -328,7 +334,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
         setState(() {
           _isSearchingBarcode = false;
           _scanReferenceInfo = null;
-          _barcode = null;
+          _barcode = previousBarcode;
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

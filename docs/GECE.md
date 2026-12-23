@@ -15,3 +15,10 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 - **Karar:** iOS akışındaki `checkout@v4` ve `upload-artifact@v4` kapsam dışı bırakıldı (B-12).
 - **Denenmeyen:** CI akışı push edilmediği için GitHub'da çalışmadı.
 - Test: analyze temiz, 402 test geçti. Commit: `fix: otomatik yedekte gün sayımı`.
+
+## G2: Hata taraması - bitti
+
+- `lib/` okundu, 11 yeni madde yazıldı (B-23 - B-33). 9'u önce başarısız testle gösterildi ve düzeltildi, 2'si (B-32, B-33) yalnızca yazıldı. Şüpheliler SORUNLAR.md'de ayrı listede.
+- **Karar:** B-32 (yazılamayan su, hedef, kilo ve ayarlar) çok sayıda ekranı ilgilendirdiği için düzeltilmedi.
+- **Denenmeyen:** B-23'ün AI yolu (test ortamında AI adresi tanımlı değil).
+- Test: analyze temiz, 412 test geçti. Commit: `fix: gece taramasında bulunan hatalar`.
