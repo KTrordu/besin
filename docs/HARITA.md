@@ -15,7 +15,7 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Durum yönetimi | `provider` (5 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (336 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -60,7 +60,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Gün anahtarı ve gün hesabı | `utils/days.dart` (`dateKey`, `addDays`; `Duration(days:)` kullanma) |
 | Alfabetik sıralama (Türkçe harfler), aksansız arama | `utils/name_order.dart` (`compareNames`, `searchKey`) |
 | Ortak sayı alanı (öğün, tarif, kayıtlı besin formları) | `widgets/decimal_field.dart` |
-| Su hedefi | `models/daily_log.dart` (`waterGoalMl`) |
+| Su hedefi ve bardak boyu | Ayarlar > Günlük Hedefler; `NutritionProvider.updateWaterSettings`, sınırlar ve varsayılanlar `models/daily_log.dart` |
 | Çift dokunmada iki kez kaydetmeyi önleme | `widgets/save_once.dart` |
 | Hedefler, bugünkü kilo, seri kuralları, CSV, yedekleme | `screens/settings_screen.dart` |
 | Kilo geçmişi: ekleme, düzeltme, silme | `screens/weight_history_screen.dart` |
@@ -135,6 +135,7 @@ Toplam / 1 porsiyon farkı bu projedeki en kolay hata kaynağıdır (B-06 ve B-0
 | `exercise_logs`, `saved_exercises` | Antrenman |
 | `custom_nutrients` | Özel besin öğesi adları |
 | `enable_workout_tracking`, `track_*`, `streak_require_*`, `streak_threshold` | Ayarlar |
+| `water_goal_ml`, `water_glass_ml` | Su hedefi ve bardak boyu (yoksa 2000 / 250). Geçmiş günler dahil bütün günler için tek değer |
 | `favorite_meals` | Eski biçim, yalnızca geçiş için okunur |
 | `form_drafts` | Form taslakları (JSON liste). `_sections` içinde değildir, yedeğe girmez, bozuk olan atlanır |
 | `auto_backup` | Otomatik yedeğin klasörü ve son sonucu (tek JSON). `_sections` içinde değildir: yedeğe girmez, yükleme ve geri alma ona dokunmaz |

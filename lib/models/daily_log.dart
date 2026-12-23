@@ -19,8 +19,14 @@ enum WorkoutType {
   fullBody,
 }
 
-/// Daily water goal, the same for every day.
-const waterGoalMl = 2000;
+/// Water settings and the values they accept. The goal is the same for every
+/// day, past ones included.
+const defaultWaterGoalMl = 2000;
+const minWaterGoalMl = 100;
+const maxWaterGoalMl = 10000;
+const defaultWaterGlassMl = 250;
+const minWaterGlassMl = 10;
+const maxWaterGlassMl = 2000;
 
 // ──────────────────────────────────────────────────
 // DailyGoals

@@ -539,7 +539,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get waterGoalThreshold => '≥ 2000 ml / Tag';
+  String waterGoalThreshold(int n) {
+    return '≥ $n ml / Tag';
+  }
 
   @override
   String get confirm => 'Bestätigen';
@@ -1130,4 +1132,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get autoBackupWarningHint =>
       'Siehe „Automatische Sicherung“ in den Einstellungen.';
+
+  @override
+  String get waterGoalMl => 'Wasser (ml)';
+
+  @override
+  String get waterGlassMl => 'Glas (ml)';
+
+  @override
+  String valueBetween(int min, int max) {
+    return '$min bis $max';
+  }
 }

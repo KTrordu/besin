@@ -481,8 +481,7 @@ class _CalorieSummaryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            _SpreadLine(
               children: [
                 Text(
                   l10n.calories,
@@ -593,6 +592,26 @@ class _MacroCard extends StatelessWidget {
   }
 }
 
+/// Pushes its children apart; on a narrow screen or with a large font they go
+/// below each other instead of overflowing.
+class _SpreadLine extends StatelessWidget {
+  const _SpreadLine({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      runSpacing: 4,
+      children: children,
+    ),
+  );
+}
+
 class _MacroRow extends StatelessWidget {
   const _MacroRow({
     required this.label,
@@ -615,8 +634,7 @@ class _MacroRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        _SpreadLine(
           children: [
             Text(label, style: Theme.of(context).textTheme.bodyMedium),
             Text(
@@ -1109,14 +1127,15 @@ class _WaterTrackerCard extends StatelessWidget {
 
   final NutritionProvider provider;
 
-  static const _stepMl = 250;
   static const _waterBlue = kWaterColor;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final intake = provider.currentDailyLog.waterIntake;
-    final progress = (intake / waterGoalMl).clamp(0.0, 1.0);
+    final goalMl = provider.waterGoalMl;
+    final glassMl = provider.waterGlassMl;
+    final progress = (intake / goalMl).clamp(0.0, 1.0);
     final cs = Theme.of(context).colorScheme;
 
     return Card(
@@ -1125,22 +1144,27 @@ class _WaterTrackerCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Row(
+            _SpreadLine(
               children: [
-                const Icon(
-                  Icons.water_drop_outlined,
-                  color: _waterBlue,
-                  size: 18,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.waterTitle,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.water_drop_outlined,
+                      color: _waterBlue,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        l10n.waterTitle,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
+                  ],
                 ),
                 Text(
-                  '$intake / $waterGoalMl ml',
+                  '$intake / $goalMl ml',
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -1158,22 +1182,22 @@ class _WaterTrackerCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            _SpreadLine(
               children: [
                 Text(
                   progress >= 1.0
                       ? l10n.waterGoalReached
-                      : l10n.waterRemaining(waterGoalMl - intake),
+                      : l10n.waterRemaining(goalMl - intake),
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (intake > 0)
                       TextButton(
-                        onPressed: () => provider.addWater(-_stepMl),
+                        onPressed: () => provider.addWater(-glassMl),
                         style: TextButton.styleFrom(
                           minimumSize: Size.zero,
                           padding: const EdgeInsets.symmetric(
@@ -1181,13 +1205,13 @@ class _WaterTrackerCard extends StatelessWidget {
                             vertical: 6,
                           ),
                         ),
-                        child: const Text('-$_stepMl ml'),
+                        child: Text('-$glassMl ml'),
                       ),
                     const SizedBox(width: 4),
                     FilledButton.icon(
-                      onPressed: () => provider.addWater(_stepMl),
+                      onPressed: () => provider.addWater(glassMl),
                       icon: const Icon(Icons.add, size: 16),
-                      label: const Text('+$_stepMl ml'),
+                      label: Text('+$glassMl ml'),
                       style: FilledButton.styleFrom(
                         backgroundColor: _waterBlue,
                         minimumSize: Size.zero,
@@ -1294,11 +1318,13 @@ class _CheatDayToggle extends StatelessWidget {
         contentPadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
         title: Row(
           children: [
-            Text(
-              l10n.cheatDay,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: isCheat ? goldDark : null,
-                fontWeight: isCheat ? FontWeight.bold : null,
+            Flexible(
+              child: Text(
+                l10n.cheatDay,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: isCheat ? goldDark : null,
+                  fontWeight: isCheat ? FontWeight.bold : null,
+                ),
               ),
             ),
             if (isCheat) ...[const SizedBox(width: 6), const Text('🍔')],

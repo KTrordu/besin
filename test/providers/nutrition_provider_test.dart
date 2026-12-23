@@ -51,6 +51,8 @@ void _stubStorage(
       .thenAnswer((_) async => goals ?? DailyGoals.defaultGoals);
   when(() => s.loadStreakData()).thenAnswer((_) async => const StreakData());
   when(() => s.loadEnableWorkoutTracking()).thenAnswer((_) async => true);
+  when(() => s.loadWaterGoalMl()).thenReturn(defaultWaterGoalMl);
+  when(() => s.loadWaterGlassMl()).thenReturn(defaultWaterGlassMl);
   when(() => s.loadTrackProtein()).thenAnswer((_) async => true);
   when(() => s.loadTrackCarbs()).thenAnswer((_) async => true);
   when(() => s.loadTrackFat()).thenAnswer((_) async => true);

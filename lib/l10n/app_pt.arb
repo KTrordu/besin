@@ -172,7 +172,7 @@
   "tooltipGoal": "Meta: {value}",
   "workoutDays": "({n} dias)",
   "daysCount": "{n} dias",
-  "waterGoalThreshold": "≥ 2000 ml / dia",
+  "waterGoalThreshold": "≥ {n} ml / dia",
   "confirm": "Confirmar",
   "backupJson": "Fazer backup (JSON)",
   "backupJsonSub": "Exportar todos os dados como arquivo JSON de backup",
@@ -401,5 +401,8 @@
   "backupNoPicker": "Nenhum aplicativo deste telefone permite escolher uma pasta.",
   "backupOtherProblem": "Não foi possível gravar o backup na pasta.",
   "autoBackupWarning": "3 dias sem backup automático",
-  "autoBackupWarningHint": "Veja Backup automático nas Configurações."
+  "autoBackupWarningHint": "Veja Backup automático nas Configurações.",
+  "waterGoalMl": "Água (ml)",
+  "waterGlassMl": "Copo (ml)",
+  "valueBetween": "De {min} a {max}"
 }

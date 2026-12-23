@@ -34,6 +34,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _proteinCtrl = DecimalController();
   final _carbsCtrl = DecimalController();
   final _fatCtrl = DecimalController();
+  final _waterGoalCtrl = DecimalController();
+  final _waterGlassCtrl = DecimalController();
   final _weightCtrl = DecimalController();
   final _customNutrientCtrl = TextEditingController();
 
@@ -51,17 +53,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     final provider = Provider.of<NutritionProvider>(context, listen: false);
-    final goals = provider.defaultGoals;
-    _caloriesCtrl.number = goals.calories;
-    _proteinCtrl.number = goals.protein;
-    _carbsCtrl.number = goals.carbs;
-    _fatCtrl.number = goals.fat;
+    _fillGoals(provider);
 
     final weights = provider.weightLogs;
     if (weights.isNotEmpty) {
       _weightCtrl.number = weights.last.weightKg;
     }
     _loadSafetyCopies();
+  }
+
+  void _fillGoals(NutritionProvider provider) {
+    final goals = provider.defaultGoals;
+    _caloriesCtrl.number = goals.calories;
+    _proteinCtrl.number = goals.protein;
+    _carbsCtrl.number = goals.carbs;
+    _fatCtrl.number = goals.fat;
+    _waterGoalCtrl.number = provider.waterGoalMl.toDouble();
+    _waterGlassCtrl.number = provider.waterGlassMl.toDouble();
   }
 
   Future<void> _loadSafetyCopies() async {
@@ -79,6 +87,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _proteinCtrl.dispose();
     _carbsCtrl.dispose();
     _fatCtrl.dispose();
+    _waterGoalCtrl.dispose();
+    _waterGlassCtrl.dispose();
     _weightCtrl.dispose();
     _customNutrientCtrl.dispose();
     super.dispose();
@@ -92,7 +102,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       carbs: _carbsCtrl.number!,
       fat: _fatCtrl.number!,
     );
-    await context.read<NutritionProvider>().updateDefaultGoals(goals);
+    final provider = context.read<NutritionProvider>();
+    try {
+      await provider.updateWaterSettings(
+        goalMl: _waterGoalCtrl.number!.toInt(),
+        glassMl: _waterGlassCtrl.number!.toInt(),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.changeNotSaved),
+        ),
+      );
+      return;
+    }
+    await provider.updateDefaultGoals(goals);
     if (!mounted) return;
     setState(() => _goalsSaved = true);
     Future.delayed(const Duration(seconds: 2), () {
@@ -259,11 +284,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       if (mounted) {
         // Sync form controllers with the newly restored goals / weight
-        final goals = provider.defaultGoals;
-        _caloriesCtrl.number = goals.calories;
-        _proteinCtrl.number = goals.protein;
-        _carbsCtrl.number = goals.carbs;
-        _fatCtrl.number = goals.fat;
+        _fillGoals(provider);
         final weights = provider.weightLogs;
         _weightCtrl.number =
             weights.isNotEmpty ? weights.last.weightKg : null;
@@ -383,6 +404,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             l10n.fatG,
                             null,
                             l10n,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _buildGoalField(
+                            _waterGoalCtrl,
+                            l10n.waterGoalMl,
+                            Icons.water_drop_outlined,
+                            l10n,
+                            range: (minWaterGoalMl, maxWaterGoalMl),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildGoalField(
+                            _waterGlassCtrl,
+                            l10n.waterGlassMl,
+                            Icons.local_drink_outlined,
+                            l10n,
+                            range: (minWaterGlassMl, maxWaterGlassMl),
                           ),
                         ),
                       ],
@@ -767,8 +813,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     TextEditingController ctrl,
     String label,
     IconData? icon,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    // Whole numbers within these limits; without it any positive number.
+    (int, int)? range,
+  }) {
     return TextFormField(
       controller: ctrl,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -783,6 +831,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (v == null || v.trim().isEmpty) return l10n.cannotBeEmpty;
         final n = parseDecimal(v);
         if (n == null || n <= 0) return l10n.invalidValue;
+        if (range case (final min, final max)
+            when n < min || n > max || n != n.truncateToDouble()) {
+          return l10n.valueBetween(min, max);
+        }
         return null;
       },
     );

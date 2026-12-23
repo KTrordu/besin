@@ -7,6 +7,7 @@ import 'package:kalori_takip/providers/draft_provider.dart';
 import 'package:kalori_takip/providers/food_library_provider.dart';
 import 'package:kalori_takip/providers/nutrition_provider.dart';
 import 'package:kalori_takip/providers/workout_provider.dart';
+import 'package:kalori_takip/screens/dashboard_screen.dart';
 import 'package:kalori_takip/services/storage_service.dart';
 import 'package:provider/provider.dart';
 
@@ -80,6 +81,16 @@ class TestApp {
     await tester.pumpAndSettle();
   }
 
+  /// Opens Today. Its streak banner never stops moving, so tests on it use
+  /// [settle] and [tapOn] instead of `pumpAndSettle`.
+  Future<void> openDashboard(WidgetTester tester) async {
+    await pump(tester, const SizedBox());
+    Navigator.of(
+      tester.element(find.byType(SizedBox).first),
+    ).push(MaterialPageRoute<void>(builder: (_) => const DashboardScreen()));
+    await settle(tester);
+  }
+
   Future<void> pump(WidgetTester tester, Widget home) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 2400);
@@ -103,6 +114,21 @@ class TestApp {
     );
     await tester.pumpAndSettle();
   }
+}
+
+/// Long enough for a route, a menu and a write to finish.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Scrolls [finder] into view, taps it and waits with [settle].
+Future<void> tapOn(WidgetTester tester, Finder finder) async {
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pump();
+  await tester.tap(finder);
+  await settle(tester);
 }
 
 /// The text field whose label is [label].

@@ -182,10 +182,12 @@ class StatsScreen extends StatelessWidget {
                     icon: Icons.water_drop_outlined,
                   ),
                   const SizedBox(height: 12),
-                  Selector<NutritionProvider, List<DailyLog>>(
-                    selector: (_, p) => p.getRecentLogs(30),
-                    shouldRebuild: _waterSectionChanged,
-                    builder: (_, logs, _) => _WaterStatsCard(logs: logs),
+                  Selector<NutritionProvider, (List<DailyLog>, int)>(
+                    selector: (_, p) => (p.getRecentLogs(30), p.waterGoalMl),
+                    shouldRebuild: (a, b) =>
+                        a.$2 != b.$2 || _waterSectionChanged(a.$1, b.$1),
+                    builder: (_, data, _) =>
+                        _WaterStatsCard(logs: data.$1, goalMl: data.$2),
                   ),
                   const SizedBox(height: 24),
 
@@ -1071,9 +1073,10 @@ class _CorrelationRow extends StatelessWidget {
 // ──────────────────────────────────────────────────
 
 class _WaterStatsCard extends StatelessWidget {
-  const _WaterStatsCard({required this.logs});
+  const _WaterStatsCard({required this.logs, required this.goalMl});
 
   final List<DailyLog> logs;
+  final int goalMl;
 
   static const _waterBlue = kWaterColor;
 
@@ -1086,7 +1089,7 @@ class _WaterStatsCard extends StatelessWidget {
         ? 0.0
         : daysWithData.fold(0.0, (s, l) => s + l.waterIntake) /
               daysWithData.length;
-    final daysMetGoal = logs.where((l) => l.waterIntake >= waterGoalMl).length;
+    final daysMetGoal = logs.where((l) => l.waterIntake >= goalMl).length;
 
     return Card(
       child: Padding(
@@ -1114,7 +1117,7 @@ class _WaterStatsCard extends StatelessWidget {
                 iconColor: kSuccessColor,
                 label: l10n.daysMetGoal,
                 value: l10n.daysCount(daysMetGoal),
-                sub: l10n.waterGoalThreshold,
+                sub: l10n.waterGoalThreshold(goalMl),
               ),
             ),
           ],

@@ -1057,8 +1057,8 @@ abstract class AppLocalizations {
   /// No description provided for @waterGoalThreshold.
   ///
   /// In en, this message translates to:
-  /// **'≥ 2000 ml / day'**
-  String get waterGoalThreshold;
+  /// **'≥ {n} ml / day'**
+  String waterGoalThreshold(int n);
 
   /// No description provided for @confirm.
   ///
@@ -2121,6 +2121,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See Automatic Backup in Settings.'**
   String get autoBackupWarningHint;
+
+  /// No description provided for @waterGoalMl.
+  ///
+  /// In en, this message translates to:
+  /// **'Water (ml)'**
+  String get waterGoalMl;
+
+  /// No description provided for @waterGlassMl.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass (ml)'**
+  String get waterGlassMl;
+
+  /// No description provided for @valueBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'From {min} to {max}'**
+  String valueBetween(int min, int max);
 }
 
 class _AppLocalizationsDelegate

@@ -22,3 +22,13 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 - **Karar:** B-32 (yazılamayan su, hedef, kilo ve ayarlar) çok sayıda ekranı ilgilendirdiği için düzeltilmedi.
 - **Denenmeyen:** B-23'ün AI yolu (test ortamında AI adresi tanımlı değil).
 - Test: analyze temiz, 412 test geçti. Commit: `fix: gece taramasında bulunan hatalar`.
+
+## G3: Su hedefi ve bardak boyu - bitti
+
+- Ayarlar > Günlük Hedefler'de "Su (ml)" ve "Bardak (ml)" alanları, aynı "Hedefleri Kaydet" düğmesiyle kaydediliyor. Bugün kartı, istatistik ve metinler yeni değerleri kullanıyor.
+- Yedeğe giriyor (`waterGoalMl`, `waterGlassMl`). Bu alanlar olmayan eski yedek yüklenince mevcut değerler kalıyor.
+- **Karar:** hedef 100 - 10000, bardak 10 - 2000 ml, yalnızca tam sayı.
+- **Karar:** su hedefi günlere kopyalanmıyor; değişince geçmiş günler de yeni hedefe göre sayılır. Gün başına saklamak kayıt biçimini değiştirirdi.
+- Dar ekran ve büyük yazıda Bugün ekranındaki kalori, makro, su ve cheat day satırlarının taşması da düzeltildi.
+- Yeni not: B-34 (seri animasyonu hiç durmuyor), düzeltilmedi.
+- Test: analyze temiz, 419 test geçti. Commit: `feat: su hedefi ve bardak boyu`.

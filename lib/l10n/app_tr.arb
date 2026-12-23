@@ -172,7 +172,7 @@
   "tooltipGoal": "Hedef: {value}",
   "workoutDays": "({n} gün)",
   "daysCount": "{n} gün",
-  "waterGoalThreshold": "≥ 2000 ml / gün",
+  "waterGoalThreshold": "≥ {n} ml / gün",
   "confirm": "Onayla",
   "backupJson": "Yedekle (JSON)",
   "backupJsonSub": "Tüm verileri JSON yedek dosyası olarak dışa aktar",
@@ -401,5 +401,8 @@
   "backupNoPicker": "Bu telefonda klasör seçebilecek bir uygulama yok.",
   "backupOtherProblem": "Yedek klasöre yazılamadı.",
   "autoBackupWarning": "3 gündür otomatik yedek alınamıyor",
-  "autoBackupWarningHint": "Ayarlar'daki Otomatik Yedek bölümüne bak."
+  "autoBackupWarningHint": "Ayarlar'daki Otomatik Yedek bölümüne bak.",
+  "waterGoalMl": "Su (ml)",
+  "waterGlassMl": "Bardak (ml)",
+  "valueBetween": "{min} - {max} arası"
 }

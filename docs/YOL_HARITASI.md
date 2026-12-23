@@ -33,7 +33,6 @@ Hepsi öneri, karar verilmedi. Seçilenler yukarıdaki sıraya taşındı.
 | Fikir | Neden | Büyüklük |
 |---|---|---|
 | Öğünü başka güne taşı | Yanlış güne girilen öğün | Küçük |
-| Ayarlanabilir su hedefi ve bardak boyu | Şu an sabit 2000 / 250 ml | Küçük |
 | Kiloda hareketli ortalama | Geçmiş ekranı hazır (B-15) | Küçük |
 | Antrenman etiketi ile set kayıtlarını bağla | Aynı bilgi iki kez giriliyor | Orta |
 | Haftalık özet | Hedefe uyum ve eğilim | Orta |

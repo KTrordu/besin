@@ -176,6 +176,22 @@ class StorageService {
     'streakRequireFat': (_streakRequireFatKey, false),
   };
 
+  /// Backup name → preference key, default and accepted range.
+  static const _intSettings = {
+    'waterGoalMl': (
+      _waterGoalMlKey,
+      defaultWaterGoalMl,
+      minWaterGoalMl,
+      maxWaterGoalMl,
+    ),
+    'waterGlassMl': (
+      _waterGlassMlKey,
+      defaultWaterGlassMl,
+      minWaterGlassMl,
+      maxWaterGlassMl,
+    ),
+  };
+
   /// Raw copies of damaged records, one JSON string each. Only ever added to.
   static const _corruptRecordsKey = 'corrupt_records';
   static const _corruptRecordsBackupKey = 'corruptRecords';
@@ -545,6 +561,20 @@ class StorageService {
   Future<void> saveEnableWorkoutTracking(bool value) async =>
       _prefs.setBool(_enableWorkoutTrackingKey, value);
 
+  // ── Water ─────────────────────────────────────
+
+  static const _waterGoalMlKey = 'water_goal_ml';
+  static const _waterGlassMlKey = 'water_glass_ml';
+
+  int loadWaterGoalMl() => _prefs.getInt(_waterGoalMlKey) ?? defaultWaterGoalMl;
+
+  int loadWaterGlassMl() =>
+      _prefs.getInt(_waterGlassMlKey) ?? defaultWaterGlassMl;
+
+  Future<void> saveWaterGoalMl(int ml) => _write(_waterGoalMlKey, ml);
+
+  Future<void> saveWaterGlassMl(int ml) => _write(_waterGlassMlKey, ml);
+
   // ── Macro tracking ────────────────────────────
 
   static const _trackProteinKey = 'track_protein';
@@ -648,6 +678,9 @@ class StorageService {
       for (final MapEntry(key: name, value: (key, fallback))
           in _boolSettings.entries)
         name: stored[key] as bool? ?? fallback,
+      for (final MapEntry(key: name, value: (key, fallback, _, _))
+          in _intSettings.entries)
+        name: stored[key] as int? ?? fallback,
       'streakThreshold': stored[_streakThresholdKey] as double? ?? 0.90,
     };
   }
@@ -747,6 +780,14 @@ class StorageService {
         throw FormatException('damaged_setting: $name');
       }
     }
+    for (final MapEntry(key: name, value: (_, _, min, max))
+        in _intSettings.entries) {
+      if (!data.containsKey(name)) continue; // older than the setting
+      final value = data[name];
+      if (value is! int || value < min || value > max) {
+        throw FormatException('damaged_setting: $name');
+      }
+    }
     if (data.containsKey('streakThreshold')) {
       final threshold = data['streakThreshold'];
       // The settings slider cannot show anything outside this range.
@@ -771,6 +812,10 @@ class StorageService {
     }
     for (final MapEntry(key: name, value: (key, _)) in _boolSettings.entries) {
       if (data[name] case final bool value) await _write(key, value);
+    }
+    for (final MapEntry(key: name, value: (key, _, _, _))
+        in _intSettings.entries) {
+      if (data[name] case final int value) await _write(key, value);
     }
     if (data['streakThreshold'] case final num value) {
       await _write(_streakThresholdKey, value.toDouble());

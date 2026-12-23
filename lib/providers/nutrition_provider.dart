@@ -40,6 +40,8 @@ class NutritionProvider extends ChangeNotifier {
   bool _streakRequireCarbs = false;
   bool _streakRequireFat = false;
   double _streakThreshold = 0.90;
+  int _waterGoalMl = defaultWaterGoalMl;
+  int _waterGlassMl = defaultWaterGlassMl;
 
   // ── Getters ───────────────────────────────────
 
@@ -59,6 +61,10 @@ class NutritionProvider extends ChangeNotifier {
   bool get streakRequireCarbs => _streakRequireCarbs;
   bool get streakRequireFat => _streakRequireFat;
   double get streakThreshold => _streakThreshold;
+  int get waterGoalMl => _waterGoalMl;
+
+  /// What one tap on the water card adds.
+  int get waterGlassMl => _waterGlassMl;
   List<WeightLog> get weightLogs => List.unmodifiable(_weightLogs);
   List<DailyLog> get allDailyLogs {
     final list = _dailyLogs.values.toList();
@@ -102,6 +108,8 @@ class NutritionProvider extends ChangeNotifier {
     _streakRequireCarbs = await _storage.loadStreakRequireCarbs();
     _streakRequireFat = await _storage.loadStreakRequireFat();
     _streakThreshold = await _storage.loadStreakThreshold();
+    _waterGoalMl = _storage.loadWaterGoalMl();
+    _waterGlassMl = _storage.loadWaterGlassMl();
     _recalculateStreak();
     _isLoading = false;
     notifyListeners();
@@ -212,6 +220,22 @@ class NutritionProvider extends ChangeNotifier {
       await _storage.saveDailyLogs(_dailyLogs);
     }
     await _persistStreak();
+    notifyListeners();
+  }
+
+  /// Throws, with nothing changed on screen, when it cannot be written.
+  Future<void> updateWaterSettings({
+    required int goalMl,
+    required int glassMl,
+  }) async {
+    if (goalMl != _waterGoalMl) {
+      await _storage.saveWaterGoalMl(goalMl);
+      _waterGoalMl = goalMl;
+    }
+    if (glassMl != _waterGlassMl) {
+      await _storage.saveWaterGlassMl(glassMl);
+      _waterGlassMl = glassMl;
+    }
     notifyListeners();
   }
 

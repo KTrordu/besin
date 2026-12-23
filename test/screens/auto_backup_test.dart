@@ -53,6 +53,7 @@ void main() {
 
   Future<void> tap(WidgetTester t, Finder finder) async {
     await t.ensureVisible(finder);
+    await t.pumpAndSettle();
     await t.tap(finder);
     await t.pumpAndSettle();
   }
