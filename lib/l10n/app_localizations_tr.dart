@@ -355,7 +355,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get showWorkoutTrackingSub =>
-      'Dashboard\'da antrenman seçiciyi gösterir';
+      'Bugün ekranındaki antrenman seçiciyi ve Antrenman sekmesini gösterir. Kapatınca kayıtlar silinmez.';
 
   @override
   String get macrosToTrack => 'Takip Edilecek Makrolar';

@@ -35,7 +35,7 @@ Ekranlar -> AiFoodService -> ai_proxy Worker -> Gemini
 
 Her değişiklik aynı yolu izler: ekran provider metodunu çağırır, provider belleği günceller, ilgili anahtarın **tamamını** diske yazar, `notifyListeners()` çağırır.
 
-Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'ın `init()` metodu birlikte beklenir. Bozuk tek kayıtlar atlanır ve kullanıcıya bildirilir. Bir koleksiyonun tamamı okunamıyorsa uygulama yerine `InitErrorApp` gösterilir: telefonun dilinde, "ham veriyi dışa aktar" düğmesiyle. Sekmeler ilk açıldıklarında kurulur, sonra `Offstage` içinde canlı kalır.
+Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'ın `init()` metodu birlikte beklenir. Bozuk tek kayıtlar atlanır ve kullanıcıya bildirilir. Bir koleksiyonun tamamı okunamıyorsa uygulama yerine `InitErrorApp` gösterilir: telefonun dilinde, "ham veriyi dışa aktar" düğmesiyle. Sekmeler ilk açıldıklarında kurulur, sonra `Offstage` içinde canlı kalır. Sıra numarasıyla değil `_Tab` ile izlenirler; antrenman takibi kapalıyken Antrenman sekmesi gizlenir, kayıtları durur.
 
 ## 3. Ne nerede?
 
@@ -50,7 +50,9 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | Tarif oluşturma / tariften öğün ekleme | `screens/recipe_edit_screen.dart` / `screens/use_recipe_sheet.dart` |
 | Antrenman sekmesi, egzersiz grafiği | `screens/workout_screen.dart`, `screens/exercise_stats_screen.dart` |
 | İstatistikler ve grafikler | `screens/stats_screen.dart` |
-| Hedefler, kilo, seri kuralları, CSV, yedekleme | `screens/settings_screen.dart` |
+| Hedefler, bugünkü kilo, seri kuralları, CSV, yedekleme | `screens/settings_screen.dart` |
+| Kilo geçmişi: ekleme, düzeltme, silme | `screens/weight_history_screen.dart` |
+| Alt menü sekmeleri | `main.dart` (`_Tab`) |
 | Seri hesabı, günün başarılı sayılması | `providers/nutrition_provider.dart` (`_isDaySuccessful`, `_recalculateStreak`) |
 | Barkod sonucunun yorumlanması | `services/open_food_facts_service.dart` |
 | Barkod bilgi / hata kutusu (100 g mı, 1 porsiyon mu) | `widgets/scan_info_banner.dart` |

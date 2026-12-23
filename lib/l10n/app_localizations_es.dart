@@ -356,7 +356,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get showWorkoutTrackingSub =>
-      'Muestra el selector de entrenamiento en el panel';
+      'Muestra el selector de entrenamiento en la pantalla de hoy y la pestaña de entrenamiento. Al desactivarlo no se borra nada.';
 
   @override
   String get macrosToTrack => 'Macros a seguir';

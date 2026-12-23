@@ -358,7 +358,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get showWorkoutTrackingSub =>
-      'Affiche le sélecteur d\'entraînement sur le tableau de bord';
+      'Affiche le sélecteur d\'entraînement sur l\'écran du jour et l\'onglet Entraînement. La désactivation ne supprime rien.';
 
   @override
   String get macrosToTrack => 'Macros à suivre';

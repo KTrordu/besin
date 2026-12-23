@@ -111,7 +111,7 @@
   "invalidWeightValue": "Gültigen Gewichtswert eingeben",
   "appSettings": "App-Einstellungen",
   "showWorkoutTracking": "Trainingsverfolgung anzeigen",
-  "showWorkoutTrackingSub": "Zeigt Trainingsauswahl im Dashboard",
+  "showWorkoutTrackingSub": "Zeigt die Trainingsauswahl auf dem Heute-Bildschirm und den Trainings-Tab. Beim Ausschalten wird nichts gelöscht.",
   "macrosToTrack": "Zu verfolgende Makros",
   "customNutrients": "Benutzerdefinierte Nährstoffe",
   "customNutrientsSub": "Zusätzliche Nährstoffe wie Ballaststoffe, Natrium definieren",

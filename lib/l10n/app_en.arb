@@ -195,7 +195,7 @@
   "invalidWeightValue": "Enter a valid weight value",
   "appSettings": "App Settings",
   "showWorkoutTracking": "Show Workout Tracking",
-  "showWorkoutTrackingSub": "Shows workout selector on Dashboard",
+  "showWorkoutTrackingSub": "Shows the workout selector on the Today screen and the Workout tab. Turning it off deletes nothing.",
   "macrosToTrack": "Macros to Track",
   "customNutrients": "Custom Nutrients",
   "customNutrientsSub": "Define additional nutrients like Fiber, Sodium",

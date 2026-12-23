@@ -12,7 +12,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P3 | Gece yarısı ve bugünün hedefi | B-05, B-10 | Bitti (2026-12-23) |
 | P4 | Yedek yükleme ve bozuk kayıt | B-01, B-02 | Bitti (2026-12-23) |
 | P5 | Öğün grubu ve barkod | B-13, B-14, B-17, B-18 | Bitti (2026-12-23) |
-| P6 | Kilo geçmişi ve Antrenman sekmesi | B-15, B-16 | Bekliyor |
+| P6 | Kilo geçmişi ve Antrenman sekmesi | B-15, B-16 | Bitti (2026-12-23) |
 | P7 | Küçük hatalar, temizlik, CI | B-12, B-19, B-20 | Bekliyor |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.

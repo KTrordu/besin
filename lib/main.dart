@@ -191,6 +191,19 @@ class KaloriTakipApp extends StatelessWidget {
   }
 }
 
+// Tabs are tracked by identity, not position: the workout tab can be hidden.
+enum _Tab {
+  today(DashboardScreen()),
+  foods(FoodsScreen()),
+  workout(WorkoutScreen()),
+  stats(StatsScreen()),
+  settings(SettingsScreen());
+
+  const _Tab(this.screen);
+
+  final Widget screen;
+}
+
 class _MainNavigation extends StatefulWidget {
   const _MainNavigation();
 
@@ -199,10 +212,10 @@ class _MainNavigation extends StatefulWidget {
 }
 
 class _MainNavigationState extends State<_MainNavigation> {
-  int _currentIndex = 0;
+  _Tab _current = _Tab.today;
 
   // Only build a tab on first visit; keep it alive in Offstage afterwards.
-  final Set<int> _builtTabs = {0};
+  final Set<_Tab> _builtTabs = {_Tab.today};
 
   @override
   void initState() {
@@ -230,64 +243,66 @@ class _MainNavigationState extends State<_MainNavigation> {
     );
   }
 
-  static const _tabWidgets = [
-    DashboardScreen(),
-    FoodsScreen(),
-    WorkoutScreen(),
-    StatsScreen(),
-    SettingsScreen(),
-  ];
+  NavigationDestination _destination(_Tab tab, AppLocalizations l10n) {
+    final (icon, selectedIcon, label) = switch (tab) {
+      _Tab.today => (Icons.home_outlined, Icons.home, l10n.navToday),
+      _Tab.foods => (
+        Icons.lunch_dining_outlined,
+        Icons.lunch_dining,
+        l10n.navFoods,
+      ),
+      _Tab.workout => (
+        Icons.fitness_center_outlined,
+        Icons.fitness_center,
+        l10n.navWorkout,
+      ),
+      _Tab.stats => (Icons.bar_chart_outlined, Icons.bar_chart, l10n.navStats),
+      _Tab.settings => (
+        Icons.settings_outlined,
+        Icons.settings,
+        l10n.navSettings,
+      ),
+    };
+    return NavigationDestination(
+      icon: Icon(icon),
+      selectedIcon: Icon(selectedIcon),
+      label: label,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final showWorkout = context.select<NutritionProvider, bool>(
+      (p) => p.enableWorkoutTracking,
+    );
+    final visible = [
+      for (final tab in _Tab.values)
+        if (tab != _Tab.workout || showWorkout) tab,
+    ];
+    if (!visible.contains(_current)) _current = _Tab.today;
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
-        children: List.generate(_tabWidgets.length, (i) {
-          if (!_builtTabs.contains(i)) return const SizedBox.shrink();
-          return Offstage(
-            offstage: i != _currentIndex,
-            child: TickerMode(
-              enabled: i == _currentIndex,
-              child: _tabWidgets[i],
-            ),
-          );
-        }),
+        children: [
+          // One child per tab, hidden or not, so the others keep their state.
+          for (final tab in _Tab.values)
+            if (visible.contains(tab) && _builtTabs.contains(tab))
+              Offstage(
+                offstage: tab != _current,
+                child: TickerMode(enabled: tab == _current, child: tab.screen),
+              )
+            else
+              const SizedBox.shrink(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
+        selectedIndex: visible.indexOf(_current),
         onDestinationSelected: (i) => setState(() {
-          _builtTabs.add(i);
-          _currentIndex = i;
+          _current = visible[i];
+          _builtTabs.add(_current);
         }),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: l10n.navToday,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.lunch_dining_outlined),
-            selectedIcon: const Icon(Icons.lunch_dining),
-            label: l10n.navFoods,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.fitness_center_outlined),
-            selectedIcon: const Icon(Icons.fitness_center),
-            label: l10n.navWorkout,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            selectedIcon: const Icon(Icons.bar_chart),
-            label: l10n.navStats,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
-            label: l10n.navSettings,
-          ),
-        ],
+        destinations: [for (final tab in visible) _destination(tab, l10n)],
       ),
     );
   }

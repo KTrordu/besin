@@ -355,7 +355,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get showWorkoutTracking => 'Mostrar rastreamento de treino';
 
   @override
-  String get showWorkoutTrackingSub => 'Exibe seletor de treino no painel';
+  String get showWorkoutTrackingSub =>
+      'Exibe o seletor de treino na tela de hoje e a aba de treino. Desativar não apaga nada.';
 
   @override
   String get macrosToTrack => 'Macros a rastrear';

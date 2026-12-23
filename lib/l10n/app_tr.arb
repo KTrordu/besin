@@ -111,7 +111,7 @@
   "invalidWeightValue": "Geçerli bir kilo değeri girin",
   "appSettings": "Uygulama Ayarları",
   "showWorkoutTracking": "Antrenman Takibini Göster",
-  "showWorkoutTrackingSub": "Dashboard'da antrenman seçiciyi gösterir",
+  "showWorkoutTrackingSub": "Bugün ekranındaki antrenman seçiciyi ve Antrenman sekmesini gösterir. Kapatınca kayıtlar silinmez.",
   "macrosToTrack": "Takip Edilecek Makrolar",
   "customNutrients": "Özel Besinler",
   "customNutrientsSub": "Lif, Sodyum gibi ek besin değerleri tanımlayın",

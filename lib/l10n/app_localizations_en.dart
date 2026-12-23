@@ -353,7 +353,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showWorkoutTracking => 'Show Workout Tracking';
 
   @override
-  String get showWorkoutTrackingSub => 'Shows workout selector on Dashboard';
+  String get showWorkoutTrackingSub =>
+      'Shows the workout selector on the Today screen and the Workout tab. Turning it off deletes nothing.';
 
   @override
   String get macrosToTrack => 'Macros to Track';

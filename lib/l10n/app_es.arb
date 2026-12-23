@@ -111,7 +111,7 @@
   "invalidWeightValue": "Introduce un valor de peso válido",
   "appSettings": "Configuración de la app",
   "showWorkoutTracking": "Mostrar seguimiento de entrenamiento",
-  "showWorkoutTrackingSub": "Muestra el selector de entrenamiento en el panel",
+  "showWorkoutTrackingSub": "Muestra el selector de entrenamiento en la pantalla de hoy y la pestaña de entrenamiento. Al desactivarlo no se borra nada.",
   "macrosToTrack": "Macros a seguir",
   "customNutrients": "Nutrientes personalizados",
   "customNutrientsSub": "Define nutrientes adicionales como fibra, sodio",

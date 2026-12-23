@@ -8,6 +8,15 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 |---|---|---|
 | 2026-12-22 | Proje dokümanlarının ana kopyası repodaki `docs/` klasörü | Kodla birlikte sürümlenir, Claude ve Codex aynı kaynağı okur |
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
+| 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
+
+## 2026-12-23: P6, kilo geçmişi ve Antrenman sekmesi (B-15, B-16)
+
+- P5 telefonda denendi, sorun çıkmadı; main push edildi. P6 yerelde.
+- Ayarlar'daki kilo bölümünden "Kilo Geçmişi" açılıyor: geçmiş güne ekleme, düzeltme (tarih dahil) ve onaylı silme. Her günün tek kaydı var; dolu bir gün seçilirse form uyarıyor.
+- Kilo grafiği günleri gerçek aralığıyla çiziyor. Eşit olmayan aralıklarda taşmaması için çizgi artık düz.
+- Antrenman takibi kapanınca sekme gizleniyor, açılınca kayıtlarla birlikte dönüyor.
+- Testler: `test/screens/weight_history_test.dart`, `test/screens/navigation_test.dart`.
 
 ## 2026-12-23: P5, öğün grubu ve barkod (B-13, B-14, B-17, B-18)
 

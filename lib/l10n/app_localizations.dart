@@ -733,7 +733,7 @@ abstract class AppLocalizations {
   /// No description provided for @showWorkoutTrackingSub.
   ///
   /// In en, this message translates to:
-  /// **'Shows workout selector on Dashboard'**
+  /// **'Shows the workout selector on the Today screen and the Workout tab. Turning it off deletes nothing.'**
   String get showWorkoutTrackingSub;
 
   /// No description provided for @macrosToTrack.

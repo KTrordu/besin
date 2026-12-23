@@ -355,7 +355,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showWorkoutTracking => 'Trainingsverfolgung anzeigen';
 
   @override
-  String get showWorkoutTrackingSub => 'Zeigt Trainingsauswahl im Dashboard';
+  String get showWorkoutTrackingSub =>
+      'Zeigt die Trainingsauswahl auf dem Heute-Bildschirm und den Trainings-Tab. Beim Ausschalten wird nichts gelöscht.';
 
   @override
   String get macrosToTrack => 'Zu verfolgende Makros';
