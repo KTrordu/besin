@@ -10,6 +10,14 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-23: Güvenlik kopyaları (B-21)
+
+- Ayarlar'ın altında "Güvenlik Kopyaları" bölümü var: tarihiyle liste, paylaşma ve onaylı geri yükleme (mevcut güvenli yükleme akışı).
+- Yeni bir yükleme başarıyla bitince en yeni 3 kopya kalıyor. Reddedilen ya da yarıda kalan yükleme hiçbir kopyayı silmiyor.
+- Aynı saniyede alınan iki kopya artık birbirinin üzerine yazılmıyor.
+- Yeni kopyalar boş bölümleri de içeriyor, geri dönünce yüklenen yedeğin kayıtları arada kalmıyor. Bu değişiklikten önce alınmış kopyalarda boş bölümler yazılı değil.
+- Testler: `test/services/safety_copies_test.dart`, `startup_and_restore_test.dart` ekleri.
+
 ## 2026-12-23: P6, kilo geçmişi ve Antrenman sekmesi (B-15, B-16)
 
 - P5 telefonda denendi, sorun çıkmadı; main push edildi. P6 yerelde.

@@ -568,7 +568,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreConfirmBody =>
-      'This will overwrite all current data with the backup. This cannot be undone.';
+      'This will overwrite your current data with the backup. A safety copy of the current data is made first.';
 
   @override
   String get barcodeServiceError =>
@@ -926,5 +926,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String deleteWeightConfirm(String date) {
     return 'The weight for $date will be deleted.';
+  }
+
+  @override
+  String get safetyCopies => 'Safety Copies';
+
+  @override
+  String get safetyCopiesSub =>
+      'Made automatically before a backup is restored. The newest 3 are kept.';
+
+  @override
+  String get noSafetyCopies => 'No safety copies yet';
+
+  @override
+  String get shareCopy => 'Share copy';
+
+  @override
+  String get restoreCopy => 'Restore copy';
+
+  @override
+  String restoreCopyConfirm(String date) {
+    return 'Your data will go back to the copy from $date. A safety copy of the current data is made first.';
   }
 }

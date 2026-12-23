@@ -40,6 +40,9 @@ class _Section {
 /// A record that could not be decoded, kept exactly as it was found.
 typedef _Damaged = ({String id, dynamic raw});
 
+/// A copy of the data as it was before a backup was restored.
+typedef SafetyCopy = ({File file, DateTime createdAt});
+
 class StorageService {
   StorageService({this.documentsDirectory = getApplicationDocumentsDirectory});
 
@@ -664,7 +667,9 @@ class StorageService {
   /// [BackupTooNewException] when a newer app version wrote it. The providers
   /// still hold the old data afterwards, so call `restoreBackup` instead of
   /// using this directly.
-  Future<void> importDataFromJson(String jsonString) async {
+  ///
+  /// Returns the safety copy that was made.
+  Future<File> importDataFromJson(String jsonString) async {
     dynamic decoded;
     try {
       decoded = jsonDecode(jsonString);
@@ -689,15 +694,86 @@ class StorageService {
       await _rollBack(before, safetyCopy);
       rethrow;
     }
+    return safetyCopy;
   }
 
+  // ── Safety copies ─────────────────────────────
+
+  static const _keptSafetyCopies = 3;
+
+  /// Only files with exactly this kind of name are ever listed or deleted.
+  static final _safetyCopyName = RegExp(
+    r'^besin_before_restore_(\d{8})_(\d{6})(?:_(\d+))?\.json$',
+  );
+
   Future<File> _writeSafetyCopy() async {
-    final json = jsonEncode(buildBackupMap());
+    // Restoring leaves sections missing from a backup alone, so the copy also
+    // names the empty ones. Otherwise going back to it would keep records that
+    // came with the restored backup.
+    final json = jsonEncode({
+      for (final section in [_dailyLogs, _exerciseLogs])
+        section.backupKey: const <String, dynamic>{},
+      for (final section in [
+        _weightLogs,
+        _customNutrients,
+        _savedFoods,
+        _foodCategorySortPresets,
+        _recipes,
+        _savedExercises,
+      ])
+        section.backupKey: const <dynamic>[],
+      _defaultGoals.backupKey: DailyGoals.defaultGoals.toJson(),
+      _streakData.backupKey: const StreakData().toJson(),
+      _foodCategorySortSelection.backupKey: const FoodCategorySortSelection()
+          .toJson(),
+      ...buildBackupMap(),
+    });
     final dir = await documentsDirectory();
     final stamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-    final file = File('${dir.path}/besin_before_restore_$stamp.json');
+    final name = '${dir.path}/besin_before_restore_$stamp';
+    var file = File('$name.json');
+    for (var i = 2; await file.exists(); i++) {
+      file = File('${name}_$i.json');
+    }
     return file.writeAsString(json, flush: true);
   }
+
+  /// The safety copies in the documents folder, newest first.
+  Future<List<SafetyCopy>> listSafetyCopies() async {
+    final dir = await documentsDirectory();
+    final found = <(SafetyCopy, int)>[];
+    await for (final entry in dir.list(followLinks: false)) {
+      if (entry is! File) continue;
+      final match = _safetyCopyName.firstMatch(entry.uri.pathSegments.last);
+      if (match == null) continue;
+      final copy = (
+        file: entry,
+        createdAt: DateTime.parse('${match[1]}T${match[2]}'),
+      );
+      found.add((copy, int.parse(match[3] ?? '1')));
+    }
+    found.sort((a, b) {
+      final byTime = b.$1.createdAt.compareTo(a.$1.createdAt);
+      return byTime != 0 ? byTime : b.$2.compareTo(a.$2);
+    });
+    return [for (final (copy, _) in found) copy];
+  }
+
+  /// Deletes all but the newest copies. [latest], the one just made, always
+  /// stays, even if the phone's clock has been set back since the others.
+  Future<void> deleteOldSafetyCopies(File latest) async {
+    final latestName = latest.uri.pathSegments.last;
+    final others = (await listSafetyCopies()).where(
+      (copy) => copy.file.uri.pathSegments.last != latestName,
+    );
+    for (final copy in others.skip(_keptSafetyCopies - 1)) {
+      await copy.file.delete();
+    }
+  }
+
+  Future<void> shareSafetyCopy(SafetyCopy copy) => Share.shareXFiles([
+    XFile(copy.file.path, mimeType: 'application/json'),
+  ], subject: 'Besin Backup');
 
   /// Puts every value in [before] back and removes keys that were not there.
   Future<void> _rollBack(Map<String, Object> before, File safetyCopy) async {

@@ -571,7 +571,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get restoreConfirmBody =>
-      'Dadurch werden alle aktuellen Daten überschrieben. Dieser Vorgang kann nicht rückgängig gemacht werden.';
+      'Deine aktuellen Daten werden durch die Sicherung überschrieben. Vorher wird eine Sicherheitskopie der aktuellen Daten erstellt.';
 
   @override
   String get barcodeServiceError =>
@@ -931,5 +931,26 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String deleteWeightConfirm(String date) {
     return 'Das Gewicht vom $date wird gelöscht.';
+  }
+
+  @override
+  String get safetyCopies => 'Sicherheitskopien';
+
+  @override
+  String get safetyCopiesSub =>
+      'Werden automatisch vor dem Wiederherstellen erstellt. Die neuesten 3 bleiben erhalten.';
+
+  @override
+  String get noSafetyCopies => 'Noch keine Sicherheitskopien';
+
+  @override
+  String get shareCopy => 'Kopie teilen';
+
+  @override
+  String get restoreCopy => 'Kopie wiederherstellen';
+
+  @override
+  String restoreCopyConfirm(String date) {
+    return 'Deine Daten werden auf die Kopie vom $date zurückgesetzt. Vorher wird eine Sicherheitskopie der aktuellen Daten erstellt.';
   }
 }

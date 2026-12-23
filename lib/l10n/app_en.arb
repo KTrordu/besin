@@ -321,7 +321,7 @@
     }
   },
   "restoreConfirmTitle": "Restore Backup?",
-  "restoreConfirmBody": "This will overwrite all current data with the backup. This cannot be undone.",
+  "restoreConfirmBody": "This will overwrite your current data with the backup. A safety copy of the current data is made first.",
   "barcodeServiceError": "The food database is not responding right now. Please try again later.",
   "networkError": "Network error. Please check your internet connection.",
   "csvDate": "Date",
@@ -484,6 +484,19 @@
   "deleteWeight": "Delete Weight",
   "deleteWeightConfirm": "The weight for {date} will be deleted.",
   "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyCopies": "Safety Copies",
+  "safetyCopiesSub": "Made automatically before a backup is restored. The newest 3 are kept.",
+  "noSafetyCopies": "No safety copies yet",
+  "shareCopy": "Share copy",
+  "restoreCopy": "Restore copy",
+  "restoreCopyConfirm": "Your data will go back to the copy from {date}. A safety copy of the current data is made first.",
+  "@restoreCopyConfirm": {
     "placeholders": {
       "date": {
         "type": "String"

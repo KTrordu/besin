@@ -570,7 +570,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get restoreConfirmBody =>
-      'Bu işlem mevcut tüm verilerin üzerine yazacak. Bu işlem geri alınamaz.';
+      'Mevcut verilerinizin üzerine yedek yazılacak. Önce mevcut verilerin güvenlik kopyası alınır.';
 
   @override
   String get barcodeServiceError =>
@@ -925,5 +925,26 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String deleteWeightConfirm(String date) {
     return '$date tarihli kilo kaydı silinecek.';
+  }
+
+  @override
+  String get safetyCopies => 'Güvenlik Kopyaları';
+
+  @override
+  String get safetyCopiesSub =>
+      'Yedek yüklenmeden önce otomatik alınır. En yeni 3 kopya saklanır.';
+
+  @override
+  String get noSafetyCopies => 'Henüz güvenlik kopyası yok';
+
+  @override
+  String get shareCopy => 'Kopyayı paylaş';
+
+  @override
+  String get restoreCopy => 'Kopyayı geri yükle';
+
+  @override
+  String restoreCopyConfirm(String date) {
+    return 'Verileriniz $date tarihli kopyaya dönecek. Önce mevcut verilerin güvenlik kopyası alınır.';
   }
 }

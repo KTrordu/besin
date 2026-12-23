@@ -13,7 +13,8 @@ import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../providers/restore_backup.dart';
 import '../providers/workout_provider.dart';
-import '../services/storage_service.dart' show BackupTooNewException;
+import '../services/storage_service.dart'
+    show BackupTooNewException, SafetyCopy;
 import '../theme/app_colors.dart';
 import '../utils/number_input.dart';
 import 'weight_history_screen.dart';
@@ -41,6 +42,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isRestoring = false;
   double? _streakThresholdDraft;
 
+  /// Null until the documents folder has been read.
+  List<SafetyCopy>? _safetyCopies;
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +58,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final weights = provider.weightLogs;
     if (weights.isNotEmpty) {
       _weightCtrl.number = weights.last.weightKg;
+    }
+    _loadSafetyCopies();
+  }
+
+  Future<void> _loadSafetyCopies() async {
+    try {
+      final copies = await context.read<NutritionProvider>().listSafetyCopies();
+      if (mounted) setState(() => _safetyCopies = copies);
+    } catch (e) {
+      debugPrint('Safety copies could not be listed: $e');
     }
   }
 
@@ -176,18 +190,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _importBackupJson() async {
+  Future<bool> _confirmRestore(String body) async {
     final l10n = AppLocalizations.of(context)!;
-    final provider = context.read<NutritionProvider>();
-    final library = context.read<FoodLibraryProvider>();
-    final workout = context.read<WorkoutProvider>();
-    final navigator = Navigator.of(context, rootNavigator: true);
-
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.restoreConfirmTitle),
-        content: Text(l10n.restoreConfirmBody),
+        content: Text(body),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -200,7 +209,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-    if (!mounted || confirmed != true) return;
+    return mounted && confirmed == true;
+  }
+
+  Future<void> _importBackupJson() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!await _confirmRestore(l10n.restoreConfirmBody)) return;
 
     FilePickerResult? result;
     try {
@@ -226,6 +240,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
 
+    final picked = result.files.first;
+    await _restore(() async {
+      if (picked.bytes != null) return utf8.decode(picked.bytes!);
+      if (picked.path != null) return File(picked.path!).readAsString();
+      throw const FormatException('cannot_read_file');
+    });
+  }
+
+  Future<void> _restoreSafetyCopy(SafetyCopy copy) async {
+    final l10n = AppLocalizations.of(context)!;
+    final date = _formatCopyDate(copy.createdAt);
+    if (!await _confirmRestore(l10n.restoreCopyConfirm(date))) return;
+    await _restore(copy.file.readAsString);
+  }
+
+  Future<void> _shareSafetyCopy(SafetyCopy copy) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await context.read<NutritionProvider>().shareSafetyCopy(copy);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.exportFailed(e.toString()))),
+      );
+    }
+  }
+
+  String _formatCopyDate(DateTime date) => DateFormat.yMMMMd(
+    Localizations.localeOf(context).languageCode,
+  ).addPattern('HH:mm').format(date);
+
+  /// Restores the backup returned by [readContent] and reports the result.
+  Future<void> _restore(Future<String> Function() readContent) async {
+    final l10n = AppLocalizations.of(context)!;
+    final provider = context.read<NutritionProvider>();
+    final library = context.read<FoodLibraryProvider>();
+    final workout = context.read<WorkoutProvider>();
+    final navigator = Navigator.of(context, rootNavigator: true);
+
     setState(() => _isRestoring = true);
     // Block the whole app meanwhile: anything saved before the providers are
     // reloaded would overwrite the restored data.
@@ -238,18 +291,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     try {
-      final picked = result.files.first;
-      final String content;
-      if (picked.bytes != null) {
-        content = utf8.decode(picked.bytes!);
-      } else if (picked.path != null) {
-        content = await File(picked.path!).readAsString(encoding: utf8);
-      } else {
-        throw const FormatException('cannot_read_file');
-      }
-
       await restoreBackup(
-        content,
+        await readContent(),
         nutrition: provider,
         library: library,
         workout: workout,
@@ -290,7 +333,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     } finally {
       navigator.pop(); // the progress dialog
-      if (mounted) setState(() => _isRestoring = false);
+      if (mounted) {
+        setState(() => _isRestoring = false);
+        _loadSafetyCopies(); // a failed restore can leave a new copy too
+      }
     }
   }
 
@@ -692,6 +738,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 32),
+                    _SectionHeader(
+                      icon: Icons.history,
+                      title: l10n.safetyCopies,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.safetyCopiesSub,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_safetyCopies case final copies?)
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            if (copies.isEmpty)
+                              ListTile(title: Text(l10n.noSafetyCopies)),
+                            for (final copy in copies)
+                              ListTile(
+                                title: Text(_formatCopyDate(copy.createdAt)),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.share_outlined),
+                                      tooltip: l10n.shareCopy,
+                                      onPressed: () => _shareSafetyCopy(copy),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.restore_outlined),
+                                      tooltip: l10n.restoreCopy,
+                                      onPressed: _isRestoring
+                                          ? null
+                                          : () => _restoreSafetyCopy(copy),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     const SizedBox(height: 32),
                   ],
                 ),

@@ -188,7 +188,7 @@
     }
   },
   "restoreConfirmTitle": "Sicherung wiederherstellen?",
-  "restoreConfirmBody": "Dadurch werden alle aktuellen Daten überschrieben. Dieser Vorgang kann nicht rückgängig gemacht werden.",
+  "restoreConfirmBody": "Deine aktuellen Daten werden durch die Sicherung überschrieben. Vorher wird eine Sicherheitskopie der aktuellen Daten erstellt.",
   "barcodeServiceError": "Die Lebensmitteldatenbank antwortet gerade nicht. Bitte später erneut versuchen.",
   "networkError": "Netzwerkfehler. Bitte Internetverbindung prüfen.",
   "csvDate": "Datum",
@@ -299,6 +299,19 @@
   "deleteWeight": "Gewicht löschen",
   "deleteWeightConfirm": "Das Gewicht vom {date} wird gelöscht.",
   "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyCopies": "Sicherheitskopien",
+  "safetyCopiesSub": "Werden automatisch vor dem Wiederherstellen erstellt. Die neuesten 3 bleiben erhalten.",
+  "noSafetyCopies": "Noch keine Sicherheitskopien",
+  "shareCopy": "Kopie teilen",
+  "restoreCopy": "Kopie wiederherstellen",
+  "restoreCopyConfirm": "Deine Daten werden auf die Kopie vom {date} zurückgesetzt. Vorher wird eine Sicherheitskopie der aktuellen Daten erstellt.",
+  "@restoreCopyConfirm": {
     "placeholders": {
       "date": {
         "type": "String"

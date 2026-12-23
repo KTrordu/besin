@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../models/daily_log.dart';
@@ -264,9 +265,17 @@ class NutritionProvider extends ChangeNotifier {
   Future<void> exportBackup() => _storage.exportDataAsJson();
 
   /// Writes the backup to storage only; see `restoreBackup`, which also
-  /// reloads the providers.
-  Future<void> importBackup(String jsonString) =>
+  /// reloads the providers. Returns the safety copy of the previous data.
+  Future<File> importBackup(String jsonString) =>
       _storage.importDataFromJson(jsonString);
+
+  Future<List<SafetyCopy>> listSafetyCopies() => _storage.listSafetyCopies();
+
+  Future<void> shareSafetyCopy(SafetyCopy copy) =>
+      _storage.shareSafetyCopy(copy);
+
+  Future<void> deleteOldSafetyCopies(File latest) =>
+      _storage.deleteOldSafetyCopies(latest);
 
   // ── Weight ────────────────────────────────────
 

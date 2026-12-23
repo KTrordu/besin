@@ -28,7 +28,7 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-18 | Orta | Bazı uyarılar açık pencerenin arkasında kalıyor | Çözüldü (2026-12-23, P5) |
 | B-19 | Düşük | Küçük hatalar | Açık |
 | B-20 | Düşük | Kod ve repo temizliği | Açık |
-| B-21 | Orta | Yedek yüklemeden önce alınan güvenlik kopyası uygulama içinden açılamıyor ve eski kopyalar birikiyor | Açık |
+| B-21 | Orta | Yedek yüklemeden önce alınan güvenlik kopyası uygulama içinden açılamıyor ve eski kopyalar birikiyor | Çözüldü (2026-12-23) |
 
 ## Kritik
 

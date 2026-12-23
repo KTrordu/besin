@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kalori_takip/l10n/app_localizations_tr.dart';
 import 'package:kalori_takip/main.dart';
@@ -144,6 +145,90 @@ void main() {
       expect(find.text(en.restoreTooNew), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+
+    /// Runs [action], which needs real file I/O, and lets it finish.
+    Future<void> withFiles(WidgetTester t, Future<void> Function() action) async {
+      await t.runAsync(() async {
+        await action();
+        for (var i = 0; i < 20; i++) {
+          await t.pump();
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      });
+      await t.pump(const Duration(seconds: 1));
+    }
+
+    File putCopy(String stamp, String food) =>
+        File('${documents.path}/besin_before_restore_$stamp.json')
+          ..writeAsStringSync(
+            jsonEncode({
+              'version': 2,
+              'savedFoods': [
+                {
+                  'id': food,
+                  'name': food,
+                  'calories': 1,
+                  'protein': 1,
+                  'carbs': 1,
+                  'fat': 1,
+                  'createdAt': '2026-01-01T00:00:00.000',
+                },
+              ],
+            }),
+          );
+
+    testWidgets('lists the safety copies and restores one of them', (t) async {
+      putCopy('20260102_080500', 'Old');
+      putCopy('20260103_091500', 'Older');
+      await withFiles(t, () => app.pump(t, const SettingsScreen()));
+      expect(find.text('January 3, 2026 09:15'), findsOneWidget);
+      final tile = find.widgetWithText(ListTile, 'January 2, 2026 08:05');
+      expect(tile, findsOneWidget);
+
+      await t.tap(
+        find.descendant(of: tile, matching: find.byTooltip(en.restoreCopy)),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text(en.cancel));
+      await t.pumpAndSettle();
+      expect(app.library.savedFoods, isEmpty);
+
+      await t.tap(
+        find.descendant(of: tile, matching: find.byTooltip(en.restoreCopy)),
+      );
+      await t.pumpAndSettle();
+      await withFiles(t, () => t.tap(find.text(en.confirm)));
+      expect(find.text(en.restoreSuccess), findsOneWidget);
+      expect(app.library.savedFoods.single.name, 'Old');
+      // The copy made just now joined the list.
+      expect(find.byTooltip(en.restoreCopy), findsNWidgets(3));
+    });
+
+    testWidgets('shares a safety copy', (t) async {
+      final file = putCopy('20260102_080500', 'Old');
+      final shared = <Object?>[];
+      const channel = MethodChannel('dev.fluttercommunity.plus/share');
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        shared.addAll((call.arguments as Map)['paths'] as List);
+        return 'ok';
+      });
+      addTearDown(
+        () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      await withFiles(t, () => app.pump(t, const SettingsScreen()));
+      await withFiles(t, () => t.tap(find.byTooltip(en.shareCopy)));
+      expect(File(shared.single as String).absolute.uri, file.absolute.uri);
+    });
+
+    testWidgets('says so when there are no safety copies', (t) async {
+      await withFiles(t, () => app.pump(t, const SettingsScreen()));
+      expect(find.text(en.noSafetyCopies), findsOneWidget);
     });
   });
 }

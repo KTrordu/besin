@@ -188,7 +188,7 @@
     }
   },
   "restoreConfirmTitle": "Restaurar backup?",
-  "restoreConfirmBody": "Isso substituirá todos os dados atuais. Esta ação não pode ser desfeita.",
+  "restoreConfirmBody": "Seus dados atuais serão substituídos pelo backup. Antes disso, é criada uma cópia de segurança dos dados atuais.",
   "barcodeServiceError": "O banco de dados de alimentos não está respondendo agora. Tente mais tarde.",
   "networkError": "Erro de rede. Verifique sua conexão com a internet.",
   "csvDate": "Data",
@@ -299,6 +299,19 @@
   "deleteWeight": "Excluir peso",
   "deleteWeightConfirm": "O peso de {date} será excluído.",
   "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyCopies": "Cópias de segurança",
+  "safetyCopiesSub": "Criadas automaticamente antes de uma restauração. As 3 mais recentes são mantidas.",
+  "noSafetyCopies": "Nenhuma cópia de segurança ainda",
+  "shareCopy": "Compartilhar cópia",
+  "restoreCopy": "Restaurar cópia",
+  "restoreCopyConfirm": "Seus dados voltarão para a cópia de {date}. Antes disso, é criada uma cópia de segurança dos dados atuais.",
+  "@restoreCopyConfirm": {
     "placeholders": {
       "date": {
         "type": "String"

@@ -117,6 +117,8 @@ Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla v
 
 - Yükleme her zaman `providers/restore_backup.dart` içindeki `restoreBackup` ile yapılır: üç provider'ı da diskten yeniler.
 - Sıra: çözümle, sürümü denetle, bütün bölümleri modellerle doğrula, mevcut veriyi belgeler klasörüne `besin_before_restore_*.json` olarak kopyala, yaz. Yazma başarısızsa eski değerlere dönülür.
+- Güvenlik kopyaları Ayarlar'da listelenir, paylaşılır ve aynı `restoreBackup` yoluyla geri yüklenir. Yükleme başarıyla bitince en yeni 3 kopya kalır. Listeleme ve silme yalnızca `besin_before_restore_<tarih>_<saat>.json` adlı dosyalara bakar (`_safetyCopyName`).
+- Güvenlik kopyası boş bölümleri de yazar; böylece geri dönünce yüklenen yedekten kayıt kalmaz. Yeni bölüm eklerken `_writeSafetyCopy` listesine de ekle.
 - Okurken her kayıt ayrı çözümlenir. Bozuk olan önce `corrupt_records` anahtarına yazılır, sonra atlanır. JSON yedeğinde `corruptRecords` bölümüne girer.
 - Hedefler, seri, özel besin öğesi listesi ve sıralama seçimi gibi tek değerli anahtarlar bozuksa ham hali saklanır, varsayılan değer kullanılır.
 

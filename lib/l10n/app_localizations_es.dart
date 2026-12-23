@@ -574,7 +574,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get restoreConfirmBody =>
-      'Esto sobreescribirá todos los datos actuales. Esta acción no se puede deshacer.';
+      'Tus datos actuales se sobrescribirán con la copia de seguridad. Antes se crea una copia de emergencia de los datos actuales.';
 
   @override
   String get barcodeServiceError =>
@@ -933,5 +933,26 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String deleteWeightConfirm(String date) {
     return 'Se eliminará el peso del $date.';
+  }
+
+  @override
+  String get safetyCopies => 'Copias de emergencia';
+
+  @override
+  String get safetyCopiesSub =>
+      'Se crean automáticamente antes de restaurar. Se conservan las 3 más recientes.';
+
+  @override
+  String get noSafetyCopies => 'Aún no hay copias de emergencia';
+
+  @override
+  String get shareCopy => 'Compartir copia';
+
+  @override
+  String get restoreCopy => 'Restaurar copia';
+
+  @override
+  String restoreCopyConfirm(String date) {
+    return 'Tus datos volverán a la copia del $date. Antes se crea una copia de emergencia de los datos actuales.';
   }
 }

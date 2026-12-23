@@ -188,7 +188,7 @@
     }
   },
   "restoreConfirmTitle": "Yedek Geri Yüklensin mi?",
-  "restoreConfirmBody": "Bu işlem mevcut tüm verilerin üzerine yazacak. Bu işlem geri alınamaz.",
+  "restoreConfirmBody": "Mevcut verilerinizin üzerine yedek yazılacak. Önce mevcut verilerin güvenlik kopyası alınır.",
   "barcodeServiceError": "Besin veritabanına şu an ulaşılamıyor. Daha sonra tekrar deneyin.",
   "networkError": "Ağ hatası. İnternet bağlantınızı kontrol edin.",
   "csvDate": "Tarih",
@@ -299,6 +299,19 @@
   "deleteWeight": "Kilo Kaydını Sil",
   "deleteWeightConfirm": "{date} tarihli kilo kaydı silinecek.",
   "@deleteWeightConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyCopies": "Güvenlik Kopyaları",
+  "safetyCopiesSub": "Yedek yüklenmeden önce otomatik alınır. En yeni 3 kopya saklanır.",
+  "noSafetyCopies": "Henüz güvenlik kopyası yok",
+  "shareCopy": "Kopyayı paylaş",
+  "restoreCopy": "Kopyayı geri yükle",
+  "restoreCopyConfirm": "Verileriniz {date} tarihli kopyaya dönecek. Önce mevcut verilerin güvenlik kopyası alınır.",
+  "@restoreCopyConfirm": {
     "placeholders": {
       "date": {
         "type": "String"

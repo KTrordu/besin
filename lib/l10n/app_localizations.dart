@@ -1111,7 +1111,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'This will overwrite all current data with the backup. This cannot be undone.'**
+  /// **'This will overwrite your current data with the backup. A safety copy of the current data is made first.'**
   String get restoreConfirmBody;
 
   /// No description provided for @barcodeServiceError.
@@ -1767,6 +1767,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The weight for {date} will be deleted.'**
   String deleteWeightConfirm(String date);
+
+  /// No description provided for @safetyCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety Copies'**
+  String get safetyCopies;
+
+  /// No description provided for @safetyCopiesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Made automatically before a backup is restored. The newest 3 are kept.'**
+  String get safetyCopiesSub;
+
+  /// No description provided for @noSafetyCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'No safety copies yet'**
+  String get noSafetyCopies;
+
+  /// No description provided for @shareCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Share copy'**
+  String get shareCopy;
+
+  /// No description provided for @restoreCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore copy'**
+  String get restoreCopy;
+
+  /// No description provided for @restoreCopyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data will go back to the copy from {date}. A safety copy of the current data is made first.'**
+  String restoreCopyConfirm(String date);
 }
 
 class _AppLocalizationsDelegate
