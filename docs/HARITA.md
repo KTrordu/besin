@@ -50,7 +50,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | Tarif oluşturma / tariften öğün ekleme | `screens/recipe_edit_screen.dart` / `screens/use_recipe_sheet.dart` |
 | Antrenman sekmesi, egzersiz grafiği | `screens/workout_screen.dart`, `screens/exercise_stats_screen.dart` |
 | İstatistikler ve grafikler | `screens/stats_screen.dart` |
-| CSV içeriği | `services/csv_export.dart` |
+| CSV içeriği ve dile göre ayırıcılar | `services/csv_export.dart` |
 | Gün anahtarı ve gün hesabı | `utils/days.dart` (`dateKey`, `addDays`; `Duration(days:)` kullanma) |
 | Alfabetik sıralama (Türkçe harfler) | `utils/name_order.dart` |
 | Ortak sayı alanı (öğün, tarif, kayıtlı besin formları) | `widgets/decimal_field.dart` |

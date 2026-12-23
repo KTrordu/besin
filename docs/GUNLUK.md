@@ -10,6 +10,14 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-23: CSV biçimi (B-22)
+
+- Uygulama dili İngilizce değilse CSV noktalı virgülle ayrılıyor ve ondalıkta virgül kullanıyor. İngilizcede biçim aynı. BOM, sütun sırası ve tırnaklama korundu.
+- P6, B-21 ve P7 telefonda denendi, sorun çıkmadı; main push edildi. GitHub'daki "Analyze and test" akışı ilk çalışmasında geçti.
+- Testler: `csv_export_test.dart` ekleri. Dosya gerçek Excel'de açılarak denenmedi.
+- `flutter analyze` temiz, 244 test geçti. B-22 yerelde; push edilmedi, telefona kurulmadı.
+- Sıradaki iş: CSV'yi Türkçe Excel'de deneme, sonra push.
+
 ## 2026-12-23: P7, küçük hatalar, temizlik, CI (B-19, B-20, B-12'nin test kısmı)
 
 - B-19'daki bütün maddeler düzeltildi. CSV'nin sonuna her özel besin öğesi için bir sütun eklendi, eski sütunların sırası aynı.

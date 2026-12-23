@@ -6,7 +6,17 @@ import '../utils/days.dart';
 /// One line per meal, or per day without meals. Custom nutrients get a column
 /// each at the end. Starts with a byte order mark; without it Excel misreads
 /// letters such as ş and ğ.
+///
+/// English uses comma separated columns and decimal points. The other app
+/// languages use semicolons and decimal commas, as Excel expects there.
 String buildCsv(List<DailyLog> logs, AppLocalizations l10n) {
+  final english = l10n.localeName.startsWith('en');
+  final separator = english ? ',' : ';';
+  String decimal(double value) {
+    final text = value.toStringAsFixed(1);
+    return english ? text : text.replaceFirst('.', ',');
+  }
+
   final nutrients = {
     for (final log in logs)
       for (final meal in log.meals) ...meal.extraNutrients.keys,
@@ -39,9 +49,9 @@ String buildCsv(List<DailyLog> logs, AppLocalizations l10n) {
       log.isCheatDay ? l10n.csvYes : l10n.csvNo,
       log.waterIntake.toString(),
       log.totalCalories.toStringAsFixed(0),
-      log.totalProtein.toStringAsFixed(1),
-      log.totalCarbs.toStringAsFixed(1),
-      log.totalFat.toStringAsFixed(1),
+      decimal(log.totalProtein),
+      decimal(log.totalCarbs),
+      decimal(log.totalFat),
     ];
     if (log.meals.isEmpty) {
       rows.add([...day, ...List.filled(7 + nutrients.length, '')]);
@@ -52,18 +62,23 @@ String buildCsv(List<DailyLog> logs, AppLocalizations l10n) {
         meal.mealType.l10nName(l10n),
         meal.name,
         meal.calories.toStringAsFixed(0),
-        meal.protein.toStringAsFixed(1),
-        meal.carbs.toStringAsFixed(1),
-        meal.fat.toStringAsFixed(1),
+        decimal(meal.protein),
+        decimal(meal.carbs),
+        decimal(meal.fat),
         meal.barcode ?? '',
         for (final name in nutrients)
-          meal.extraNutrients[name]?.toStringAsFixed(1) ?? '',
+          if (meal.extraNutrients[name] case final value?)
+            decimal(value)
+          else
+            '',
       ]);
     }
   }
-  return '\uFEFF${rows.map((row) => '${row.map(_escape).join(',')}\n').join()}';
-}
 
-String _escape(String value) => value.contains(RegExp('[,"\r\n]'))
-    ? '"${value.replaceAll('"', '""')}"'
-    : value;
+  final needsQuotes = RegExp('[$separator"\r\n]');
+  String escape(String value) => value.contains(needsQuotes)
+      ? '"${value.replaceAll('"', '""')}"'
+      : value;
+  final lines = rows.map((row) => '${row.map(escape).join(separator)}\n');
+  return '\uFEFF${lines.join()}';
+}

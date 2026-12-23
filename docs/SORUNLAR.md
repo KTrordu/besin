@@ -29,6 +29,7 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-19 | Düşük | Küçük hatalar | Çözüldü (2026-12-23, P7) |
 | B-20 | Düşük | Kod ve repo temizliği | Çözüldü (2026-12-23, P7), iki parça bilerek kaldı |
 | B-21 | Orta | Yedek yüklemeden önce alınan güvenlik kopyası uygulama içinden açılamıyor ve eski kopyalar birikiyor | Çözüldü (2026-12-23) |
+| B-22 | Düşük | CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dönebiliyor | Çözüldü (2026-12-23) |
 
 ## Kritik
 
@@ -128,6 +129,10 @@ P7'de yapıldı. Bilerek bırakılanlar: büyük ekran dosyalarının bölünmes
 - `graphify-out/` için 240 önbellek dosyası repoda izleniyor.
 - `README.md` ve `pubspec.yaml` açıklaması hâlâ Flutter şablonu.
 - Widget testi yok. Yukarıdaki form hatalarını (B-04, B-06, B-07, B-08, B-09) hiçbir test yakalamıyor.
+
+### B-22 CSV Türkçe Excel'de bozuk açılıyor
+CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dönebiliyor. Dosya her dilde virgülle ayrılıyor ve ondalıkta nokta kullanıyordu; Türkçe Excel noktalı virgül ve ondalık virgül bekler.
+- Çözüm (2026-12-23): uygulama dili İngilizce değilse sütun ayırıcı `;`, ondalık ayırıcı `,`. İngilizcede biçim aynı kaldı (`services/csv_export.dart`).
 
 ## Bilinen sınırlar
 
