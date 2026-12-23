@@ -960,4 +960,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String deleteSavedExerciseConfirm(String name) {
     return '“$name” se quitará de tus ejercicios guardados. Los entrenamientos registrados se conservan.';
   }
+
+  @override
+  String get remainingNow => 'Queda ahora';
+
+  @override
+  String get remainingAfter => 'Queda al añadir';
+
+  @override
+  String amountOver(String amount) {
+    return '$amount de más';
+  }
 }

@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-23 (P7 sonrası).
+Son güncelleme: 2026-12-24 (P8 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -15,7 +15,7 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Durum yönetimi | `provider` (3 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (284 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (287 anahtar, altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -44,6 +44,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | Ana ekran: kalori ve makro kartı, seri, su, cheat day, öğün listesi | `screens/dashboard_screen.dart` |
 | Tek besin ekleme / düzenleme formu | `screens/add_edit_meal_screen.dart` |
 | Çok besinli öğün ekleme, öğün içi besin formu | `screens/add_meal_group_screen.dart` (`_ItemEditorSheet`) |
+| Eklerken "şu an kalan" / "ekleyince kalan" şeridi | `widgets/remaining_card.dart` |
 | Besinlerim sekmesi, kategoriler, sıralama | `screens/foods_screen.dart` |
 | Kayıtlı besini düzenleme | `screens/saved_food_edit_screen.dart` |
 | Kayıtlı besin seçme penceresi (3 ekran kullanır) | `widgets/saved_food_picker_sheet.dart` |
@@ -82,6 +83,8 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | `WorkoutProvider` | Egzersiz kayıtları ve şablonları | Evet, ana ekrandakinden **bağımsız** |
 
 **Gün geçişi:** `widgets/day_change_watcher.dart` gece yarısında ve uygulama öne gelince iki provider'ın `refreshToday()` metodunu çağırır. Seçili gün eski "bugün" ise yeni güne geçilir. Formlar ve pencereler açıldıkları günü tutar, `addMeal` / `updateMeal` / `deleteMeal` ve antrenman metotlarına `day:` olarak verir. Provider'ların saati testte `clock:` ile değiştirilir.
+
+**Belirli bir günün kaydı:** `dailyLogOf(day)`; kayıt yoksa varsayılan hedefli boş gün döner.
 
 **Hedefler:** `updateDefaultGoals` bugünün ve sonrasının kayıtlarını da günceller, geçmiş günler kendi kopyasını korur.
 

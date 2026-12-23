@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/widgets.dart';
 
 /// Parses user input, treating both comma and dot as the decimal separator.
@@ -35,6 +36,9 @@ class DecimalController extends TextEditingController {
     if (original != null && text == format(original)) return original;
     return parseDecimal(text);
   }
+
+  /// The entered number, counting anything a form would reject as 0.
+  double get numberOrZero => max(0, number ?? 0);
 
   set number(double? value) {
     _original = value;

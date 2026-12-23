@@ -952,4 +952,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String deleteSavedExerciseConfirm(String name) {
     return '“$name” kayıtlı egzersizlerden kaldırılacak. Antrenman kayıtları silinmez.';
   }
+
+  @override
+  String get remainingNow => 'Şu an kalan';
+
+  @override
+  String get remainingAfter => 'Ekleyince kalan';
+
+  @override
+  String amountOver(String amount) {
+    return '$amount aşıldı';
+  }
 }

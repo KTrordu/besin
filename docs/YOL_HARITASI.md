@@ -1,6 +1,6 @@
 # Yol Haritası
 
-Son güncelleme: 2026-12-23. B numaraları [SORUNLAR.md](SORUNLAR.md) içindedir.
+Son güncelleme: 2026-12-24. B numaraları [SORUNLAR.md](SORUNLAR.md) içindedir.
 
 ## Sıra
 
@@ -14,28 +14,25 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 - [x] P5: Öğün grubu ve barkod (B-13, B-14, B-17, B-18)
 - [x] P6: Kilo geçmişi ve Antrenman sekmesi (B-15, B-16)
 - [x] P7: Küçük hatalar, temizlik, CI (B-19, B-20, B-12'nin test kısmı)
+- [x] P8: Eklerken kalan haklar
+- [ ] P9: Taslakların saklanması
+- [ ] Gramla giriş
+- [ ] Hızlı ekleme: son ve sık yenenler, arama, saate göre öğün türü, dünkü öğünü kopyalama
+- [ ] Otomatik yedek
 - [ ] iOS derleme akışı: AI adresi ve sabit Flutter sürümü (B-12). iOS kullanılacağı zaman
 
 ## Sonrası
-
-### Özellikler
-Aşağıdaki listeden seçilecek.
 
 ### Veritabanı
 - [ ] SQLite'a geçiş (B-11)
 
 ## Özellik fikirleri
 
-Hepsi öneri, karar verilmedi.
+Hepsi öneri, karar verilmedi. Seçilenler yukarıdaki sıraya taşındı.
 
 | Fikir | Neden | Büyüklük |
 |---|---|---|
-| Gram ile giriş | Barkod 100 g veriyor, her seferinde bölme yapmak gerekiyor | Orta |
-| Son ve sık yenenler | Her gün benzer şeyler yenince iki dokunuşla ekleme | Küçük |
-| Kayıtlı besinlerde arama | Şu an önce kategori, sonra besin seçiliyor | Küçük |
-| Dünkü öğünü kopyala, öğünü başka güne taşı | Tekrarlayan öğünler | Küçük |
-| Öğün türünü saate göre seç | Şu an hep "Kahvaltı" ile başlıyor | Küçük |
-| Otomatik yedek ya da yedek hatırlatması | Telefon ya da uygulama giderse veri kaybı | Orta |
+| Öğünü başka güne taşı | Yanlış güne girilen öğün | Küçük |
 | Ayarlanabilir su hedefi ve bardak boyu | Şu an sabit 2000 / 250 ml | Küçük |
 | Kiloda hareketli ortalama | Geçmiş ekranı hazır (B-15) | Küçük |
 | Antrenman etiketi ile set kayıtlarını bağla | Aynı bilgi iki kez giriliyor | Orta |

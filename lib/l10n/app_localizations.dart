@@ -1809,6 +1809,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{name}” will be removed from your saved exercises. Logged workouts stay.'**
   String deleteSavedExerciseConfirm(String name);
+
+  /// No description provided for @remainingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Left now'**
+  String get remainingNow;
+
+  /// No description provided for @remainingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Left after adding'**
+  String get remainingAfter;
+
+  /// No description provided for @amountOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String amountOver(String amount);
 }
 
 class _AppLocalizationsDelegate

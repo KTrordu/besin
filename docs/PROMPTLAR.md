@@ -1,6 +1,6 @@
 # Claude Code Promptları
 
-Son güncelleme: 2026-12-23. B numaraları [SORUNLAR.md](SORUNLAR.md) içindedir.
+Son güncelleme: 2026-12-24. B numaraları [SORUNLAR.md](SORUNLAR.md) içindedir.
 
 Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0'ı uygula` yaz ya da aşağıdaki **Toplu prompt**'u yapıştır.
 
@@ -14,6 +14,8 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P5 | Öğün grubu ve barkod | B-13, B-14, B-17, B-18 | Bitti (2026-12-23) |
 | P6 | Kilo geçmişi ve Antrenman sekmesi | B-15, B-16 | Bitti (2026-12-23) |
 | P7 | Küçük hatalar, temizlik, CI | B-12, B-19, B-20 | Bitti (2026-12-23), iOS adımı ertelendi |
+| P8 | Eklerken kalan haklar | Özellik | Bitti (2026-12-24) |
+| P9 | Taslakların saklanması | Özellik | Sırada |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
 
@@ -160,4 +162,42 @@ docs/PROMPTLAR.md içindeki ortak kurallara uy.
 5. Her push'ta flutter analyze ve flutter test çalıştıran bir GitHub Actions akışı ekle, Flutter sürümünü sabitle. iOS akışına AI adresini repo secret'ından alan ayarı ekle.
 
 Temizlik, hata düzeltme ve CI ayrı commit olsun.
+```
+
+## P8: Eklerken kalan haklar
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy.
+
+1. Ortak bir widget yaz: kalori ve takibi açık makrolar için "şu an kalan" ve "ekleyince kalan". Hedef aşılıyorsa hata rengiyle ne kadar aşıldığını yaz.
+2. Yerler: AddEditMealScreen, AddMealGroupScreen, gruptaki _ItemEditorSheet, UseRecipeSheet. Kaydırınca kaybolmasın, klavye açıkken görünsün, küçük ekranda taşmasın. Alanlar değiştikçe güncellensin.
+3. Hesap: formun açıldığı günün (_day) kaydı ve o günün hedefi kullanılsın, selectedDate değil. Kayıt yoksa varsayılan hedef.
+4. Düzenlemede öğünün eski değeri "şu an kalan"dan çıkarılmış sayılmasın. Yeni tek besinde değerler miktarla çarpılsın, düzenlemede form zaten toplamı gösteriyor.
+5. _ItemEditorSheet'te gruptaki diğer besinler de düşülsün. Düzenlenen besin iki kez sayılmasın.
+6. Cheat day'de gizle. Boş ya da geçersiz alan 0 sayılsın.
+
+Testler: miktar 2 iken doğru düşme; düzenlemede çift saymama; grupta ikinci besin; geçmiş günün hedefi; hedef aşımı; takibi kapalı makronun görünmemesi; klavye açıkken küçük ekranda taşmama.
+Commit: "feat: eklerken kalan kalori ve makrolar"
+```
+
+## P9: Taslakların saklanması
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy.
+
+1. Kapsam: AddEditMealScreen, AddMealGroupScreen (_ItemEditorSheet içindeki yarım besin dahil), UseRecipeSheet, RecipeEditScreen, SavedFoodEditScreen. Hem ekleme hem düzenleme.
+2. Taslaklar SharedPreferences'ta ayrı bir anahtarda dursun. Mevcut anahtarlara dokunma, JSON yedeğine ekleme. Bozuk taslak açılışı engellemesin, yalnızca o taslak atlansın.
+3. Taslak kimliği: form türü + gün (güne bağlı formlarda) + düzenlenen kaydın ya da kullanılan tarifin id'si. Farklı günlerin taslakları birbirinin üzerine yazılmasın.
+4. Kaydetme zamanı: her değişiklikten kısa süre sonra; ayrıca form kapanırken ve uygulama arka plana geçerken bekleyen değişiklik hemen yazılsın. Kullanıcının değiştirmediği form taslak oluşturmasın.
+5. Formun bütün durumu saklansın: ad, tür, saat, miktar, değerler, özel besin öğeleri, barkod, favori seçimi, grup besinleri. DecimalController'ın yazılan metni ve yuvarlanmamış asıl sayısı birlikte korunsun.
+6. Geri basınca onay sorma: ekran kapansın, "Taslak saklandı" mesajı çıksın. Gruptaki besin penceresi yanlışlıkla kapanırsa grup ekranında "yarım kalan besin" satırı görünsün, dokununca kaldığı yerden açılsın.
+7. Aynı form aynı gün için açılınca taslak dolu gelsin. Üstte "Kaydedilmemiş taslak geri yüklendi" ve "Temizle" olsun. Temizle geri alınabilsin.
+8. Ana ekranda, öğün ekleme taslakları için "Yarım kalan" kartı: ad, bugünden farklıysa tarih, "Devam et" ve "Sil". Devam edince öğün taslağın gününe yazılsın.
+9. Taslak yalnızca kayıt diske başarıyla yazıldıktan sonra silinsin. "Yalnızca favorilere kaydet" de taslağı silsin. Form kapanırken bekleyen yazma, silinen taslağı geri getirmesin.
+10. Yeni öğünün id'si taslakta tutulsun. Kayıttan hemen sonra uygulama kapanırsa aynı öğün ikinci kez eklenmesin.
+11. Düzenlenen öğün artık yoksa (silinmiş ya da yedek yüklenmiş) taslak yeni öğün olarak açılsın, kayıt sessizce kaybolmasın. Öğün kullanıcı tarafından silinince düzenleme taslağı da silinsin.
+12. 7 günden eski taslaklar açılışta silinsin.
+
+Testler: geri basıp yeniden açma; uygulamayı yeniden başlatma (yeni provider ve storage ile); gruptaki yarım besin; dünkü taslağın bugüne karışmaması; kayıttan sonra taslağın geri gelmemesi; değiştirilmemiş formun taslak oluşturmaması; bozuk taslak; silinmiş öğünün taslağı; kayıttan sonra kapanmada çift öğün olmaması.
+Commit: "feat: yarım kalan formları sakla"
 ```

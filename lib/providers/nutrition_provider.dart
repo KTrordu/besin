@@ -65,9 +65,12 @@ class NutritionProvider extends ChangeNotifier {
     return list;
   }
 
-  DailyLog get currentDailyLog =>
-      _dailyLogs[dateKey(_selectedDate)] ??
-      DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
+  DailyLog get currentDailyLog => dailyLogOf(_selectedDate);
+
+  /// The record of [day], or an empty one with the default goals.
+  DailyLog dailyLogOf(DateTime day) =>
+      _dailyLogs[dateKey(day)] ??
+      DailyLog(date: day, meals: const [], goals: _defaultGoals);
 
   bool get todayGoalsMet {
     final todayKey = dateKey(_today());

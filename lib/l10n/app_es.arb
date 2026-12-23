@@ -325,5 +325,15 @@
         "type": "String"
       }
     }
+  },
+  "remainingNow": "Queda ahora",
+  "remainingAfter": "Queda al añadir",
+  "amountOver": "{amount} de más",
+  "@amountOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

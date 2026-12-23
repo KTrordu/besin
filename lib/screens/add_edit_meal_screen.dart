@@ -12,6 +12,7 @@ import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/decimal_field.dart';
+import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 import '../widgets/scan_info_banner.dart';
@@ -26,6 +27,8 @@ class AddEditMealScreen extends StatefulWidget {
 }
 
 class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
+  static const _maxQuantity = 999.99;
+
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameCtrl;
@@ -349,18 +352,37 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
     );
   }
 
+  /// What saving would add to the day, as far as the fields can be read.
+  Nutrients get _entered {
+    // The form shows totals while editing and one serving when adding.
+    final qty = _isEditing ? 1.0 : _quantityCtrl.numberOrZero;
+    final servings = qty > _maxQuantity ? 0.0 : qty;
+    return (
+      calories: _caloriesCtrl.numberOrZero * servings,
+      protein: _proteinCtrl.numberOrZero * servings,
+      carbs: _carbsCtrl.numberOrZero * servings,
+      fat: _fatCtrl.numberOrZero * servings,
+    );
+  }
+
+  Widget _buildRemaining() => ListenableBuilder(
+    listenable: Listenable.merge([
+      _caloriesCtrl,
+      _proteinCtrl,
+      _carbsCtrl,
+      _fatCtrl,
+      _quantityCtrl,
+    ]),
+    builder: (_, _) => RemainingCard(
+      day: _day,
+      adding: _entered,
+      editedMealId: widget.meal?.id,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = _l10n;
-    final provider = context.watch<NutritionProvider>();
-    final foodLib = context.watch<FoodLibraryProvider>();
-    final favorites = foodLib.savedFoods;
-    final tp = provider.trackProtein;
-    final tc = provider.trackCarbs;
-    final tf = provider.trackFat;
-    final customNutrients = provider.customNutrients;
-    final hasMacros = tp || tc || tf;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? l10n.editMeal : l10n.addMeal),
@@ -373,117 +395,136 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
             ),
         ],
       ),
-      body: Form(
-        key: _formKey,
-        // Not a lazy ListView: fields scrolled out of view must stay mounted
-        // so that validation covers them.
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (favorites.isNotEmpty) ...[
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.folder_outlined),
-                    title: Text(l10n.pickFromFoods),
-                    subtitle: Text(l10n.foodCount(favorites.length)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _pickFromLibrary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
+      body: Column(
+        children: [
+          _buildRemaining(),
+          Expanded(child: _buildForm()),
+        ],
+      ),
+    );
+  }
 
-              if (!_isEditing && AiFoodService.isConfigured) ...[
-                AiPromptCard(mode: AiFoodMode.single, onResult: _fillFromAi),
-                const SizedBox(height: 8),
-              ],
+  Widget _buildForm() {
+    final l10n = _l10n;
+    final provider = context.watch<NutritionProvider>();
+    final foodLib = context.watch<FoodLibraryProvider>();
+    final favorites = foodLib.savedFoods;
+    final tp = provider.trackProtein;
+    final tc = provider.trackCarbs;
+    final tf = provider.trackFat;
+    final customNutrients = provider.customNutrients;
+    final hasMacros = tp || tc || tf;
 
-              _buildBarcodeRow(),
-              if (_scanReferenceInfo != null) ...[
-                const SizedBox(height: 8),
-                ScanInfoBanner(message: _scanReferenceInfo!),
-              ],
-              const SizedBox(height: 12),
-
-              _buildNameField(),
-              const SizedBox(height: 16),
-              _buildMealTypeSelector(),
-              const SizedBox(height: 16),
-              _buildMealTimePicker(),
-              const SizedBox(height: 16),
-
-              if (!_isEditing) ...[
-                _buildQuantityField(),
-                const SizedBox(height: 16),
-              ],
-
-              if (hasMacros || customNutrients.isNotEmpty) ...[
-                Text(
-                  l10n.nutritionValues,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-
-              _buildCaloriesField(),
-              const SizedBox(height: 12),
-
-              if (hasMacros) ...[
-                _buildMacroRow(tp, tc, tf),
-                const SizedBox(height: 12),
-              ],
-
-              for (final key in customNutrients) ...[
-                DecimalField(
-                  controller: _getExtraCtrl(key),
-                  label: l10n.extraNutrientG(key),
-                ),
-                const SizedBox(height: 12),
-              ],
-
-              const SizedBox(height: 8),
-
+    return Form(
+      key: _formKey,
+      // Not a lazy ListView: fields scrolled out of view must stay mounted
+      // so that validation covers them.
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (favorites.isNotEmpty) ...[
               Card(
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                child: SwitchListTile(
-                  value: _addToFavorites,
-                  onChanged: (v) => setState(() => _addToFavorites = v),
-                  secondary: Icon(
-                    _addToFavorites ? Icons.star_rounded : Icons.star_outline,
-                    color: _addToFavorites ? Colors.amber : null,
-                  ),
-                  title: Text(l10n.addToFavorites),
-                  subtitle: Text(l10n.addToFavoritesSub),
+                child: ListTile(
+                  leading: const Icon(Icons.folder_outlined),
+                  title: Text(l10n.pickFromFoods),
+                  subtitle: Text(l10n.foodCount(favorites.length)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _pickFromLibrary,
                 ),
               ),
-
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _save,
-                icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
-                label: Text(_isEditing ? l10n.save : l10n.add),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
-              ),
-
-              if (!_isEditing) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: _saveToFavoritesOnly,
-                  icon: const Icon(Icons.star_outline),
-                  label: Text(l10n.saveToFavoritesOnly),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                ),
-              ],
+              const SizedBox(height: 8),
             ],
-          ),
+
+            if (!_isEditing && AiFoodService.isConfigured) ...[
+              AiPromptCard(mode: AiFoodMode.single, onResult: _fillFromAi),
+              const SizedBox(height: 8),
+            ],
+
+            _buildBarcodeRow(),
+            if (_scanReferenceInfo != null) ...[
+              const SizedBox(height: 8),
+              ScanInfoBanner(message: _scanReferenceInfo!),
+            ],
+            const SizedBox(height: 12),
+
+            _buildNameField(),
+            const SizedBox(height: 16),
+            _buildMealTypeSelector(),
+            const SizedBox(height: 16),
+            _buildMealTimePicker(),
+            const SizedBox(height: 16),
+
+            if (!_isEditing) ...[
+              _buildQuantityField(),
+              const SizedBox(height: 16),
+            ],
+
+            if (hasMacros || customNutrients.isNotEmpty) ...[
+              Text(
+                l10n.nutritionValues,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+
+            _buildCaloriesField(),
+            const SizedBox(height: 12),
+
+            if (hasMacros) ...[
+              _buildMacroRow(tp, tc, tf),
+              const SizedBox(height: 12),
+            ],
+
+            for (final key in customNutrients) ...[
+              DecimalField(
+                controller: _getExtraCtrl(key),
+                label: l10n.extraNutrientG(key),
+              ),
+              const SizedBox(height: 12),
+            ],
+
+            const SizedBox(height: 8),
+
+            Card(
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              child: SwitchListTile(
+                value: _addToFavorites,
+                onChanged: (v) => setState(() => _addToFavorites = v),
+                secondary: Icon(
+                  _addToFavorites ? Icons.star_rounded : Icons.star_outline,
+                  color: _addToFavorites ? Colors.amber : null,
+                ),
+                title: Text(l10n.addToFavorites),
+                subtitle: Text(l10n.addToFavoritesSub),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _save,
+              icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
+              label: Text(_isEditing ? l10n.save : l10n.add),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+            ),
+
+            if (!_isEditing) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _saveToFavoritesOnly,
+                icon: const Icon(Icons.star_outline),
+                label: Text(l10n.saveToFavoritesOnly),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -587,7 +628,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
         final n = parseDecimal(v);
         if (n == null) return l10n.invalidNumber;
         if (n <= 0) return l10n.negativeNotAllowed;
-        if (n > 999.99) return l10n.invalidValue;
+        if (n > _maxQuantity) return l10n.invalidValue;
         return null;
       },
     );

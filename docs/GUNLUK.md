@@ -10,6 +10,14 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: P8, eklerken kalan haklar
+
+- Tek besin, öğün grubu, gruptaki besin ve tariften ekleme formlarının üstünde sabit bir şerit var: şu an kalan ve ekleyince kalan kalori ile takibi açık makrolar. Aşılan hedef hata renginde yazılıyor.
+- Hesap formun gününe ve o günün hedefine göre. Düzenlenen öğünün eski değeri kalandan düşülmüyor. Cheat day'de şerit gizli.
+- Şerit altta değil üstte: klavye ve alttaki mesajlar onu örtmüyor. Dar ekranda alt satıra iniyor.
+- Boş miktar istendiği gibi 0 sayılıyor. Gruptaki besin formu ise boş miktarı eskisi gibi 1 olarak kaydediyor.
+- Testler: `test/screens/remaining_card_test.dart`. Emülatörde ya da telefonda denenmedi.
+
 ## 2026-12-23: CSV biçimi (B-22)
 
 - Uygulama dili İngilizce değilse CSV noktalı virgülle ayrılıyor ve ondalıkta virgül kullanıyor. İngilizcede biçim aynı. BOM, sütun sırası ve tırnaklama korundu.

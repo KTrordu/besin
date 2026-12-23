@@ -6,6 +6,7 @@ import '../models/meal.dart';
 import '../models/recipe.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 
 /// Shows [UseRecipeSheet] and logs the result to the selected day.
@@ -13,6 +14,7 @@ Future<void> showUseRecipeSheet(BuildContext context, Recipe recipe) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (_) => UseRecipeSheet(recipe: recipe),
   );
 }
@@ -108,16 +110,18 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> with SaveOnce {
       final qty = _qtyAt(i);
       if (qty <= 0) continue;
       final ing = widget.recipe.ingredients[i];
-      items.add(MealItem(
-        id: 'item_${now}_$i',
-        name: ing.name,
-        calories: ing.calories,
-        protein: ing.protein,
-        carbs: ing.carbs,
-        fat: ing.fat,
-        quantity: qty,
-        extraNutrients: ing.extraNutrients,
-      ));
+      items.add(
+        MealItem(
+          id: 'item_${now}_$i',
+          name: ing.name,
+          calories: ing.calories,
+          protein: ing.protein,
+          carbs: ing.carbs,
+          fat: ing.fat,
+          quantity: qty,
+          extraNutrients: ing.extraNutrients,
+        ),
+      );
     }
     if (items.isEmpty) return;
 
@@ -148,159 +152,182 @@ class _UseRecipeSheetState extends State<UseRecipeSheet> with SaveOnce {
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * 0.85,
           ),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.menu_book_outlined, color: cs.primary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      recipe.name,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.useRecipe,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-              ),
+              // Below the rounded corners of the sheet.
               const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: MealType.values.map((type) {
-                  return FilterChip(
-                    label: Text(type.l10nName(l10n)),
-                    selected: _selectedType == type,
-                    onSelected: (_) => setState(() => _selectedType = type),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                margin: EdgeInsets.zero,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
-                  leading: Icon(Icons.access_time_outlined,
-                      color: cs.onSurfaceVariant),
-                  title: Text(l10n.mealTime),
-                  trailing: Text(
-                    '${_mealTime.hour.toString().padLeft(2, '0')}:${_mealTime.minute.toString().padLeft(2, '0')}',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: cs.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  onTap: () async {
-                    final picked = await showTimePicker(
-                      context: context,
-                      initialTime: _mealTime,
-                      helpText: l10n.selectTime,
-                    );
-                    if (picked != null && mounted) {
-                      setState(() => _mealTime = picked);
-                    }
-                  },
+              RemainingCard(
+                day: _day,
+                adding: (
+                  calories: _totalCalories,
+                  protein: _totalProtein,
+                  carbs: _totalCarbs,
+                  fat: _totalFat,
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.ingredients,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: cs.primary,
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.menu_book_outlined, color: cs.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            recipe.name,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                      ],
                     ),
-              ),
-              const SizedBox(height: 8),
-              for (var i = 0; i < recipe.ingredients.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.useRecipe,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: MealType.values.map((type) {
+                        return FilterChip(
+                          label: Text(type.l10nName(l10n)),
+                          selected: _selectedType == type,
+                          onSelected: (_) =>
+                              setState(() => _selectedType = type),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+                        leading: Icon(
+                          Icons.access_time_outlined,
+                          color: cs.onSurfaceVariant,
+                        ),
+                        title: Text(l10n.mealTime),
+                        trailing: Text(
+                          '${_mealTime.hour.toString().padLeft(2, '0')}:${_mealTime.minute.toString().padLeft(2, '0')}',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: cs.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                        onTap: () async {
+                          final picked = await showTimePicker(
+                            context: context,
+                            initialTime: _mealTime,
+                            helpText: l10n.selectTime,
+                          );
+                          if (picked != null && mounted) {
+                            setState(() => _mealTime = picked);
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.ingredients,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleSmall?.copyWith(color: cs.primary),
+                    ),
+                    const SizedBox(height: 8),
+                    for (var i = 0; i < recipe.ingredients.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
                           children: [
-                            Text(recipe.ingredients[i].name),
-                            Text(
-                              '${(recipe.ingredients[i].calories * _qtyAt(i)).toStringAsFixed(0)} kcal',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: cs.onSurfaceVariant),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(recipe.ingredients[i].name),
+                                  Text(
+                                    '${(recipe.ingredients[i].calories * _qtyAt(i)).toStringAsFixed(0)} kcal',
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(color: cs.onSurfaceVariant),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            SizedBox(
+                              width: 96,
+                              child: TextField(
+                                controller: _qtyCtrls[i],
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                textAlign: TextAlign.center,
+                                decoration: InputDecoration(
+                                  labelText: l10n.quantityLabel,
+                                  errorText: _qtyErrorAt(i)
+                                      ? l10n.invalidNumber
+                                      : null,
+                                  errorMaxLines: 3,
+                                  border: const OutlineInputBorder(),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 10,
+                                  ),
+                                  isDense: true,
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      SizedBox(
-                        width: 96,
-                        child: TextField(
-                          controller: _qtyCtrls[i],
-                          keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true),
-                          textAlign: TextAlign.center,
-                          decoration: InputDecoration(
-                            labelText: l10n.quantityLabel,
-                            errorText:
-                                _qtyErrorAt(i) ? l10n.invalidNumber : null,
-                            errorMaxLines: 3,
-                            border: const OutlineInputBorder(),
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 10),
-                            isDense: true,
-                          ),
+                    const SizedBox(height: 8),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      color: cs.primaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              l10n.recipeTotal,
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(color: cs.onPrimaryContainer),
+                            ),
+                            Text(
+                              '${_totalCalories.toStringAsFixed(0)} kcal'
+                              ' · ${l10n.protein.substring(0, 1)} ${formatMacro(_totalProtein)}'
+                              ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(_totalCarbs)}'
+                              ' · ${l10n.fat.substring(0, 1)} ${formatMacro(_totalFat)}',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: cs.onPrimaryContainer,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 8),
-              Card(
-                margin: EdgeInsets.zero,
-                color: cs.primaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.recipeTotal,
-                        style:
-                            Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  color: cs.onPrimaryContainer,
-                                ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _totalCalories <= 0 || _hasQtyError
+                          ? null
+                          : () => saveOnce(_log),
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.logRecipe),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
                       ),
-                      Text(
-                        '${_totalCalories.toStringAsFixed(0)} kcal'
-                        ' · ${l10n.protein.substring(0, 1)} ${formatMacro(_totalProtein)}'
-                        ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(_totalCarbs)}'
-                        ' · ${l10n.fat.substring(0, 1)} ${formatMacro(_totalFat)}',
-                        style:
-                            Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: cs.onPrimaryContainer,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _totalCalories <= 0 || _hasQtyError
-                    ? null
-                    : () => saveOnce(_log),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.logRecipe),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
+                    ),
+                  ],
                 ),
               ),
             ],

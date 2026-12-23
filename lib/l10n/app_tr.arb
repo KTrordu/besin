@@ -325,5 +325,15 @@
         "type": "String"
       }
     }
+  },
+  "remainingNow": "Şu an kalan",
+  "remainingAfter": "Ekleyince kalan",
+  "amountOver": "{amount} aşıldı",
+  "@amountOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }
