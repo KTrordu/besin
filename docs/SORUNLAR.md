@@ -28,6 +28,7 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-18 | Orta | Bazı uyarılar açık pencerenin arkasında kalıyor | Çözüldü (2026-12-23, P5) |
 | B-19 | Düşük | Küçük hatalar | Açık |
 | B-20 | Düşük | Kod ve repo temizliği | Açık |
+| B-21 | Orta | Yedek yüklemeden önce alınan güvenlik kopyası uygulama içinden açılamıyor ve eski kopyalar birikiyor | Açık |
 
 ## Kritik
 
@@ -101,6 +102,9 @@ Open Food Facts'in 429 ve 5xx yanıtları "ürün bulunamadı" olarak gösterili
 
 ### B-18 Görünmeyen uyarılar
 Öğün grubundaki besin formunda "ürün bulunamadı" ve "bağlantı hatası" mesajları alttaki sayfada çıkıyor, açık pencere üstünü kapatıyor (`add_meal_group_screen.dart:485-498`).
+
+### B-21 Güvenlik kopyaları
+Yedek yüklemeden önce alınan güvenlik kopyası (`besin_before_restore_*.json`, uygulama belgeler klasörü) uygulama içinden açılamıyor ve eski kopyalar birikiyor.
 
 ## Düşük
 
