@@ -15,7 +15,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P6 | Kilo geçmişi ve Antrenman sekmesi | B-15, B-16 | Bitti (2026-12-23) |
 | P7 | Küçük hatalar, temizlik, CI | B-12, B-19, B-20 | Bitti (2026-12-23), iOS adımı ertelendi |
 | P8 | Eklerken kalan haklar | Özellik | Bitti (2026-12-24) |
-| P9 | Taslakların saklanması | Özellik | Sırada |
+| P9 | Taslakların saklanması | Özellik | Bitti (2026-12-24) |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
 

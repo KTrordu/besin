@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
+import '../models/form_draft.dart';
 import '../models/meal.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
@@ -12,6 +14,7 @@ import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/decimal_field.dart';
+import '../widgets/draft_form.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
@@ -26,6 +29,7 @@ class AddMealGroupScreen extends StatefulWidget {
     this.meal,
     this.initialItems,
     this.initialName,
+    this.draft,
   });
 
   /// Non-null when editing an existing group meal.
@@ -35,15 +39,22 @@ class AddMealGroupScreen extends StatefulWidget {
   final List<MealItem>? initialItems;
   final String? initialName;
 
+  /// Continues this draft on its own day instead of the selected one.
+  final FormDraft? draft;
+
   @override
   State<AddMealGroupScreen> createState() => _AddMealGroupScreenState();
 }
 
-class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
+class _AddMealGroupScreenState extends State<AddMealGroupScreen>
+    with SaveOnce, DraftForm {
   late final TextEditingController _nameCtrl;
   late MealType _selectedType;
   late TimeOfDay _mealTime;
   late List<MealItem> _items;
+
+  /// Contents of food forms that were closed without saving, by item id.
+  Map<String, Map<String, dynamic>> _unfinished = {};
 
   /// The day this form was opened on; it may no longer be the selected one
   /// when the user saves after midnight.
@@ -54,7 +65,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
   @override
   void initState() {
     super.initState();
-    _day = context.read<NutritionProvider>().selectedDate;
+    _day = widget.draft?.day ?? context.read<NutritionProvider>().selectedDate;
     final m = widget.meal;
     _nameCtrl = TextEditingController(
       text: m?.name ?? widget.initialName ?? '',
@@ -62,6 +73,36 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
     _selectedType = m?.mealType ?? MealType.breakfast;
     _mealTime = m?.mealTime ?? TimeOfDay.now();
     _items = List.of(m?.items ?? widget.initialItems ?? const []);
+    startDraft(
+      DraftKind.mealGroup,
+      day: _day,
+      recordId: m?.id ?? widget.draft?.recordId,
+      controllers: [_nameCtrl],
+    );
+  }
+
+  @override
+  Map<String, dynamic> captureDraft() => {
+    'name': _nameCtrl.text,
+    'type': _selectedType.name,
+    'time': [_mealTime.hour, _mealTime.minute],
+    'items': [for (final item in _items) item.toJson()],
+    'unfinished': Map.of(_unfinished),
+  };
+
+  @override
+  void applyDraft(Map<String, dynamic> state) {
+    _nameCtrl.text = state['name'] as String;
+    _selectedType = MealType.values.byName(state['type'] as String);
+    _mealTime = timeFromJson(state['time']);
+    _items = [
+      for (final item in state['items'] as List<dynamic>)
+        MealItem.fromJson(item as Map<String, dynamic>),
+    ];
+    _unfinished = {
+      for (final e in (state['unfinished'] as Map<String, dynamic>).entries)
+        e.key: e.value as Map<String, dynamic>,
+    };
   }
 
   @override
@@ -70,26 +111,46 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
     super.dispose();
   }
 
-  Future<void> _addOrEditItem({MealItem? item}) async {
+  /// Opens the food form. With an [id] that has unfinished contents it goes on
+  /// from there. [picked] is a food that is not in the list yet.
+  Future<void> _addOrEditItem({String? id, MealItem? picked}) async {
+    final itemId =
+        id ?? picked?.id ?? 'item_${DateTime.now().microsecondsSinceEpoch}';
+    final item =
+        picked ?? _items.where((other) => other.id == itemId).firstOrNull;
     final result = await showModalBottomSheet<MealItem>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => _ItemEditorSheet(
+        id: itemId,
         item: item,
+        unfinished: _unfinished[itemId],
+        isPicked: picked != null,
+        onChanged: (contents) {
+          if (contents == null) {
+            _unfinished.remove(itemId);
+          } else {
+            _unfinished[itemId] = contents;
+          }
+          draftChanged();
+        },
         remaining: (adding) => RemainingCard(
           day: _day,
           adding: adding,
           editedMealId: widget.meal?.id,
           otherItems: [
             for (final other in _items)
-              if (other.id != item?.id) other,
+              if (other.id != itemId) other,
           ],
         ),
       ),
     );
-    if (result == null) return;
+    if (!mounted) return;
+    // Closed without saving: show the row of the unfinished food.
+    if (result == null) return setState(() {});
     setState(() {
+      _unfinished.remove(itemId);
       final idx = _items.indexWhere((i) => i.id == result.id);
       if (idx >= 0) {
         _items[idx] = result;
@@ -137,8 +198,8 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
     // Open the item editor prefilled with the saved food so the user can
     // choose the portion (quantity) before it lands in the list.
     await _addOrEditItem(
-      item: MealItem(
-        id: 'item_${DateTime.now().millisecondsSinceEpoch}',
+      picked: MealItem(
+        id: 'item_${DateTime.now().microsecondsSinceEpoch}',
         name: food.name,
         calories: food.calories,
         protein: food.protein,
@@ -159,24 +220,38 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
       return;
     }
     if (_items.isEmpty) return;
+    // Saving would drop it, and the meal would be logged without that food.
+    if (_unfinished.isNotEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.finishFoodFirst)));
+      return;
+    }
     await saveOnce(() => _saveMeal(name));
   }
 
   Future<void> _saveMeal(String name) async {
     final provider = context.read<NutritionProvider>();
     final meal = Meal.fromItems(
-      id: widget.meal?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.meal?.id ?? draftNewId,
       name: name,
       items: _items,
       timestamp: widget.meal?.timestamp ?? DateTime.now(),
       mealTime: _mealTime,
       mealType: _selectedType,
     );
-    if (_isEditing) {
-      await provider.updateMeal(meal, day: _day);
-    } else {
-      await provider.addMeal(meal, day: _day);
-    }
+    // Replaces the edited meal, or adds it should it no longer exist.
+    await provider.addMeal(meal, day: _day);
+    await finishDraft();
+    if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _deleteMeal() async {
+    await context.read<NutritionProvider>().deleteMeal(
+      widget.meal!.id,
+      day: _day,
+    );
+    await finishDraft();
     if (mounted) Navigator.pop(context);
   }
 
@@ -195,11 +270,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              context.read<NutritionProvider>().deleteMeal(
-                widget.meal!.id,
-                day: _day,
-              );
-              Navigator.pop(context);
+              saveOnce(_deleteMeal);
             },
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
@@ -219,187 +290,217 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
     final hasFoods = context.watch<FoodLibraryProvider>().savedFoods.isNotEmpty;
     final total = totalOf(_items);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? l10n.editMealGroup : l10n.addMealGroup),
-        actions: [
-          if (_isEditing)
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              color: cs.error,
-              onPressed: _delete,
+    return draftScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_isEditing ? l10n.editMealGroup : l10n.addMealGroup),
+          actions: [
+            if (_isEditing)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                color: cs.error,
+                onPressed: _delete,
+              ),
+          ],
+        ),
+        body: Column(
+          children: [
+            RemainingCard(
+              day: _day,
+              adding: total,
+              editedMealId: widget.meal?.id,
             ),
-        ],
-      ),
-      body: Column(
-        children: [
-          RemainingCard(
-            day: _day,
-            adding: total,
-            editedMealId: widget.meal?.id,
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (AiFoodService.isConfigured) ...[
-                  AiPromptCard(mode: AiFoodMode.group, onResult: _fillFromAi),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  buildDraftBanner(),
+                  if (AiFoodService.isConfigured) ...[
+                    AiPromptCard(mode: AiFoodMode.group, onResult: _fillFromAi),
+                    const SizedBox(height: 16),
+                  ],
+                  TextField(
+                    controller: _nameCtrl,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: l10n.mealGroupName,
+                      prefixIcon: const Icon(Icons.restaurant_outlined),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
                   const SizedBox(height: 16),
-                ],
-                TextField(
-                  controller: _nameCtrl,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: l10n.mealGroupName,
-                    prefixIcon: const Icon(Icons.restaurant_outlined),
-                    border: const OutlineInputBorder(),
+                  Text(
+                    l10n.category,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleSmall?.copyWith(color: cs.primary),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.category,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(color: cs.primary),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: MealType.values.map((type) {
-                    return FilterChip(
-                      label: Text(type.l10nName(l10n)),
-                      selected: _selectedType == type,
-                      onSelected: (_) => setState(() => _selectedType = type),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  margin: EdgeInsets.zero,
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
-                    leading: Icon(
-                      Icons.access_time_outlined,
-                      color: cs.onSurfaceVariant,
-                    ),
-                    title: Text(l10n.mealTime),
-                    trailing: Text(
-                      '${_mealTime.hour.toString().padLeft(2, '0')}:${_mealTime.minute.toString().padLeft(2, '0')}',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: cs.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    onTap: () async {
-                      final picked = await showTimePicker(
-                        context: context,
-                        initialTime: _mealTime,
-                        helpText: l10n.selectTime,
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: MealType.values.map((type) {
+                      return FilterChip(
+                        label: Text(type.l10nName(l10n)),
+                        selected: _selectedType == type,
+                        onSelected: (_) => setState(() => _selectedType = type),
                       );
-                      if (picked != null && mounted) {
-                        setState(() => _mealTime = picked);
-                      }
-                    },
+                    }).toList(),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Icon(Icons.list_alt_outlined, size: 18, color: cs.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      l10n.ingredients,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                for (final item in _items)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      title: Text(item.name),
-                      subtitle: Text(
-                        '${(item.calories * item.quantity).toStringAsFixed(0)} kcal'
-                        ' · ${l10n.protein.substring(0, 1)} ${formatMacro(item.protein * item.quantity)}'
-                        ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(item.carbs * item.quantity)}'
-                        ' · ${l10n.fat.substring(0, 1)} ${formatMacro(item.fat * item.quantity)}'
-                        '${item.quantity != 1.0 ? '  (×${formatQuantity(item.quantity)})' : ''}',
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.close, size: 18),
-                        onPressed: () => setState(
-                          () => _items.removeWhere((i) => i.id == item.id),
-                        ),
-                      ),
-                      onTap: () => _addOrEditItem(item: item),
-                    ),
-                  ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _addOrEditItem(),
-                        icon: const Icon(Icons.add),
-                        label: Text(l10n.addItem),
-                      ),
-                    ),
-                    if (hasFoods) ...[
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _pickFromLibrary,
-                          icon: const Icon(Icons.star_outline),
-                          label: Text(l10n.pickFromFoods),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (_items.isNotEmpty)
+                  const SizedBox(height: 16),
                   Card(
                     margin: EdgeInsets.zero,
-                    color: cs.primaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.recipeTotal,
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(color: cs.onPrimaryContainer),
-                          ),
-                          Text(
-                            '${total.calories.toStringAsFixed(0)} kcal'
-                            ' · ${l10n.protein.substring(0, 1)} ${formatMacro(total.protein)}'
-                            ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(total.carbs)}'
-                            ' · ${l10n.fat.substring(0, 1)} ${formatMacro(total.fat)}',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: cs.onPrimaryContainer,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        ],
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+                      leading: Icon(
+                        Icons.access_time_outlined,
+                        color: cs.onSurfaceVariant,
                       ),
+                      title: Text(l10n.mealTime),
+                      trailing: Text(
+                        '${_mealTime.hour.toString().padLeft(2, '0')}:${_mealTime.minute.toString().padLeft(2, '0')}',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: cs.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      onTap: () async {
+                        final picked = await showTimePicker(
+                          context: context,
+                          initialTime: _mealTime,
+                          helpText: l10n.selectTime,
+                        );
+                        if (picked != null && mounted) {
+                          setState(() => _mealTime = picked);
+                        }
+                      },
                     ),
                   ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: _items.isEmpty ? null : _save,
-                  icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
-                  label: Text(_isEditing ? l10n.save : l10n.add),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.list_alt_outlined,
+                        size: 18,
+                        color: cs.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.ingredients,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  for (final item in _items)
+                    Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        title: Text(item.name),
+                        subtitle: Text(
+                          '${(item.calories * item.quantity).toStringAsFixed(0)} kcal'
+                          ' · ${l10n.protein.substring(0, 1)} ${formatMacro(item.protein * item.quantity)}'
+                          ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(item.carbs * item.quantity)}'
+                          ' · ${l10n.fat.substring(0, 1)} ${formatMacro(item.fat * item.quantity)}'
+                          '${item.quantity != 1.0 ? '  (×${formatQuantity(item.quantity)})' : ''}',
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: () => setState(() {
+                            _items.removeWhere((i) => i.id == item.id);
+                            _unfinished.remove(item.id);
+                          }),
+                        ),
+                        onTap: () => _addOrEditItem(id: item.id),
+                      ),
+                    ),
+                  for (final id in _unfinished.keys.toList())
+                    Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        leading: Icon(Icons.edit_note, color: cs.primary),
+                        title: Text(l10n.unfinishedFood),
+                        subtitle: switch (_unfinished[id]!['name']) {
+                          final String name when name.trim().isNotEmpty => Text(
+                            name.trim(),
+                          ),
+                          _ => null,
+                        },
+                        trailing: IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          tooltip: l10n.delete,
+                          onPressed: () =>
+                              setState(() => _unfinished.remove(id)),
+                        ),
+                        onTap: () => _addOrEditItem(id: id),
+                      ),
+                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _addOrEditItem(),
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.addItem),
+                        ),
+                      ),
+                      if (hasFoods) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _pickFromLibrary,
+                            icon: const Icon(Icons.star_outline),
+                            label: Text(l10n.pickFromFoods),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  if (_items.isNotEmpty)
+                    Card(
+                      margin: EdgeInsets.zero,
+                      color: cs.primaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              l10n.recipeTotal,
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(color: cs.onPrimaryContainer),
+                            ),
+                            Text(
+                              '${total.calories.toStringAsFixed(0)} kcal'
+                              ' · ${l10n.protein.substring(0, 1)} ${formatMacro(total.protein)}'
+                              ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(total.carbs)}'
+                              ' · ${l10n.fat.substring(0, 1)} ${formatMacro(total.fat)}',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: cs.onPrimaryContainer,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: _items.isEmpty ? null : _save,
+                    icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
+                    label: Text(_isEditing ? l10n.save : l10n.add),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -410,9 +511,28 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen> with SaveOnce {
 // ──────────────────────────────────────────────────
 
 class _ItemEditorSheet extends StatefulWidget {
-  const _ItemEditorSheet({this.item, required this.remaining});
+  const _ItemEditorSheet({
+    required this.id,
+    this.item,
+    this.unfinished,
+    this.isPicked = false,
+    required this.onChanged,
+    required this.remaining,
+  });
 
+  final String id;
   final MealItem? item;
+
+  /// Contents to go on from, as last passed to [onChanged].
+  final Map<String, dynamic>? unfinished;
+
+  /// [item] is not in the group yet, so closing the form would lose it even
+  /// before anything is typed.
+  final bool isPicked;
+
+  /// Told about every change, so that nothing is lost however the form closes.
+  /// Null when nothing is left to save.
+  final ValueChanged<Map<String, dynamic>?> onChanged;
 
   /// Builds the card with what is left once this food is added.
   final Widget Function(Nutrients adding) remaining;
@@ -436,6 +556,10 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
   /// Not editable here, only carried along with the food.
   late Map<String, double> _extraNutrients;
 
+  /// The encoded contents that are not worth keeping.
+  String? _pristine;
+  bool _submitted = false;
+
   @override
   void initState() {
     super.initState();
@@ -447,6 +571,57 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
     _fatCtrl = DecimalController(i?.fat);
     _quantityCtrl = DecimalController(i?.quantity ?? 1, formatQuantity);
     _extraNutrients = i?.extraNutrients ?? const {};
+
+    final pristine = _capture();
+    if (!widget.isPicked) _pristine = jsonEncode(pristine);
+    if (widget.unfinished case final contents?) {
+      try {
+        _apply(contents);
+      } catch (_) {
+        _apply(pristine);
+      }
+    }
+    for (final ctrl in [
+      _nameCtrl,
+      _caloriesCtrl,
+      _proteinCtrl,
+      _carbsCtrl,
+      _fatCtrl,
+      _quantityCtrl,
+    ]) {
+      ctrl.addListener(_report);
+    }
+    if (widget.isPicked) _report();
+  }
+
+  Map<String, dynamic> _capture() => {
+    'name': _nameCtrl.text,
+    'calories': _caloriesCtrl.toJson(),
+    'protein': _proteinCtrl.toJson(),
+    'carbs': _carbsCtrl.toJson(),
+    'fat': _fatCtrl.toJson(),
+    'quantity': _quantityCtrl.toJson(),
+    'extraNutrients': _extraNutrients,
+    'scanInfo': _scanInfo,
+    'scanFailed': _scanFailed,
+  };
+
+  void _apply(Map<String, dynamic> contents) {
+    _nameCtrl.text = contents['name'] as String;
+    _caloriesCtrl.restore(contents['calories']);
+    _proteinCtrl.restore(contents['protein']);
+    _carbsCtrl.restore(contents['carbs']);
+    _fatCtrl.restore(contents['fat']);
+    _quantityCtrl.restore(contents['quantity']);
+    _extraNutrients = nutrientsFromJson(contents['extraNutrients']);
+    _scanInfo = contents['scanInfo'] as String?;
+    _scanFailed = contents['scanFailed'] as bool;
+  }
+
+  void _report() {
+    if (_submitted) return;
+    final contents = _capture();
+    widget.onChanged(jsonEncode(contents) == _pristine ? null : contents);
   }
 
   @override
@@ -479,6 +654,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
       _scanInfo = info;
       _scanFailed = false;
     });
+    _report();
   }
 
   Future<void> _scanBarcode() async {
@@ -538,10 +714,11 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
+    _submitted = true;
     Navigator.pop(
       context,
       MealItem(
-        id: widget.item?.id ?? 'item_${DateTime.now().millisecondsSinceEpoch}',
+        id: widget.id,
         name: _nameCtrl.text.trim(),
         calories: _caloriesCtrl.number!,
         protein: _proteinCtrl.number ?? 0,

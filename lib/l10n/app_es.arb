@@ -335,5 +335,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "draftKept": "Borrador guardado",
+  "draftRestored": "Borrador sin guardar restaurado",
+  "draftCleared": "Borrador borrado",
+  "clearDraft": "Borrar",
+  "undo": "Deshacer",
+  "unfinished": "Sin terminar",
+  "continueDraft": "Continuar",
+  "unnamedMeal": "Comida sin nombre",
+  "unfinishedFood": "Alimento sin terminar",
+  "finishFoodFirst": "Primero termine o elimine el alimento sin terminar",
+  "saveFailed": "No se pudo guardar. Sus datos siguen en el formulario."
 }

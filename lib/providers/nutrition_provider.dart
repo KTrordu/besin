@@ -131,13 +131,32 @@ class NutritionProvider extends ChangeNotifier {
   // Forms pass the [day] they were opened on: the selected date can move on at
   // midnight while a form is still open. Without it the selected date is used.
 
+  //
+  // They throw, with nothing changed, when the meal cannot be written to disk.
+
+  bool hasMeal(String mealId, {required DateTime day}) =>
+      dailyLogOf(day).meals.any((m) => m.id == mealId);
+
+  /// A meal with the same id is replaced: saving a form twice adds one meal.
   Future<void> addMeal(Meal meal, {DateTime? day}) async {
     final date = day ?? _selectedDate;
-    final key = dateKey(date);
-    final log = _dailyLogs[key] ??
-        DailyLog(date: date, meals: const [], goals: _defaultGoals);
-    _dailyLogs[key] = log.copyWith(meals: [...log.meals, meal]);
-    await _storage.saveDailyLogs(_dailyLogs);
+    if (hasMeal(meal.id, day: date)) return updateMeal(meal, day: date);
+    final log = dailyLogOf(date);
+    await _saveMeals(dateKey(date), log, [...log.meals, meal]);
+  }
+
+  Future<void> _saveMeals(String key, DailyLog log, List<Meal> meals) async {
+    final before = _dailyLogs[key];
+    final after = log.copyWith(meals: meals);
+    _dailyLogs[key] = after;
+    try {
+      await _storage.saveDailyLogs(_dailyLogs);
+    } catch (_) {
+      if (identical(_dailyLogs[key], after)) {
+        before == null ? _dailyLogs.remove(key) : _dailyLogs[key] = before;
+      }
+      rethrow;
+    }
     await _persistStreak();
     notifyListeners();
   }
@@ -146,23 +165,19 @@ class NutritionProvider extends ChangeNotifier {
     final key = dateKey(day ?? _selectedDate);
     final log = _dailyLogs[key];
     if (log == null) return;
-    _dailyLogs[key] = log.copyWith(
-      meals: log.meals.map((m) => m.id == updated.id ? updated : m).toList(),
-    );
-    await _storage.saveDailyLogs(_dailyLogs);
-    await _persistStreak();
-    notifyListeners();
+    await _saveMeals(key, log, [
+      for (final m in log.meals) m.id == updated.id ? updated : m,
+    ]);
   }
 
   Future<void> deleteMeal(String mealId, {DateTime? day}) async {
     final key = dateKey(day ?? _selectedDate);
     final log = _dailyLogs[key];
     if (log == null) return;
-    _dailyLogs[key] =
-        log.copyWith(meals: log.meals.where((m) => m.id != mealId).toList());
-    await _storage.saveDailyLogs(_dailyLogs);
-    await _persistStreak();
-    notifyListeners();
+    await _saveMeals(key, log, [
+      for (final m in log.meals)
+        if (m.id != mealId) m,
+    ]);
   }
 
   // ── Goals ─────────────────────────────────────

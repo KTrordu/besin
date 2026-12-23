@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
+import '../models/form_draft.dart';
 import '../models/meal.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
@@ -12,21 +13,26 @@ import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/decimal_field.dart';
+import '../widgets/draft_form.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 import '../widgets/scan_info_banner.dart';
 
 class AddEditMealScreen extends StatefulWidget {
-  const AddEditMealScreen({super.key, this.meal});
+  const AddEditMealScreen({super.key, this.meal, this.draft});
 
   final Meal? meal;
+
+  /// Continues this draft on its own day instead of the selected one.
+  final FormDraft? draft;
 
   @override
   State<AddEditMealScreen> createState() => _AddEditMealScreenState();
 }
 
-class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
+class _AddEditMealScreenState extends State<AddEditMealScreen>
+    with SaveOnce, DraftForm {
   static const _maxQuantity = 999.99;
 
   final _formKey = GlobalKey<FormState>();
@@ -53,12 +59,25 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
 
   bool get _isEditing => widget.meal != null;
 
+  /// The fields hold the meal's totals rather than one serving. Also true for
+  /// the draft of an edit whose meal is gone: it is saved as a new meal, but
+  /// was typed as totals.
+  bool get _showsTotals => _isEditing || widget.draft?.recordId != null;
+
+  /// Whether the edited meal was a favorite before the edit.
+  bool _wasFavorite = false;
+
+  /// Custom nutrients that have a field.
+  late final List<String> _customNutrients;
+
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
 
   @override
   void initState() {
     super.initState();
-    _day = context.read<NutritionProvider>().selectedDate;
+    final nutrition = context.read<NutritionProvider>();
+    _day = widget.draft?.day ?? nutrition.selectedDate;
+    _customNutrients = nutrition.customNutrients;
     final m = widget.meal;
     _nameCtrl = TextEditingController(text: m?.name ?? '');
     _caloriesCtrl = DecimalController(m?.calories);
@@ -66,11 +85,64 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
     _carbsCtrl = DecimalController(m?.carbs);
     _fatCtrl = DecimalController(m?.fat);
     _selectedType = m?.mealType ?? MealType.breakfast;
-    _addToFavorites = m?.isFavorite ?? false;
+    _wasFavorite = m?.isFavorite ?? false;
+    _addToFavorites = _wasFavorite;
     _barcode = m?.barcode;
     _extraNutrients = Map<String, double>.from(m?.extraNutrients ?? {});
     _mealTime = m?.mealTime ?? TimeOfDay.now();
     _quantityCtrl = DecimalController(m?.quantity ?? 1, formatQuantity);
+    startDraft(
+      DraftKind.meal,
+      day: _day,
+      recordId: m?.id ?? widget.draft?.recordId,
+      controllers: [
+        _nameCtrl,
+        _caloriesCtrl,
+        _proteinCtrl,
+        _carbsCtrl,
+        _fatCtrl,
+        _quantityCtrl,
+        for (final key in _customNutrients) _getExtraCtrl(key),
+      ],
+    );
+  }
+
+  @override
+  Map<String, dynamic> captureDraft() => {
+    'name': _nameCtrl.text,
+    'type': _selectedType.name,
+    'time': [_mealTime.hour, _mealTime.minute],
+    'calories': _caloriesCtrl.toJson(),
+    'protein': _proteinCtrl.toJson(),
+    'carbs': _carbsCtrl.toJson(),
+    'fat': _fatCtrl.toJson(),
+    'quantity': _quantityCtrl.toJson(),
+    'extraNutrients': Map.of(_extraNutrients),
+    'extraFields': {
+      for (final key in _customNutrients) key: _getExtraCtrl(key).toJson(),
+    },
+    'barcode': _barcode,
+    'scanInfo': _scanReferenceInfo,
+    'favorite': _addToFavorites,
+    'wasFavorite': _wasFavorite,
+  };
+
+  @override
+  void applyDraft(Map<String, dynamic> state) {
+    _nameCtrl.text = state['name'] as String;
+    _selectedType = MealType.values.byName(state['type'] as String);
+    _mealTime = timeFromJson(state['time']);
+    _caloriesCtrl.restore(state['calories']);
+    _proteinCtrl.restore(state['protein']);
+    _carbsCtrl.restore(state['carbs']);
+    _fatCtrl.restore(state['fat']);
+    _quantityCtrl.restore(state['quantity']);
+    _extraNutrients = nutrientsFromJson(state['extraNutrients']);
+    restoreExtraFields(state['extraFields'], _customNutrients, _getExtraCtrl);
+    _barcode = state['barcode'] as String?;
+    _scanReferenceInfo = state['scanInfo'] as String?;
+    _addToFavorites = state['favorite'] as bool;
+    if (!_isEditing) _wasFavorite = state['wasFavorite'] as bool;
   }
 
   DecimalController _getExtraCtrl(String key) {
@@ -183,7 +255,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
           _carbsCtrl.number = product.carbs;
           _fatCtrl.number = product.fat;
           // The form now describes one serving of another food.
-          if (_isEditing) _quantityCtrl.number = 1;
+          if (_showsTotals) _quantityCtrl.number = 1;
           _extraNutrients = {};
           _isSearchingBarcode = false;
           _scanReferenceInfo = product.referenceInfo(l10n);
@@ -241,11 +313,11 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
 
     // The form shows the meal's totals while editing and one serving when
     // adding. A Meal stores totals, a SavedFood stores one serving.
-    final toTotal = _isEditing ? 1.0 : qty;
-    final servings = _isEditing && qty > 0 ? qty : 1.0;
+    final toTotal = _showsTotals ? 1.0 : qty;
+    final servings = _showsTotals && qty > 0 ? qty : 1.0;
 
     final meal = Meal(
-      id: widget.meal?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.meal?.id ?? draftNewId,
       name: _nameCtrl.text.trim(),
       calories: calories * toTotal,
       protein: protein * toTotal,
@@ -260,16 +332,11 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
       extraNutrients: extraNutrients.map((k, v) => MapEntry(k, v * toTotal)),
     );
 
-    if (_isEditing) {
-      await provider.updateMeal(meal, day: _day);
-    } else {
-      await provider.addMeal(meal, day: _day);
-    }
+    // Replaces the edited meal, or adds it should it no longer exist.
+    await provider.addMeal(meal, day: _day);
 
     // Editing a meal that already was a favorite never touches the library.
-    final newlyFavorite =
-        _addToFavorites && !(widget.meal?.isFavorite ?? false);
-    if (newlyFavorite && mounted) {
+    if (_addToFavorites && !_wasFavorite && mounted) {
       await context.read<FoodLibraryProvider>().addSavedFood(
         SavedFood(
           id: 'fav_${DateTime.now().millisecondsSinceEpoch}',
@@ -287,6 +354,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
       );
     }
 
+    await finishDraft();
     if (mounted) Navigator.pop(context);
   }
 
@@ -312,6 +380,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
         createdAt: DateTime.now(),
       ),
     );
+    await finishDraft();
     if (mounted) {
       ScaffoldMessenger.of(
         context,
@@ -335,11 +404,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              context.read<NutritionProvider>().deleteMeal(
-                widget.meal!.id,
-                day: _day,
-              );
-              Navigator.pop(context);
+              saveOnce(_deleteMeal);
             },
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
@@ -352,10 +417,19 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
     );
   }
 
+  Future<void> _deleteMeal() async {
+    await context.read<NutritionProvider>().deleteMeal(
+      widget.meal!.id,
+      day: _day,
+    );
+    await finishDraft();
+    if (mounted) Navigator.pop(context);
+  }
+
   /// What saving would add to the day, as far as the fields can be read.
   Nutrients get _entered {
     // The form shows totals while editing and one serving when adding.
-    final qty = _isEditing ? 1.0 : _quantityCtrl.numberOrZero;
+    final qty = _showsTotals ? 1.0 : _quantityCtrl.numberOrZero;
     final servings = qty > _maxQuantity ? 0.0 : qty;
     return (
       calories: _caloriesCtrl.numberOrZero * servings,
@@ -383,23 +457,25 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
   @override
   Widget build(BuildContext context) {
     final l10n = _l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? l10n.editMeal : l10n.addMeal),
-        actions: [
-          if (_isEditing)
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              color: Theme.of(context).colorScheme.error,
-              onPressed: _delete,
-            ),
-        ],
-      ),
-      body: Column(
-        children: [
-          _buildRemaining(),
-          Expanded(child: _buildForm()),
-        ],
+    return draftScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_isEditing ? l10n.editMeal : l10n.addMeal),
+          actions: [
+            if (_isEditing)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                color: Theme.of(context).colorScheme.error,
+                onPressed: _delete,
+              ),
+          ],
+        ),
+        body: Column(
+          children: [
+            _buildRemaining(),
+            Expanded(child: _buildForm()),
+          ],
+        ),
       ),
     );
   }
@@ -424,6 +500,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            buildDraftBanner(),
             if (favorites.isNotEmpty) ...[
               Card(
                 child: ListTile(
@@ -456,7 +533,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
             _buildMealTimePicker(),
             const SizedBox(height: 16),
 
-            if (!_isEditing) ...[
+            if (!_showsTotals) ...[
               _buildQuantityField(),
               const SizedBox(height: 16),
             ],
@@ -513,7 +590,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen> with SaveOnce {
               ),
             ),
 
-            if (!_isEditing) ...[
+            if (!_showsTotals) ...[
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _saveToFavoritesOnly,

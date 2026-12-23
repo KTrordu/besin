@@ -335,5 +335,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "draftKept": "Taslak saklandı",
+  "draftRestored": "Kaydedilmemiş taslak geri yüklendi",
+  "draftCleared": "Taslak temizlendi",
+  "clearDraft": "Temizle",
+  "undo": "Geri al",
+  "unfinished": "Yarım kalan",
+  "continueDraft": "Devam et",
+  "unnamedMeal": "Adsız öğün",
+  "unfinishedFood": "Yarım kalan besin",
+  "finishFoodFirst": "Önce yarım kalan besini tamamlayın ya da silin",
+  "saveFailed": "Kaydedilemedi. Yazdıklarınız formda duruyor."
 }

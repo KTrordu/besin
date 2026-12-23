@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'l10n/app_localizations.dart';
+import 'providers/draft_provider.dart';
 import 'providers/food_library_provider.dart';
 import 'providers/nutrition_provider.dart';
 import 'providers/workout_provider.dart';
@@ -39,6 +40,7 @@ void main() async {
   final nutritionProvider = NutritionProvider(storage: storage);
   final foodLibraryProvider = FoodLibraryProvider(storage: storage);
   final workoutProvider = WorkoutProvider(storage: storage);
+  final draftProvider = DraftProvider(storage: storage);
   bool initFailed = false;
   try {
     await Future.wait([
@@ -46,6 +48,10 @@ void main() async {
       foodLibraryProvider.init(),
       workoutProvider.init(),
     ]);
+    await draftProvider.init(
+      nutrition: nutritionProvider,
+      library: foodLibraryProvider,
+    );
   } catch (_) {
     initFailed = true;
   }
@@ -59,6 +65,7 @@ void main() async {
               ChangeNotifierProvider.value(value: nutritionProvider),
               ChangeNotifierProvider.value(value: foodLibraryProvider),
               ChangeNotifierProvider.value(value: workoutProvider),
+              ChangeNotifierProvider.value(value: draftProvider),
             ],
             child: const KaloriTakipApp(),
           ),

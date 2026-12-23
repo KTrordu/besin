@@ -335,5 +335,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "draftKept": "Entwurf behalten",
+  "draftRestored": "Nicht gespeicherter Entwurf wiederhergestellt",
+  "draftCleared": "Entwurf verworfen",
+  "clearDraft": "Verwerfen",
+  "undo": "Rückgängig",
+  "unfinished": "Nicht abgeschlossen",
+  "continueDraft": "Fortsetzen",
+  "unnamedMeal": "Unbenannte Mahlzeit",
+  "unfinishedFood": "Nicht abgeschlossenes Lebensmittel",
+  "finishFoodFirst": "Schließen Sie zuerst das offene Lebensmittel ab oder entfernen Sie es",
+  "saveFailed": "Speichern fehlgeschlagen. Ihre Eingaben sind noch im Formular."
 }

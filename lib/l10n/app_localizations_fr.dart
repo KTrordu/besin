@@ -972,4 +972,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String amountOver(String amount) {
     return '$amount en trop';
   }
+
+  @override
+  String get draftKept => 'Brouillon conservé';
+
+  @override
+  String get draftRestored => 'Brouillon non enregistré restauré';
+
+  @override
+  String get draftCleared => 'Brouillon effacé';
+
+  @override
+  String get clearDraft => 'Effacer';
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String get unfinished => 'Inachevé';
+
+  @override
+  String get continueDraft => 'Continuer';
+
+  @override
+  String get unnamedMeal => 'Repas sans nom';
+
+  @override
+  String get unfinishedFood => 'Aliment inachevé';
+
+  @override
+  String get finishFoodFirst =>
+      'Terminez ou supprimez d’abord l’aliment inachevé';
+
+  @override
+  String get saveFailed =>
+      'Échec de l’enregistrement. Votre saisie est toujours dans le formulaire.';
 }

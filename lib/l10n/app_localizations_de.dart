@@ -969,4 +969,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String amountOver(String amount) {
     return '$amount darüber';
   }
+
+  @override
+  String get draftKept => 'Entwurf behalten';
+
+  @override
+  String get draftRestored => 'Nicht gespeicherter Entwurf wiederhergestellt';
+
+  @override
+  String get draftCleared => 'Entwurf verworfen';
+
+  @override
+  String get clearDraft => 'Verwerfen';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get unfinished => 'Nicht abgeschlossen';
+
+  @override
+  String get continueDraft => 'Fortsetzen';
+
+  @override
+  String get unnamedMeal => 'Unbenannte Mahlzeit';
+
+  @override
+  String get unfinishedFood => 'Nicht abgeschlossenes Lebensmittel';
+
+  @override
+  String get finishFoodFirst =>
+      'Schließen Sie zuerst das offene Lebensmittel ab oder entfernen Sie es';
+
+  @override
+  String get saveFailed =>
+      'Speichern fehlgeschlagen. Ihre Eingaben sind noch im Formular.';
 }

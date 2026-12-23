@@ -335,5 +335,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "draftKept": "Rascunho guardado",
+  "draftRestored": "Rascunho não salvo restaurado",
+  "draftCleared": "Rascunho apagado",
+  "clearDraft": "Limpar",
+  "undo": "Desfazer",
+  "unfinished": "Inacabado",
+  "continueDraft": "Continuar",
+  "unnamedMeal": "Refeição sem nome",
+  "unfinishedFood": "Alimento inacabado",
+  "finishFoodFirst": "Primeiro termine ou remova o alimento inacabado",
+  "saveFailed": "Não foi possível salvar. Seus dados continuam no formulário."
 }

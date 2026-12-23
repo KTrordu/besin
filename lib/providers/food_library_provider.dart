@@ -142,7 +142,11 @@ class FoodLibraryProvider extends ChangeNotifier {
     return null;
   }
 
+  // Adding and updating throw, with nothing changed, when the record cannot be
+  // written to disk.
+
   Future<void> addSavedFood(SavedFood food) async {
+    final before = List.of(_foods);
     // De-dupe by case-insensitive name: update the existing entry instead of
     // creating a near-identical sibling (mirrors the old favorites behavior).
     final idx = _foods.indexWhere(
@@ -168,16 +172,25 @@ class FoodLibraryProvider extends ChangeNotifier {
     } else {
       _foods.add(food);
     }
-    await _storage.saveSavedFoods(_foods);
+    await _saveFoods(before);
+  }
+
+  Future<void> _saveFoods(List<SavedFood> before) async {
+    try {
+      await _storage.saveSavedFoods(_foods);
+    } catch (_) {
+      _foods = before;
+      rethrow;
+    }
     notifyListeners();
   }
 
   Future<void> updateSavedFood(SavedFood food) async {
     final idx = _foods.indexWhere((f) => f.id == food.id);
     if (idx < 0) return;
+    final before = List.of(_foods);
     _foods[idx] = food;
-    await _storage.saveSavedFoods(_foods);
-    notifyListeners();
+    await _saveFoods(before);
   }
 
   Future<void> deleteSavedFood(String id) async {
@@ -314,17 +327,27 @@ class FoodLibraryProvider extends ChangeNotifier {
   // ── Recipes ───────────────────────────────────
 
   Future<void> addRecipe(Recipe recipe) async {
+    final before = List.of(_recipes);
     _recipes.add(recipe);
-    await _storage.saveRecipes(_recipes);
+    await _saveRecipes(before);
+  }
+
+  Future<void> _saveRecipes(List<Recipe> before) async {
+    try {
+      await _storage.saveRecipes(_recipes);
+    } catch (_) {
+      _recipes = before;
+      rethrow;
+    }
     notifyListeners();
   }
 
   Future<void> updateRecipe(Recipe recipe) async {
     final idx = _recipes.indexWhere((r) => r.id == recipe.id);
     if (idx < 0) return;
+    final before = List.of(_recipes);
     _recipes[idx] = recipe;
-    await _storage.saveRecipes(_recipes);
-    notifyListeners();
+    await _saveRecipes(before);
   }
 
   Future<void> deleteRecipe(String id) async {

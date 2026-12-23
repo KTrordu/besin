@@ -9,6 +9,7 @@ import '../models/daily_log.dart';
 import '../models/exercise_log.dart';
 import '../models/food_category.dart';
 import '../models/food_category_sort_preset.dart';
+import '../models/form_draft.dart';
 import '../models/meal.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
@@ -302,7 +303,7 @@ class StorageService {
   }
 
   Future<void> saveDailyLogs(Map<String, DailyLog> logs) async {
-    await _prefs.setString(
+    await _write(
       _dailyLogs.key,
       jsonEncode(logs.map((k, v) => MapEntry(k, v.toJson()))),
     );
@@ -370,7 +371,7 @@ class StorageService {
   }
 
   Future<void> saveSavedFoods(List<SavedFood> foods) async {
-    await _prefs.setString(
+    await _write(
       _savedFoods.key,
       jsonEncode(foods.map((f) => f.toJson()).toList()),
     );
@@ -441,11 +442,41 @@ class StorageService {
   }
 
   Future<void> saveRecipes(List<Recipe> recipes) async {
-    await _prefs.setString(
+    await _write(
       _recipes.key,
       jsonEncode(recipes.map((r) => r.toJson()).toList()),
     );
   }
+
+  // ── Form drafts ───────────────────────────────
+
+  /// Contents of unsaved forms. Not a [_Section]: drafts stay out of backups,
+  /// and a damaged one is simply dropped.
+  static const _formDraftsKey = 'form_drafts';
+
+  List<FormDraft> loadFormDrafts() {
+    final drafts = <FormDraft>[];
+    try {
+      final raw = _prefs.getString(_formDraftsKey);
+      if (raw == null) return drafts;
+      for (final json in jsonDecode(raw) as List<dynamic>) {
+        try {
+          drafts.add(FormDraft.fromJson(json as Map<String, dynamic>));
+        } catch (_) {
+          // Only this draft is lost.
+        }
+      }
+    } catch (_) {
+      // Unreadable as a whole; the next write replaces it.
+    }
+    return drafts;
+  }
+
+  /// Returns whether the drafts reached the disk.
+  Future<bool> saveFormDrafts(Iterable<FormDraft> drafts) => writeValue(
+    _formDraftsKey,
+    jsonEncode(drafts.map((d) => d.toJson()).toList()),
+  );
 
   // ── Exercise logs ─────────────────────────────
 

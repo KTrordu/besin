@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kalori_takip/l10n/app_localizations.dart';
 import 'package:kalori_takip/l10n/app_localizations_en.dart';
+import 'package:kalori_takip/providers/draft_provider.dart';
 import 'package:kalori_takip/providers/food_library_provider.dart';
 import 'package:kalori_takip/providers/nutrition_provider.dart';
 import 'package:kalori_takip/providers/workout_provider.dart';
@@ -14,12 +15,19 @@ final en = AppLocalizationsEn();
 /// Real providers on top of the SharedPreferences mock, plus a host page that
 /// can open the screen under test.
 class TestApp {
-  TestApp._(this.storage, this.nutrition, this.library, this.workout);
+  TestApp._(
+    this.storage,
+    this.nutrition,
+    this.library,
+    this.workout,
+    this.drafts,
+  );
 
   final StorageService storage;
   final NutritionProvider nutrition;
   final FoodLibraryProvider library;
   final WorkoutProvider workout;
+  final DraftProvider drafts;
 
   /// Call `SharedPreferences.setMockInitialValues` before this.
   static Future<TestApp> create({
@@ -32,10 +40,12 @@ class TestApp {
       NutritionProvider(storage: storage, clock: clock),
       FoodLibraryProvider(storage: storage),
       WorkoutProvider(storage: storage, clock: clock),
+      DraftProvider(storage: storage, clock: clock),
     );
     await app.nutrition.init();
     await app.library.init();
     await app.workout.init();
+    await app.drafts.init(nutrition: app.nutrition, library: app.library);
     return app;
   }
 
@@ -68,6 +78,7 @@ class TestApp {
           ChangeNotifierProvider.value(value: nutrition),
           ChangeNotifierProvider.value(value: library),
           ChangeNotifierProvider.value(value: workout),
+          ChangeNotifierProvider.value(value: drafts),
         ],
         child: MaterialApp(
           locale: const Locale('en'),

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
 import '../models/daily_log.dart';
+import '../models/form_draft.dart';
 import '../models/meal.dart';
 import '../models/streak.dart';
+import '../providers/draft_provider.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../theme/app_colors.dart';
@@ -50,6 +53,7 @@ class DashboardScreen extends StatelessWidget {
                   todayGoalsMet: provider.todayGoalsMet,
                 ),
               ),
+              const SliverToBoxAdapter(child: _UnfinishedMealsCard()),
               if (log.isCheatDay)
                 const SliverToBoxAdapter(
                   child: Padding(
@@ -217,6 +221,111 @@ class DashboardScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+// ──────────────────────────────────────────────────
+// Unfinished Meals Card
+// ──────────────────────────────────────────────────
+
+/// Meals that were being added when their form was closed, whatever day they
+/// are for.
+class _UnfinishedMealsCard extends StatelessWidget {
+  const _UnfinishedMealsCard();
+
+  void _continue(BuildContext context, FormDraft draft) {
+    if (draft.kind == DraftKind.recipeMeal) {
+      final recipe =
+          context
+              .read<FoodLibraryProvider>()
+              .recipes
+              .where((r) => r.id == draft.recordId)
+              .firstOrNull ??
+          UseRecipeSheet.recipeOf(draft);
+      if (recipe == null) {
+        context.read<DraftProvider>().remove(draft.key);
+        return;
+      }
+      showUseRecipeSheet(context, recipe, draft: draft);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => draft.kind == DraftKind.mealGroup
+            ? AddMealGroupScreen(draft: draft)
+            : AddEditMealScreen(draft: draft),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final provider = context.watch<NutritionProvider>();
+    final drafts = context.watch<DraftProvider>().unfinishedMeals(provider);
+    if (drafts.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.edit_note, size: 20, color: cs.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.unfinished,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+              for (final draft in drafts) ...[
+                const SizedBox(height: 8),
+                Text(
+                  draft.name ?? l10n.unnamedMeal,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (draft.day != provider.today)
+                  Text(
+                    DateFormat(
+                      'd MMMM yyyy',
+                      l10n.localeName,
+                    ).format(draft.day!),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () =>
+                          context.read<DraftProvider>().remove(draft.key),
+                      style: TextButton.styleFrom(foregroundColor: cs.error),
+                      child: Text(l10n.delete),
+                    ),
+                    TextButton(
+                      onPressed: () => _continue(context, draft),
+                      child: Text(l10n.continueDraft),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -522,6 +631,7 @@ class _MealTypeSection extends StatelessWidget {
     AppLocalizations l10n,
   ) {
     final day = provider.selectedDate;
+    final drafts = context.read<DraftProvider>();
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -535,7 +645,9 @@ class _MealTypeSection extends StatelessWidget {
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              provider.deleteMeal(mealId, day: day);
+              provider
+                  .deleteMeal(mealId, day: day)
+                  .then((_) => drafts.removeMealEdits(mealId, day: day));
             },
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,

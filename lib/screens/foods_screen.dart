@@ -4,8 +4,10 @@ import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
 import '../models/food_category.dart';
 import '../models/food_category_sort_preset.dart';
+import '../models/form_draft.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
+import '../providers/draft_provider.dart';
 import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
 import 'recipe_edit_screen.dart';
@@ -479,7 +481,9 @@ class _FoodTile extends StatelessWidget {
       message: l10n.deleteFoodConfirm,
     );
     if (!confirmed || !context.mounted) return;
+    final drafts = context.read<DraftProvider>();
     await context.read<FoodLibraryProvider>().deleteSavedFood(food.id);
+    await drafts.remove(draftKey(DraftKind.savedFood, recordId: food.id));
   }
 
   @override
@@ -549,7 +553,9 @@ class _RecipeCard extends StatelessWidget {
       message: l10n.deleteRecipeConfirm,
     );
     if (!confirmed || !context.mounted) return;
+    final drafts = context.read<DraftProvider>();
     await context.read<FoodLibraryProvider>().deleteRecipe(recipe.id);
+    await drafts.remove(draftKey(DraftKind.recipe, recordId: recipe.id));
   }
 
   @override

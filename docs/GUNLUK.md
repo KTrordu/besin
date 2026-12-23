@@ -10,6 +10,18 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: P9, taslakların saklanması
+
+- Öğün, öğün grubu, tariften ekleme, tarif ve kayıtlı besin formları kaydedilmeden kapanınca içerik saklanıyor; aynı form aynı gün için açılınca dolu geliyor. "Temizle" formun içinden geri alınabiliyor.
+- Ana ekranda "Yarım kalan" kartı var. Öğünü artık olmayan düzenleme taslakları da orada çıkıyor ve yeni öğün olarak kaydediliyor.
+- Kararlar: grupta yarım kalan besin varken grup kaydedilmiyor, önce tamamlanması ya da silinmesi isteniyor. Bir grupta birden çok yarım besin olabiliyor. Kayıtlı besinlerden seçilip penceresi kapatılan besin de yarım sayılıyor.
+- Diske yazılamayan öğün, besin ya da tarif artık sessizce geçilmiyor: form açık kalıyor ve mesaj çıkıyor.
+- Tarif ya da kayıtlı besin silinince düzenleme taslağı da siliniyor.
+- Sınırlar: tarif formundaki malzeme penceresinin yarım hali saklanmıyor. AI kartındaki metin ve fotoğraf da saklanmıyor. Silinmiş bir besinin ya da tarifin düzenleme taslağı yedek yüklenince ulaşılamaz kalır, 7 gün sonra silinir.
+- Testler: `test/screens/drafts_test.dart`. `flutter analyze` temiz, 281 test geçti. `graphify` komutu bulunamadığı için graf güncellenmedi.
+- P8 ve P9 yerelde; push edilmedi, telefona kurulmadı, emülatörde denenmedi.
+- Sıradaki iş: telefonda deneme, sonra gramla giriş.
+
 ## 2026-12-24: P8, eklerken kalan haklar
 
 - Tek besin, öğün grubu, gruptaki besin ve tariften ekleme formlarının üstünde sabit bir şerit var: şu an kalan ve ekleyince kalan kalori ile takibi açık makrolar. Aşılan hedef hata renginde yazılıyor.

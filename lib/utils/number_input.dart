@@ -44,4 +44,14 @@ class DecimalController extends TextEditingController {
     _original = value;
     text = value == null ? '' : format(value);
   }
+
+  /// The typed text together with the exact number behind it, for drafts.
+  Map<String, dynamic> toJson() => {'text': text, 'original': _original};
+
+  void restore(Object? json) {
+    final saved = json as Map<String, dynamic>;
+    final typed = saved['text'] as String;
+    _original = (saved['original'] as num?)?.toDouble();
+    text = typed;
+  }
 }

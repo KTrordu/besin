@@ -335,5 +335,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "draftKept": "Brouillon conservé",
+  "draftRestored": "Brouillon non enregistré restauré",
+  "draftCleared": "Brouillon effacé",
+  "clearDraft": "Effacer",
+  "undo": "Annuler",
+  "unfinished": "Inachevé",
+  "continueDraft": "Continuer",
+  "unnamedMeal": "Repas sans nom",
+  "unfinishedFood": "Aliment inachevé",
+  "finishFoodFirst": "Terminez ou supprimez d’abord l’aliment inachevé",
+  "saveFailed": "Échec de l’enregistrement. Votre saisie est toujours dans le formulaire."
 }

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
+import '../models/form_draft.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/decimal_field.dart';
+import '../widgets/draft_form.dart';
 import '../widgets/save_once.dart';
 
 /// Create or edit a library food ("Besinlerim" item) without logging it to
@@ -22,7 +24,7 @@ class SavedFoodEditScreen extends StatefulWidget {
 }
 
 class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
-    with SaveOnce {
+    with SaveOnce, DraftForm {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameCtrl;
   late final DecimalController _caloriesCtrl;
@@ -32,6 +34,9 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
   late String? _categoryId;
   final Map<String, DecimalController> _extraCtrl = {};
   Map<String, double> _extraNutrients = {};
+
+  /// Custom nutrients that have a field.
+  late final List<String> _customNutrients;
 
   bool get _isEditing => widget.food != null;
 
@@ -46,6 +51,48 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     _fatCtrl = DecimalController(f?.fat);
     _categoryId = f?.categoryId ?? widget.initialCategoryId;
     _extraNutrients = Map<String, double>.from(f?.extraNutrients ?? {});
+    _customNutrients = context.read<NutritionProvider>().customNutrients;
+    startDraft(
+      DraftKind.savedFood,
+      recordId: f?.id,
+      controllers: [
+        _nameCtrl,
+        _caloriesCtrl,
+        _proteinCtrl,
+        _carbsCtrl,
+        _fatCtrl,
+        for (final key in _customNutrients) _getExtraCtrl(key),
+      ],
+    );
+  }
+
+  @override
+  Map<String, dynamic> captureDraft() => {
+    'name': _nameCtrl.text,
+    'category': _categoryId,
+    'calories': _caloriesCtrl.toJson(),
+    'protein': _proteinCtrl.toJson(),
+    'carbs': _carbsCtrl.toJson(),
+    'fat': _fatCtrl.toJson(),
+    'extraNutrients': Map.of(_extraNutrients),
+    'extraFields': {
+      for (final key in _customNutrients) key: _getExtraCtrl(key).toJson(),
+    },
+  };
+
+  @override
+  void applyDraft(Map<String, dynamic> state) {
+    _nameCtrl.text = state['name'] as String;
+    // The category may have been deleted since.
+    final category = state['category'] as String?;
+    final categories = context.read<FoodLibraryProvider>().categories;
+    _categoryId = categories.any((c) => c.id == category) ? category : null;
+    _caloriesCtrl.restore(state['calories']);
+    _proteinCtrl.restore(state['protein']);
+    _carbsCtrl.restore(state['carbs']);
+    _fatCtrl.restore(state['fat']);
+    _extraNutrients = nutrientsFromJson(state['extraNutrients']);
+    restoreExtraFields(state['extraFields'], _customNutrients, _getExtraCtrl);
   }
 
   DecimalController _getExtraCtrl(String key) {
@@ -84,7 +131,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     }
 
     final food = SavedFood(
-      id: widget.food?.id ?? 'fav_${DateTime.now().millisecondsSinceEpoch}',
+      id: widget.food?.id ?? draftNewId,
       name: _nameCtrl.text.trim(),
       calories: _caloriesCtrl.number!,
       protein: _proteinCtrl.number ?? 0,
@@ -102,6 +149,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     } else {
       await lib.addSavedFood(food);
     }
+    await finishDraft();
     if (mounted) Navigator.pop(context);
   }
 
@@ -121,112 +169,122 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
     final lib = context.watch<FoodLibraryProvider>();
     final customNutrients = context.watch<NutritionProvider>().customNutrients;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? l10n.editFood : l10n.addFood)),
-      body: Form(
-        key: _formKey,
-        // Not a lazy ListView: fields scrolled out of view must stay mounted
-        // so that validation covers them.
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                controller: _nameCtrl,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.mealName,
-                  prefixIcon: const Icon(Icons.restaurant_menu_outlined),
-                  border: const OutlineInputBorder(),
-                ),
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? l10n.mealNameRequired
-                    : null,
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String?>(
-                initialValue: _categoryId,
-                decoration: InputDecoration(
-                  labelText: l10n.category,
-                  prefixIcon: const Icon(Icons.folder_outlined),
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text(l10n.categoryGeneral),
+    return draftScope(
+      child: Scaffold(
+        appBar: AppBar(title: Text(_isEditing ? l10n.editFood : l10n.addFood)),
+        body: Form(
+          key: _formKey,
+          // Not a lazy ListView: fields scrolled out of view must stay mounted
+          // so that validation covers them.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                buildDraftBanner(),
+                TextFormField(
+                  controller: _nameCtrl,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l10n.mealName,
+                    prefixIcon: const Icon(Icons.restaurant_menu_outlined),
+                    border: const OutlineInputBorder(),
                   ),
-                  for (final c in lib.sortedCategories(
-                    (category) => category.displayName(l10n),
-                    languageCode: l10n.localeName,
-                  ))
+                  validator: (v) => v == null || v.trim().isEmpty
+                      ? l10n.mealNameRequired
+                      : null,
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String?>(
+                  // Rebuilt for a value that did not come from the menu.
+                  key: ValueKey(_categoryId),
+                  initialValue: _categoryId,
+                  decoration: InputDecoration(
+                    labelText: l10n.category,
+                    prefixIcon: const Icon(Icons.folder_outlined),
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
                     DropdownMenuItem<String?>(
-                      value: c.id,
-                      child: Text(c.displayName(l10n)),
+                      value: null,
+                      child: Text(l10n.categoryGeneral),
                     ),
-                ],
-                onChanged: (v) => setState(() => _categoryId = v),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.nutritionValues,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(color: cs.primary),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _caloriesCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                    for (final c in lib.sortedCategories(
+                      (category) => category.displayName(l10n),
+                      languageCode: l10n.localeName,
+                    ))
+                      DropdownMenuItem<String?>(
+                        value: c.id,
+                        child: Text(c.displayName(l10n)),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _categoryId = v),
                 ),
-                decoration: InputDecoration(
-                  labelText: l10n.caloriesKcal,
-                  prefixIcon: const Icon(Icons.local_fire_department_outlined),
-                  border: const OutlineInputBorder(),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.nutritionValues,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(color: cs.primary),
                 ),
-                validator: (v) => _validateCalories(v),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: DecimalField(
-                      controller: _proteinCtrl,
-                      label: l10n.proteinG,
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _caloriesCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.caloriesKcal,
+                    prefixIcon: const Icon(
+                      Icons.local_fire_department_outlined,
                     ),
+                    border: const OutlineInputBorder(),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: DecimalField(
-                      controller: _carbsCtrl,
-                      label: l10n.carbsG,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: DecimalField(controller: _fatCtrl, label: l10n.fatG),
-                  ),
-                ],
-              ),
-              for (final key in customNutrients) ...[
+                  validator: (v) => _validateCalories(v),
+                ),
                 const SizedBox(height: 12),
-                DecimalField(
-                  controller: _getExtraCtrl(key),
-                  label: l10n.extraNutrientG(key),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DecimalField(
+                        controller: _proteinCtrl,
+                        label: l10n.proteinG,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DecimalField(
+                        controller: _carbsCtrl,
+                        label: l10n.carbsG,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DecimalField(
+                        controller: _fatCtrl,
+                        label: l10n.fatG,
+                      ),
+                    ),
+                  ],
+                ),
+                for (final key in customNutrients) ...[
+                  const SizedBox(height: 12),
+                  DecimalField(
+                    controller: _getExtraCtrl(key),
+                    label: l10n.extraNutrientG(key),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: _save,
+                  icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
+                  label: Text(_isEditing ? l10n.save : l10n.add),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
                 ),
               ],
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: _save,
-                icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
-                label: Text(_isEditing ? l10n.save : l10n.add),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

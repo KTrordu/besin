@@ -36,6 +36,7 @@ void main() {
           ChangeNotifierProvider.value(value: app.nutrition),
           ChangeNotifierProvider.value(value: app.library),
           ChangeNotifierProvider.value(value: app.workout),
+          ChangeNotifierProvider.value(value: app.drafts),
         ],
         child: const KaloriTakipApp(),
       ),

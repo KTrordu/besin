@@ -1827,6 +1827,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} over'**
   String amountOver(String amount);
+
+  /// No description provided for @draftKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft kept'**
+  String get draftKept;
+
+  /// No description provided for @draftRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved draft restored'**
+  String get draftRestored;
+
+  /// No description provided for @draftCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft cleared'**
+  String get draftCleared;
+
+  /// No description provided for @clearDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearDraft;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @unfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished'**
+  String get unfinished;
+
+  /// No description provided for @continueDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueDraft;
+
+  /// No description provided for @unnamedMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed meal'**
+  String get unnamedMeal;
+
+  /// No description provided for @unfinishedFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished food'**
+  String get unfinishedFood;
+
+  /// No description provided for @finishFoodFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or remove the unfinished food first'**
+  String get finishFoodFirst;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be saved. Your entries are still in the form.'**
+  String get saveFailed;
 }
 
 class _AppLocalizationsDelegate

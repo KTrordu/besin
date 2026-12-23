@@ -520,5 +520,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "draftKept": "Draft kept",
+  "draftRestored": "Unsaved draft restored",
+  "draftCleared": "Draft cleared",
+  "clearDraft": "Clear",
+  "undo": "Undo",
+  "unfinished": "Unfinished",
+  "continueDraft": "Continue",
+  "unnamedMeal": "Unnamed meal",
+  "unfinishedFood": "Unfinished food",
+  "finishFoodFirst": "Finish or remove the unfinished food first",
+  "saveFailed": "Could not be saved. Your entries are still in the form."
 }

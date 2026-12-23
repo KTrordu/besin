@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
+import '../models/form_draft.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/decimal_field.dart';
+import '../widgets/draft_form.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 
@@ -20,7 +22,8 @@ class RecipeEditScreen extends StatefulWidget {
   State<RecipeEditScreen> createState() => _RecipeEditScreenState();
 }
 
-class _RecipeEditScreenState extends State<RecipeEditScreen> with SaveOnce {
+class _RecipeEditScreenState extends State<RecipeEditScreen>
+    with SaveOnce, DraftForm {
   late final TextEditingController _nameCtrl;
   late List<RecipeIngredient> _ingredients;
 
@@ -31,6 +34,26 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> with SaveOnce {
     super.initState();
     _nameCtrl = TextEditingController(text: widget.recipe?.name ?? '');
     _ingredients = List.of(widget.recipe?.ingredients ?? const []);
+    startDraft(
+      DraftKind.recipe,
+      recordId: widget.recipe?.id,
+      controllers: [_nameCtrl],
+    );
+  }
+
+  @override
+  Map<String, dynamic> captureDraft() => {
+    'name': _nameCtrl.text,
+    'ingredients': [for (final ing in _ingredients) ing.toJson()],
+  };
+
+  @override
+  void applyDraft(Map<String, dynamic> state) {
+    _nameCtrl.text = state['name'] as String;
+    _ingredients = [
+      for (final ing in state['ingredients'] as List<dynamic>)
+        RecipeIngredient.fromJson(ing as Map<String, dynamic>),
+    ];
   }
 
   @override
@@ -98,7 +121,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> with SaveOnce {
   Future<void> _saveRecipe(String name) async {
     final lib = context.read<FoodLibraryProvider>();
     final recipe = Recipe(
-      id: widget.recipe?.id ?? 'rcp_${DateTime.now().millisecondsSinceEpoch}',
+      id: widget.recipe?.id ?? draftNewId,
       name: name,
       ingredients: _ingredients,
       createdAt: widget.recipe?.createdAt ?? DateTime.now(),
@@ -108,6 +131,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> with SaveOnce {
     } else {
       await lib.addRecipe(recipe);
     }
+    await finishDraft();
     if (mounted) Navigator.pop(context);
   }
 
@@ -117,109 +141,113 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> with SaveOnce {
     final cs = Theme.of(context).colorScheme;
     final hasFoods = context.watch<FoodLibraryProvider>().savedFoods.isNotEmpty;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? l10n.editRecipe : l10n.addRecipe),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _nameCtrl,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l10n.recipeName,
-              prefixIcon: const Icon(Icons.menu_book_outlined),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Icon(Icons.list_alt_outlined, size: 18, color: cs.primary),
-              const SizedBox(width: 8),
-              Text(
-                l10n.ingredients,
-                style: Theme.of(context).textTheme.titleMedium,
+    return draftScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_isEditing ? l10n.editRecipe : l10n.addRecipe),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            buildDraftBanner(),
+            TextField(
+              controller: _nameCtrl,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.recipeName,
+                prefixIcon: const Icon(Icons.menu_book_outlined),
+                border: const OutlineInputBorder(),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          for (final ing in _ingredients)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                title: Text(ing.name),
-                subtitle: Text(
-                  '${(ing.calories * ing.quantity).toStringAsFixed(0)} kcal'
-                  '${ing.quantity != 1.0 ? '  (×${formatQuantity(ing.quantity)})' : ''}',
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Icon(Icons.list_alt_outlined, size: 18, color: cs.primary),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.ingredients,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.close, size: 18),
-                  onPressed: () => setState(
-                    () => _ingredients.removeWhere((i) => i.id == ing.id),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final ing in _ingredients)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  title: Text(ing.name),
+                  subtitle: Text(
+                    '${(ing.calories * ing.quantity).toStringAsFixed(0)} kcal'
+                    '${ing.quantity != 1.0 ? '  (×${formatQuantity(ing.quantity)})' : ''}',
                   ),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () => setState(
+                      () => _ingredients.removeWhere((i) => i.id == ing.id),
+                    ),
+                  ),
+                  onTap: () => _addOrEditManual(ingredient: ing),
                 ),
-                onTap: () => _addOrEditManual(ingredient: ing),
               ),
-            ),
-          Row(
-            children: [
-              if (hasFoods)
+            Row(
+              children: [
+                if (hasFoods)
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _pickFromLibrary,
+                      icon: const Icon(Icons.star_outline),
+                      label: Text(l10n.pickFromFoods),
+                    ),
+                  ),
+                if (hasFoods) const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: _pickFromLibrary,
-                    icon: const Icon(Icons.star_outline),
-                    label: Text(l10n.pickFromFoods),
+                    onPressed: () => _addOrEditManual(),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.addIngredient),
                   ),
                 ),
-              if (hasFoods) const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _addOrEditManual(),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.addIngredient),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (_ingredients.isNotEmpty)
+              Card(
+                margin: EdgeInsets.zero,
+                color: cs.primaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        l10n.recipeTotal,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: cs.onPrimaryContainer,
+                        ),
+                      ),
+                      Text(
+                        '${_totalCalories.toStringAsFixed(0)} kcal',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: cs.onPrimaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (_ingredients.isNotEmpty)
-            Card(
-              margin: EdgeInsets.zero,
-              color: cs.primaryContainer,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      l10n.recipeTotal,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: cs.onPrimaryContainer,
-                      ),
-                    ),
-                    Text(
-                      '${_totalCalories.toStringAsFixed(0)} kcal',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: cs.onPrimaryContainer,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _ingredients.isEmpty ? null : _save,
+              icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
+              label: Text(_isEditing ? l10n.save : l10n.add),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
               ),
             ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _ingredients.isEmpty ? null : _save,
-            icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
-            label: Text(_isEditing ? l10n.save : l10n.add),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

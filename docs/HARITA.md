@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-24 (P8 sonrası).
+Son güncelleme: 2026-12-24 (P9 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -12,10 +12,10 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 |---|---|
 | Android paket adı | `com.voxellence.besin` |
 | Sürüm | `1.0.0+1` (ilk günden beri değişmemiş) |
-| Durum yönetimi | `provider` (3 adet `ChangeNotifier`) |
+| Durum yönetimi | `provider` (4 adet `ChangeNotifier`) |
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
-| Diller | en, tr, fr, de, es, pt (287 anahtar, altısında da tam) |
+| Diller | en, tr, fr, de, es, pt (298 anahtar, altısında da tam) |
 | Test | Birim testleri + `test/screens/` altında form (widget) testleri |
 
 ## 2. Katmanlar
@@ -35,7 +35,7 @@ Ekranlar -> AiFoodService -> ai_proxy Worker -> Gemini
 
 Her değişiklik aynı yolu izler: ekran provider metodunu çağırır, provider belleği günceller, ilgili anahtarın **tamamını** diske yazar, `notifyListeners()` çağırır.
 
-Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'ın `init()` metodu birlikte beklenir. Bozuk tek kayıtlar atlanır ve kullanıcıya bildirilir. Bir koleksiyonun tamamı okunamıyorsa uygulama yerine `InitErrorApp` gösterilir: telefonun dilinde, "ham veriyi dışa aktar" düğmesiyle. Sekmeler ilk açıldıklarında kurulur, sonra `Offstage` içinde canlı kalır. Sıra numarasıyla değil `_Tab` ile izlenirler; antrenman takibi kapalıyken Antrenman sekmesi gizlenir, kayıtları durur.
+Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provider'ının `init()` metodu birlikte beklenir, ardından `DraftProvider` yüklenir. Bozuk tek kayıtlar atlanır ve kullanıcıya bildirilir. Bir koleksiyonun tamamı okunamıyorsa uygulama yerine `InitErrorApp` gösterilir: telefonun dilinde, "ham veriyi dışa aktar" düğmesiyle. Sekmeler ilk açıldıklarında kurulur, sonra `Offstage` içinde canlı kalır. Sıra numarasıyla değil `_Tab` ile izlenirler; antrenman takibi kapalıyken Antrenman sekmesi gizlenir, kayıtları durur.
 
 ## 3. Ne nerede?
 
@@ -45,6 +45,8 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | Tek besin ekleme / düzenleme formu | `screens/add_edit_meal_screen.dart` |
 | Çok besinli öğün ekleme, öğün içi besin formu | `screens/add_meal_group_screen.dart` (`_ItemEditorSheet`) |
 | Eklerken "şu an kalan" / "ekleyince kalan" şeridi | `widgets/remaining_card.dart` |
+| Yarım kalan formların saklanması | `widgets/draft_form.dart` (`DraftForm`), `providers/draft_provider.dart`, `models/form_draft.dart` |
+| Ana ekrandaki "Yarım kalan" kartı | `screens/dashboard_screen.dart` (`_UnfinishedMealsCard`) |
 | Besinlerim sekmesi, kategoriler, sıralama | `screens/foods_screen.dart` |
 | Kayıtlı besini düzenleme | `screens/saved_food_edit_screen.dart` |
 | Kayıtlı besin seçme penceresi (3 ekran kullanır) | `widgets/saved_food_picker_sheet.dart` |
@@ -81,6 +83,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç provider'�
 | `NutritionProvider` | Günlük kayıtlar, hedefler, kilo, su, cheat day, seri, ayarlar, yedek al / yükle | Evet |
 | `FoodLibraryProvider` | Kayıtlı besinler, kategoriler, sıralama, tarifler | Hayır |
 | `WorkoutProvider` | Egzersiz kayıtları ve şablonları | Evet, ana ekrandakinden **bağımsız** |
+| `DraftProvider` | Kaydedilmemiş formların taslakları | Hayır, her taslak kendi gününü taşır |
 
 **Gün geçişi:** `widgets/day_change_watcher.dart` gece yarısında ve uygulama öne gelince iki provider'ın `refreshToday()` metodunu çağırır. Seçili gün eski "bugün" ise yeni güne geçilir. Formlar ve pencereler açıldıkları günü tutar, `addMeal` / `updateMeal` / `deleteMeal` ve antrenman metotlarına `day:` olarak verir. Provider'ların saati testte `clock:` ile değiştirilir.
 
@@ -119,6 +122,7 @@ Toplam / 1 porsiyon farkı bu projedeki en kolay hata kaynağıdır (B-06 ve B-0
 | `custom_nutrients` | Özel besin öğesi adları |
 | `enable_workout_tracking`, `track_*`, `streak_require_*`, `streak_threshold` | Ayarlar |
 | `favorite_meals` | Eski biçim, yalnızca geçiş için okunur |
+| `form_drafts` | Form taslakları (JSON liste). `_sections` içinde değildir, yedeğe girmez, bozuk olan atlanır |
 | `corrupt_records` | Okunamayan kayıtların ham hali (metin listesi, yalnızca eklenir) |
 
 Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla ve `_sections` listesine ekle (yedekleme, doğrulama ve bozuk kayıt ayıklama oradan çalışır), yükle / kaydet metotlarını yaz (`_read` kullan), `storage_service_backup_test.dart` dosyasını güncelle. Açık / kapalı ayarlar `_boolSettings` tablosundadır.
@@ -131,6 +135,14 @@ Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla v
 - Güvenlik kopyası boş bölümleri de yazar; böylece geri dönünce yüklenen yedekten kayıt kalmaz. Yeni bölüm eklerken `_writeSafetyCopy` listesine de ekle.
 - Okurken her kayıt ayrı çözümlenir. Bozuk olan önce `corrupt_records` anahtarına yazılır, sonra atlanır. JSON yedeğinde `corruptRecords` bölümüne girer.
 - Hedefler, seri, özel besin öğesi listesi ve sıralama seçimi gibi tek değerli anahtarlar bozuksa ham hali saklanır, varsayılan değer kullanılır.
+
+### Form taslakları
+
+- Yeni bir formu taslaklı yapmak için `DraftForm` mixin'i kullanılır: `captureDraft` / `applyDraft` yazılır, `initState` sonunda `startDraft`, kayıt diske yazıldıktan sonra `finishDraft` çağrılır. Sayfa `draftScope` ile sarılır, üstüne `buildDraftBanner` konur.
+- Forma yeni bir alan eklenirse `captureDraft` ve `applyDraft` de güncellenmeli. Eski taslakta olmayan zorunlu alan o taslağı geçersiz kılar.
+- Kimlik `draftKey`: tür + gün + kayıt ya da tarif id'si. `newId` yeni kaydın id'sidir; açılışta bu id kayıtlarda varsa taslak silinir.
+- `addMeal` aynı id'li öğünü değiştirir, ikinci kez eklemez. Öğün, besin ve tarif kaydı diske yazılamazsa hata fırlatır ve bellekteki değişikliği geri alır.
+- Öğünü artık olmayan bir düzenleme taslağı yeni öğün olarak kaydedilir. Değerleri toplamdır, miktarla çarpılmaz (`_showsTotals`).
 
 ## 6. Seri kuralı
 

@@ -963,4 +963,38 @@ class AppLocalizationsTr extends AppLocalizations {
   String amountOver(String amount) {
     return '$amount aşıldı';
   }
+
+  @override
+  String get draftKept => 'Taslak saklandı';
+
+  @override
+  String get draftRestored => 'Kaydedilmemiş taslak geri yüklendi';
+
+  @override
+  String get draftCleared => 'Taslak temizlendi';
+
+  @override
+  String get clearDraft => 'Temizle';
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String get unfinished => 'Yarım kalan';
+
+  @override
+  String get continueDraft => 'Devam et';
+
+  @override
+  String get unnamedMeal => 'Adsız öğün';
+
+  @override
+  String get unfinishedFood => 'Yarım kalan besin';
+
+  @override
+  String get finishFoodFirst =>
+      'Önce yarım kalan besini tamamlayın ya da silin';
+
+  @override
+  String get saveFailed => 'Kaydedilemedi. Yazdıklarınız formda duruyor.';
 }

@@ -964,4 +964,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String amountOver(String amount) {
     return '$amount over';
   }
+
+  @override
+  String get draftKept => 'Draft kept';
+
+  @override
+  String get draftRestored => 'Unsaved draft restored';
+
+  @override
+  String get draftCleared => 'Draft cleared';
+
+  @override
+  String get clearDraft => 'Clear';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get unfinished => 'Unfinished';
+
+  @override
+  String get continueDraft => 'Continue';
+
+  @override
+  String get unnamedMeal => 'Unnamed meal';
+
+  @override
+  String get unfinishedFood => 'Unfinished food';
+
+  @override
+  String get finishFoodFirst => 'Finish or remove the unfinished food first';
+
+  @override
+  String get saveFailed =>
+      'Could not be saved. Your entries are still in the form.';
 }

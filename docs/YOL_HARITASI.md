@@ -15,7 +15,7 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 - [x] P6: Kilo geçmişi ve Antrenman sekmesi (B-15, B-16)
 - [x] P7: Küçük hatalar, temizlik, CI (B-19, B-20, B-12'nin test kısmı)
 - [x] P8: Eklerken kalan haklar
-- [ ] P9: Taslakların saklanması
+- [x] P9: Taslakların saklanması
 - [ ] Gramla giriş
 - [ ] Hızlı ekleme: son ve sık yenenler, arama, saate göre öğün türü, dünkü öğünü kopyalama
 - [ ] Otomatik yedek
