@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_l10n_ext.dart';
@@ -712,6 +713,10 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
     _scanFailed = true;
   });
 
+  /// What the food is saved with: an empty field means 1.
+  double? get _quantity =>
+      _quantityCtrl.text.trim().isEmpty ? 1 : _quantityCtrl.number;
+
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     _submitted = true;
@@ -724,7 +729,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
         protein: _proteinCtrl.number ?? 0,
         carbs: _carbsCtrl.number ?? 0,
         fat: _fatCtrl.number ?? 0,
-        quantity: _quantityCtrl.number ?? 1,
+        quantity: _quantity!,
         extraNutrients: _extraNutrients,
       ),
     );
@@ -739,7 +744,7 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
       _quantityCtrl,
     ]),
     builder: (_, _) {
-      final servings = _quantityCtrl.numberOrZero;
+      final servings = max(0.0, _quantity ?? 0.0);
       return widget.remaining((
         calories: _caloriesCtrl.numberOrZero * servings,
         protein: _proteinCtrl.numberOrZero * servings,

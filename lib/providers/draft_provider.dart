@@ -32,14 +32,16 @@ class DraftProvider extends ChangeNotifier {
     _drafts = {
       for (final draft in stored)
         if (now.difference(draft.updatedAt) <= _maxAge &&
-            !_isSaved(draft, nutrition, library))
+            !isSaved(draft, nutrition, library))
           draft.key: draft,
     };
     if (_drafts.length != stored.length) await _persist();
     notifyListeners();
   }
 
-  static bool _isSaved(
+  /// Whether the record [draft] would create is stored already. Saving such a
+  /// draft again would overwrite or duplicate that record.
+  static bool isSaved(
     FormDraft draft,
     NutritionProvider nutrition,
     FoodLibraryProvider library,

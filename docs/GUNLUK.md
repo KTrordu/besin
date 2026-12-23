@@ -10,6 +10,13 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: Taslak ve kalan hak pürüzleri
+
+- B-22, P8 ve P9 telefonda denendi, sorun çıkmadı; main push edildi. GitHub'daki "Analyze and test" akışı geçti.
+- Gruptaki besin formunda boş miktar şeritte de 1 sayılıyor, kayıttaki gibi.
+- Form açılırken taslağın `newId`'si zaten kayıtlı bir öğüne, tarife ya da besine aitse taslak yüklenmiyor ve siliniyor. Önceden yalnızca uygulama açılışında bakılıyordu.
+- Testler: `drafts_test.dart` ve `remaining_card_test.dart` ekleri.
+
 ## 2026-12-24: P9, taslakların saklanması
 
 - Öğün, öğün grubu, tariften ekleme, tarif ve kayıtlı besin formları kaydedilmeden kapanınca içerik saklanıyor; aynı form aynı gün için açılınca dolu geliyor. "Temizle" formun içinden geri alınabiliyor.

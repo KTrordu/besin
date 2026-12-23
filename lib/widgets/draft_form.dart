@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/form_draft.dart';
 import '../providers/draft_provider.dart';
+import '../providers/food_library_provider.dart';
+import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
 
 TimeOfDay timeFromJson(Object? json) {
@@ -84,7 +86,14 @@ mixin DraftForm<T extends StatefulWidget> on State<T> {
     _pristine = captureDraft();
 
     final draft = _drafts[_key];
-    if (draft != null) {
+    if (draft != null &&
+        DraftProvider.isSaved(
+          draft,
+          context.read<NutritionProvider>(),
+          context.read<FoodLibraryProvider>(),
+        )) {
+      unawaited(_drafts.remove(_key));
+    } else if (draft != null) {
       try {
         applyDraft(draft.state);
         draftNewId = draft.newId;

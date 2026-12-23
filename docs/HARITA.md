@@ -140,7 +140,7 @@ Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla v
 
 - Yeni bir formu taslaklı yapmak için `DraftForm` mixin'i kullanılır: `captureDraft` / `applyDraft` yazılır, `initState` sonunda `startDraft`, kayıt diske yazıldıktan sonra `finishDraft` çağrılır. Sayfa `draftScope` ile sarılır, üstüne `buildDraftBanner` konur.
 - Forma yeni bir alan eklenirse `captureDraft` ve `applyDraft` de güncellenmeli. Eski taslakta olmayan zorunlu alan o taslağı geçersiz kılar.
-- Kimlik `draftKey`: tür + gün + kayıt ya da tarif id'si. `newId` yeni kaydın id'sidir; açılışta bu id kayıtlarda varsa taslak silinir.
+- Kimlik `draftKey`: tür + gün + kayıt ya da tarif id'si. `newId` yeni kaydın id'sidir; uygulama ya da form açılırken bu id kayıtlarda varsa taslak silinir.
 - `addMeal` aynı id'li öğünü değiştirir, ikinci kez eklemez. Öğün, besin ve tarif kaydı diske yazılamazsa hata fırlatır ve bellekteki değişikliği geri alır.
 - Öğünü artık olmayan bir düzenleme taslağı yeni öğün olarak kaydedilir. Değerleri toplamdır, miktarla çarpılmaz (`_showsTotals`).
 

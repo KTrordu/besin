@@ -115,6 +115,26 @@ void main() {
     expect(after(t), '2000 kcal');
   });
 
+  testWidgets('an empty quantity in a group counts as 1, as when saving', (
+    t,
+  ) async {
+    await app.open(t, const AddMealGroupScreen(initialName: 'Lunch'));
+    await t.tap(find.text(en.addItem));
+    await t.pumpAndSettle();
+    await t.enterText(field(en.mealName), 'Rice');
+    await t.enterText(field(en.caloriesKcal), '300');
+    await t.enterText(field(en.quantityLabel), '');
+    await t.pump();
+    expect(after(t), '1700 kcal');
+    await t.enterText(field(en.quantityLabel), 'abc');
+    await t.pump();
+    expect(after(t), '2000 kcal');
+    await t.enterText(field(en.quantityLabel), '');
+    await t.tap(find.text(en.save));
+    await t.pumpAndSettle();
+    expect(after(t), '1700 kcal');
+  });
+
   testWidgets('editing does not count the old value twice', (t) async {
     final meal = _meal('a', 600).copyWith(quantity: 2);
     await app.nutrition.addMeal(meal);

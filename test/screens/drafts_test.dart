@@ -461,6 +461,69 @@ void main() {
     expect(fieldText(t, en.mealName), isEmpty);
   });
 
+  /// Saves the open form with [button], then brings its draft back as if it had
+  /// not been removed.
+  Future<void> saveButKeepDraft(
+    WidgetTester t,
+    String key,
+    String button,
+  ) async {
+    await t.pump(const Duration(seconds: 1));
+    final draft = app.drafts[key]!;
+    await tapText(t, button);
+    await app.drafts.put(draft);
+  }
+
+  testWidgets('the draft of a meal that is already logged is dropped', (
+    t,
+  ) async {
+    await app.open(t, const AddEditMealScreen());
+    await fill(t);
+    await saveButKeepDraft(t, 'meal|2026-06-01|', en.add);
+    await app.open(t, const AddEditMealScreen());
+    expect(fieldText(t, en.mealName), isEmpty);
+    expect(find.text(en.draftRestored), findsNothing);
+    expect(await stored(), isEmpty);
+    await fill(t, name: 'Toast');
+    await tapText(t, en.add);
+    expect(mealsOf(_monday).map((m) => m.name), ['Egg', 'Toast']);
+  });
+
+  testWidgets('the draft of a recipe that is already logged is dropped', (
+    t,
+  ) async {
+    final screen = Scaffold(body: UseRecipeSheet(recipe: _recipe));
+    await app.open(t, screen);
+    await t.enterText(find.byType(TextField).first, '2');
+    await saveButKeepDraft(t, 'recipeMeal|2026-06-01|r', en.logRecipe);
+    await app.open(t, screen);
+    expect(find.text(en.draftRestored), findsNothing);
+    await tapText(t, en.logRecipe);
+    expect(mealsOf(_monday).map((m) => m.calories), [650, 350]);
+  });
+
+  testWidgets('drafts of an already saved recipe and food are dropped', (
+    t,
+  ) async {
+    await app.open(t, const SavedFoodEditScreen());
+    await fill(t, name: 'Rice');
+    await saveButKeepDraft(t, 'savedFood||', en.add);
+    await app.open(t, const SavedFoodEditScreen());
+    expect(fieldText(t, en.mealName), isEmpty);
+    expect(await stored(), isEmpty);
+    await back(t);
+
+    await app.open(t, const RecipeEditScreen());
+    await t.enterText(find.byType(TextField).first, 'Pilaf');
+    await tapText(t, en.pickFromFoods);
+    await tapText(t, en.categoryGeneral);
+    await tapText(t, 'Rice');
+    await saveButKeepDraft(t, 'recipe||', en.add);
+    await app.open(t, const RecipeEditScreen());
+    expect(find.text('Pilaf'), findsNothing);
+    expect(await stored(), isEmpty);
+  });
+
   // ── Edited meals that are gone ────────────────
 
   testWidgets('an edit whose meal is gone is saved as a new meal', (t) async {
