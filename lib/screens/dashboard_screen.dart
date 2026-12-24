@@ -940,32 +940,36 @@ class _MealTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  meal.calories.toStringAsFixed(0),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: cs.primary,
-                    fontWeight: FontWeight.bold,
+            // ListTile does not let its trailing part grow with the font.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    meal.calories.toStringAsFixed(0),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: cs.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                Text(
-                  'kcal',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-                Text(
-                  '${meal.mealTime.hour.toString().padLeft(2, '0')}:'
-                  '${meal.mealTime.minute.toString().padLeft(2, '0')}',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: cs.primary.withAlpha(180),
-                    fontWeight: FontWeight.w600,
+                  Text(
+                    'kcal',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                  Text(
+                    '${meal.mealTime.hour.toString().padLeft(2, '0')}:'
+                    '${meal.mealTime.minute.toString().padLeft(2, '0')}',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: cs.primary.withAlpha(180),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
             PopupMenuButton<String>(
               onSelected: (value) {

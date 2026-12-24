@@ -7,6 +7,7 @@ import '../providers/workout_provider.dart';
 import '../utils/days.dart';
 import '../utils/number_input.dart';
 import '../utils/week_summary.dart';
+import 'field_row.dart';
 
 /// A week next to the one before it, starting with the current week. The
 /// arrows go through the earlier weeks.
@@ -79,16 +80,28 @@ class _WeekSummaryCardState extends State<WeekSummaryCard> {
       fontWeight: FontWeight.bold,
     );
 
-    Widget line(Widget label, Widget value, Widget valueBefore) => Padding(
+    Widget line(Widget? label, Widget value, Widget valueBefore) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(flex: 5, child: label),
-          const SizedBox(width: 8),
-          Expanded(flex: 4, child: value),
-          const SizedBox(width: 8),
-          Expanded(flex: 4, child: valueBefore),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final besides = constraints.maxWidth >= widthForFont(context, 260);
+          final values = Row(
+            children: [
+              if (besides) Expanded(flex: 5, child: label ?? const SizedBox()),
+              const SizedBox(width: 8),
+              Expanded(flex: 4, child: value),
+              const SizedBox(width: 8),
+              Expanded(flex: 4, child: valueBefore),
+            ],
+          );
+          // Too narrow for three columns: the label goes above the values.
+          return besides || label == null
+              ? values
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [label, values],
+                );
+        },
       ),
     );
 
@@ -124,7 +137,7 @@ class _WeekSummaryCardState extends State<WeekSummaryCard> {
               ],
             ),
             line(
-              const SizedBox.shrink(),
+              null,
               Text(
                 _weeksBack == 0 ? l10n.thisWeek : _range(start, l10n),
                 textAlign: TextAlign.end,

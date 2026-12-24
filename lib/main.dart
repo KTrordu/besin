@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -259,6 +261,42 @@ class _MainNavigationState extends State<_MainNavigation> {
     );
   }
 
+  /// Shrinks the tab names just enough for the longest word to stay in one
+  /// piece, with a large font or on a narrow screen.
+  WidgetStateProperty<TextStyle?> _labelStyle(
+    BuildContext context,
+    List<String> labels,
+  ) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.labelMedium!;
+    // NavigationBar lets its labels grow by at most this much.
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+    var widest = 0.0;
+    for (final word in labels.expand((label) => label.split(' '))) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: word,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout();
+      widest = max(widest, painter.width);
+      painter.dispose();
+    }
+    final room = MediaQuery.sizeOf(context).width / labels.length - 4;
+    final size = style.fontSize! * min(1, room / widest);
+    return WidgetStateProperty.resolveWith(
+      (states) => style.copyWith(
+        fontSize: size,
+        letterSpacing: style.letterSpacing! * min(1, room / widest),
+        color: states.contains(WidgetState.selected)
+            ? theme.colorScheme.onSurface
+            : theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+
   NavigationDestination _destination(_Tab tab, AppLocalizations l10n) {
     final (icon, selectedIcon, label) = switch (tab) {
       _Tab.today => (Icons.home_outlined, Icons.home, l10n.navToday),
@@ -318,6 +356,9 @@ class _MainNavigationState extends State<_MainNavigation> {
           _current = visible[i];
           _builtTabs.add(_current);
         }),
+        labelTextStyle: _labelStyle(context, [
+          for (final tab in visible) _destination(tab, l10n).label,
+        ]),
         destinations: [for (final tab in visible) _destination(tab, l10n)],
       ),
     );

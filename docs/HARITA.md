@@ -16,7 +16,8 @@ Flutter ile yazılmış, verisi tamamen telefonda duran kalori, makro, su, kilo 
 | Kalıcı veri | `shared_preferences`, JSON metin olarak |
 | Grafik / barkod / fotoğraf | `fl_chart` / `mobile_scanner` / `image_picker` |
 | Diller | en, tr, fr, de, es, pt (altısında da tam) |
-| Test | Birim testleri + `test/screens/` altında form (widget) testleri |
+| Test | Birim testleri + `test/screens/` altında form (widget) testleri; `layout_test.dart` ekranları dar ekran ve büyük yazıyla altı dilde gezer |
+| Ölçüm betikleri | `tool/olcum/` (sahte veri, yalnızca emülatör); sonuçlar `VERITABANI.md` |
 
 ## 2. Katmanlar
 
@@ -61,6 +62,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | CSV içeriği ve dile göre ayırıcılar | `services/csv_export.dart` |
 | Gün anahtarı ve gün hesabı | `utils/days.dart` (`dateKey`, `addDays`, `daysBetween`; `Duration(days:)` kullanma) |
 | Alfabetik sıralama (Türkçe harfler), aksansız arama | `utils/name_order.dart` (`compareNames`, `searchKey`) |
+| Yan yana, sığmazsa alt alta form alanları | `widgets/field_row.dart` (`FieldRow`, `widthForFont`) |
 | Ortak sayı alanı (öğün, tarif, kayıtlı besin formları) | `widgets/decimal_field.dart` |
 | Su hedefi ve bardak boyu | Ayarlar > Günlük Hedefler; `NutritionProvider.updateWaterSettings`, sınırlar ve varsayılanlar `models/daily_log.dart` |
 | Çift dokunmada iki kez kaydetmeyi önleme | `widgets/save_once.dart` |

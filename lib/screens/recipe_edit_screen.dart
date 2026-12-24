@@ -7,6 +7,7 @@ import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
+import '../widgets/field_row.dart';
 import '../widgets/quantity_field.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
@@ -373,25 +374,11 @@ class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
             const SizedBox(height: 12),
             QuantityField(controller: _quantityCtrl),
             const SizedBox(height: 12),
-            Row(
+            FieldRow(
               children: [
-                Expanded(
-                  child: DecimalField(
-                    controller: _proteinCtrl,
-                    label: l10n.proteinG,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DecimalField(
-                    controller: _carbsCtrl,
-                    label: l10n.carbsG,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DecimalField(controller: _fatCtrl, label: l10n.fatG),
-                ),
+                DecimalField(controller: _proteinCtrl, label: l10n.proteinG),
+                DecimalField(controller: _carbsCtrl, label: l10n.carbsG),
+                DecimalField(controller: _fatCtrl, label: l10n.fatG),
               ],
             ),
             const SizedBox(height: 16),

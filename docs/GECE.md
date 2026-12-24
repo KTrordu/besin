@@ -64,10 +64,11 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 
 - Kalan kalori (aşıldıysa "kcal fazla"), kalan protein (takip açıksa) ve su. Dar, geniş ve alçak düzen; açık ve koyu tema; altı dil. Dokununca uygulama açılıyor, widget hiçbir kaydı değiştirmiyor.
 - Uygulama her değişiklikten sonra küçük bir özet gönderiyor (`services/today_widget.dart`). Android bunu ayrı bir dosyada tutuyor (`shared_prefs/today_widget.xml`), kayıtlarda ve yedekte izi yok. Gönderilemezse asıl kayıt etkilenmiyor, sonraki değişiklikte yeniden deneniyor.
-- Özetin tarihi bugün değilse varsayılan hedefler ve 0 su gösteriliyor. Gece yarısı (telefonu uyandırmadan, en geç 10 dakika içinde), saat / saat dilimi değişince ve yarım saatte bir yenileniyor.
+- Özetin tarihi bugün değilse varsayılan hedefler ve 0 su gösteriliyor. Gece yarısı (telefonu uyandırmadan, en geç 10 dakika içinde), saat / saat dilimi değişince ve telefon yeniden başlayınca yenileniyor.
 - **Kararlar:** uygulama güncellemeden sonra hiç açılmadıysa rakam yerine "–" görünür. Widget dili telefonun / uygulamanın Android dil ayarını izler. Hedef aşılırsa protein 0 g görünür.
 - Emülatörde denenen: dar ve geniş boy, açık ve koyu tema, 1,7 kat yazı tipi, dokunma, su ekleme, öğün silme ve taşıma, gün değişimi (saat dilimiyle). G4'ün taşıma ve geri alma adımları da burada denendi.
-- **Emülatörde denenmeyen:** hedef değişimi ve yedek yükleme sonrası güncelleme (testle denendi), tek satır yükseklik (Pixel ana ekranı buna izin vermedi; aynı düzen büyük yazı tipiyle görüldü), gerçek gece yarısı (alarmın kurulduğu görüldü), Samsung gibi başka ana ekranlar.
+- Son sürümle hedef değişimi, su hedefi ve bardak boyu (G3) da emülatörde denendi.
+- **Emülatörde denenmeyen:** yedek yükleme sonrası güncelleme (testle denendi), tek satır yükseklik (Pixel ana ekranı buna izin vermedi; aynı düzen büyük yazı tipiyle görüldü), gerçek gece yarısı (alarmın kurulduğu görüldü), Samsung gibi başka ana ekranlar.
 - Test: analyze temiz, 453 test geçti. Commit: `feat: ana ekran widget'ı`.
 
 ## Ek: B-34 ve B-35
@@ -82,3 +83,13 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 - **Karar:** ilk iki ölçüm bilgisayar meşgulken tutarsız çıktı, kullanılmadı; ısınmış okuma ölçümü eklenip hepsi yeniden ölçüldü.
 - **Denenmeyen:** gerçek telefon; yedeğin klasöre yazılma süresi.
 - Test: `lib/` ve `test/` bu commit'te değişmedi, 454 test geçerli. analyze `tool/` için temiz. Commit: `docs: veritabanı ölçümü`.
+
+## Zaman kalırsa - bitti
+
+- Emülatörde 320 birim genişlik, 1,5 kat yazı, koyu tema ve Almanca ile beş sekme, öğün ve besin ekleme formu gezildi. Sonra normal boy, açık tema ve Türkçeyle yeniden bakıldı; normal görünüm değişmedi.
+- Düzeltilenler (B-36): öğün satırındaki kalori ve saat, Ayarlar başlıkları ve kilo özeti, öğün grubunun toplam satırı, alt menüde bölünen kelimeler, haftalık özet kartı, pasta grafiğinin açıklaması, üst üste binen eksen yazıları, "Prot..." diye kesilen makro ve su alanları, soldan taşan "Lebensmittel hinzufügen" düğmesi.
+- Yeni `test/screens/layout_test.dart`: 12 ekranı altı dilde, dar ekran ve 1,6 kat yazıyla kaydırarak geziyor.
+- `main`'e göre bütün fark yeniden okundu. Bulunan: widget'ın yarım saatlik yenilemesi telefonu uyandırıyordu, kapatıldı (gece yarısı alarmı yeterli).
+- Bırakılanlar: çok uzun Almanca kelimeler ("Kategorienreihenfolge") büyük yazıda listede hâlâ bölünüyor; uzun başlık ve alan adları "..." ile kesiliyor. Antrenman egzersiz istatistikleri, tarif ve kilo geçmişi ekranları emülatörde değil, yalnızca yerleşim testinde gezildi.
+- Debug APK derleniyor (x64). Release APK derlenmedi.
+- Test: analyze temiz, 462 test geçti, dosyalar tek tek çalıştırılarak. Commit: `fix: dar ekran ve büyük yazı`.

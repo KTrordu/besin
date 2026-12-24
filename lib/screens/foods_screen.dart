@@ -79,7 +79,16 @@ class _FoodsScreenState extends State<FoodsScreen>
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _onFabPressed,
         icon: const Icon(Icons.add),
-        label: Text(onRecipesTab ? l10n.addRecipe : l10n.addFood),
+        // With a large font the text would run off a narrow screen.
+        label: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width - 100,
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(onRecipesTab ? l10n.addRecipe : l10n.addFood),
+          ),
+        ),
       ),
     );
   }

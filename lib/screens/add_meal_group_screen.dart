@@ -15,6 +15,7 @@ import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
+import '../widgets/field_row.dart';
 import '../widgets/quantity_field.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
@@ -495,8 +496,10 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
                       color: cs.primaryContainer,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 12,
+                          runSpacing: 4,
                           children: [
                             Text(
                               l10n.recipeTotal,
@@ -890,25 +893,11 @@ class _ItemEditorSheetState extends State<_ItemEditorSheet> {
             const SizedBox(height: 12),
             QuantityField(controller: _quantityCtrl),
             const SizedBox(height: 12),
-            Row(
+            FieldRow(
               children: [
-                Expanded(
-                  child: DecimalField(
-                    controller: _proteinCtrl,
-                    label: l10n.proteinG,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DecimalField(
-                    controller: _carbsCtrl,
-                    label: l10n.carbsG,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DecimalField(controller: _fatCtrl, label: l10n.fatG),
-                ),
+                DecimalField(controller: _proteinCtrl, label: l10n.proteinG),
+                DecimalField(controller: _carbsCtrl, label: l10n.carbsG),
+                DecimalField(controller: _fatCtrl, label: l10n.fatG),
               ],
             ),
             const SizedBox(height: 16),

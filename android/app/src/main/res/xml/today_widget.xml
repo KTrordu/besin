@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2 cells, resizable. updatePeriodMillis is only a safety net: the app
-     updates the widget itself and an alarm does at midnight. -->
+<!-- 2x2 cells, resizable. updatePeriodMillis is off because it wakes the phone:
+     the app updates the widget itself and an alarm does at midnight. Android
+     asks for an update after a restart, which sets the alarm again. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/today_widget_small"
@@ -12,5 +13,5 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />

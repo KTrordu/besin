@@ -18,6 +18,7 @@ import '../services/storage_service.dart'
     show BackupTooNewException, SafetyCopy;
 import '../theme/app_colors.dart';
 import '../utils/number_input.dart';
+import '../widgets/field_row.dart';
 import '../widgets/auto_backup_section.dart';
 import 'weight_history_screen.dart';
 
@@ -378,58 +379,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       l10n,
                     ),
                     const SizedBox(height: 12),
-                    Row(
+                    FieldRow(
                       children: [
-                        Expanded(
-                          child: _buildGoalField(
-                            _proteinCtrl,
-                            l10n.proteinG,
-                            null,
-                            l10n,
-                          ),
+                        _buildGoalField(
+                          _proteinCtrl,
+                          l10n.proteinG,
+                          null,
+                          l10n,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildGoalField(
-                            _carbsCtrl,
-                            l10n.carbsG,
-                            null,
-                            l10n,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildGoalField(
-                            _fatCtrl,
-                            l10n.fatG,
-                            null,
-                            l10n,
-                          ),
-                        ),
+                        _buildGoalField(_carbsCtrl, l10n.carbsG, null, l10n),
+                        _buildGoalField(_fatCtrl, l10n.fatG, null, l10n),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    FieldRow(
+                      minWidth: 130,
                       children: [
-                        Expanded(
-                          child: _buildGoalField(
-                            _waterGoalCtrl,
-                            l10n.waterGoalMl,
-                            Icons.water_drop_outlined,
-                            l10n,
-                            range: (minWaterGoalMl, maxWaterGoalMl),
-                          ),
+                        _buildGoalField(
+                          _waterGoalCtrl,
+                          l10n.waterGoalMl,
+                          Icons.water_drop_outlined,
+                          l10n,
+                          range: (minWaterGoalMl, maxWaterGoalMl),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildGoalField(
-                            _waterGlassCtrl,
-                            l10n.waterGlassMl,
-                            Icons.local_drink_outlined,
-                            l10n,
-                            range: (minWaterGlassMl, maxWaterGlassMl),
-                          ),
+                        _buildGoalField(
+                          _waterGlassCtrl,
+                          l10n.waterGlassMl,
+                          Icons.local_drink_outlined,
+                          l10n,
+                          range: (minWaterGlassMl, maxWaterGlassMl),
                         ),
                       ],
                     ),
@@ -857,7 +835,9 @@ class _SectionHeader extends StatelessWidget {
       children: [
         Icon(icon, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: 8),
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        Expanded(
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
       ],
     );
   }
@@ -902,16 +882,28 @@ class _WeightCard extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _StatItem(label: l10n.startWeight, value: firstWeight),
-                  _StatItem(label: l10n.currentWeightLabel, value: lastWeight),
+                  Flexible(
+                    child: _StatItem(
+                      label: l10n.startWeight,
+                      value: firstWeight,
+                    ),
+                  ),
+                  Flexible(
+                    child: _StatItem(
+                      label: l10n.currentWeightLabel,
+                      value: lastWeight,
+                    ),
+                  ),
                   if (diff != null)
-                    _StatItem(
-                      label: l10n.weightChange,
-                      value:
-                          '${diff >= 0 ? '+' : ''}${diff.toStringAsFixed(1)} kg',
-                      valueColor: diff <= 0
-                          ? kSuccessColor
-                          : Theme.of(context).colorScheme.error,
+                    Flexible(
+                      child: _StatItem(
+                        label: l10n.weightChange,
+                        value:
+                            '${diff >= 0 ? '+' : ''}${diff.toStringAsFixed(1)} kg',
+                        valueColor: diff <= 0
+                            ? kSuccessColor
+                            : Theme.of(context).colorScheme.error,
+                      ),
                     ),
                 ],
               ),
@@ -1069,6 +1061,7 @@ class _StatItem extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
+          textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

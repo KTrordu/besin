@@ -15,6 +15,7 @@ import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
+import '../widgets/field_row.dart';
 import '../widgets/quantity_field.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
@@ -613,9 +614,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
 
             if (hasMacros || customNutrients.isNotEmpty) ...[
               Text(
-                _showsTotals
-                    ? l10n.nutritionValuesTotal
-                    : l10n.nutritionValues,
+                _showsTotals ? l10n.nutritionValuesTotal : l10n.nutritionValues,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                 ),
@@ -821,12 +820,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
       if (tf) _buildMacroField(_fatCtrl, l10n.fatG, fieldName: l10n.fat),
     ];
     if (fields.isEmpty) return const SizedBox.shrink();
-    final rowChildren = <Widget>[];
-    for (int i = 0; i < fields.length; i++) {
-      rowChildren.add(Expanded(child: fields[i]));
-      if (i < fields.length - 1) rowChildren.add(const SizedBox(width: 12));
-    }
-    return Row(children: rowChildren);
+    return FieldRow(children: fields);
   }
 
   String? _validateNumber(

@@ -43,6 +43,7 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-33 | Düşük | 0 kalorili tarif öğün olarak eklenemiyor | Açık |
 | B-34 | Düşük | Bugün ekranındaki seri animasyonu seri 0 iken de sürekli çalışıyor | Düzeltildi (seri varken yine hareketli) |
 | B-35 | Düşük | Seri sayısı değişince Bugün ekranı debug sürümde kırmızı hataya düşüyor | Düzeltildi |
+| B-36 | Düşük | Dar ekran ve büyük yazıda taşan yerler | Düzeltildi |
 
 ## Kritik
 
@@ -166,6 +167,7 @@ CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dö
 - **B-33 (açık)** `use_recipe_sheet.dart` toplam 0 ise eklemeye izin vermiyor (su, sade çay gibi).
 - **B-34** `_StreakBanner` animasyonu seri 0 iken (görünmezken) de tekrar ediyordu; ekran sürekli yeniden çiziliyordu. Artık yalnızca seri varken çalışıyor.
 - **B-35** Seri sayısı değişince `_StreakBanner` ikinci bir ticker kuruyordu. Debug sürümde bu hata verip bütün Bugün ekranını bozuyor; release sürümde denetim kapalı olduğu için telefonda görülmez. Aynı ticker yeniden kullanılıyor. Emülatörde öğün taşırken bulundu.
+- **B-36** 320 birim genişlik ve 1,6 kat yazıda taşan yerler: öğün satırının sağındaki kalori ve saat, Ayarlar'daki bölüm başlıkları ve kilo özeti, öğün grubunun toplam satırı. Alt menüde "İstatistikler" gibi uzun kelimeler ortadan bölünüyordu. `test/screens/layout_test.dart` bütün ekranları altı dilde bu koşulda geziyor.
 
 Şüpheli, doğrulanmadı ya da bilinçli olabilir:
 - `recipe_edit_screen.dart` `_addOrEditManual`: `await` sonrası `mounted` denetimi yok. Pencere açıkken alttaki ekranın kapandığı bir yol bulunamadı.

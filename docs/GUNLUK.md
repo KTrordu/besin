@@ -10,6 +10,16 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: Gece çalışması (G1-G8)
+
+- `gece-2026-12-24` dalında yapıldı, push edilmedi, `main` değişmedi. İş iş ayrıntı, kararlar ve denenmeyenler: `GECE.md`.
+- Yeni: su hedefi ve bardak boyu, öğünü başka güne taşıma, kiloda 7 günlük ortalama, haftalık özet kartı, Android ana ekran widget'ı. Otomatik yedek 7 farklı günü sayıyor.
+- Hata taramasında B-23 - B-36 bulundu; B-32 (kaydedilemeyen su, hedef, kilo ve ayar bildirilmiyor) ve B-33 (0 kalorili tarif) açık.
+- Yeni ayar anahtarları: `water_goal_ml`, `water_glass_ml` (yedeğe girer, eski yedekte olmayabilir). Widget özeti ayrı bir Android dosyasında, yedeğe girmez.
+- SQLite ölçüldü, şimdilik gerekli değil: `VERITABANI.md`.
+- Telefona kurulmadı. `graphify` komutu bulunamadığı için graf güncellenmedi.
+- Sıradaki iş: telefonda deneme, sonra birleştirme kararı.
+
 ## 2026-12-24: P12, otomatik yedek
 
 - P11 telefonda denendi, sorun çıkmadı; main push edildi. GitHub'daki "Analyze and test" akışı geçti.

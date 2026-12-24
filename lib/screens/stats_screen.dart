@@ -13,6 +13,7 @@ import '../theme/app_colors.dart';
 import '../utils/days.dart';
 import '../utils/number_input.dart';
 import '../utils/weight_trend.dart';
+import '../widgets/field_row.dart';
 import '../widgets/week_summary_card.dart';
 
 // ── Selector shouldRebuild helpers ────────────────
@@ -281,6 +282,16 @@ class _EmptyChartPlaceholder extends StatelessWidget {
 // Calorie Bar Chart (14 days)
 // ──────────────────────────────────────────────────
 
+/// The top of an axis gets a label of its own, which can cover the last one on
+/// a grid line.
+bool _isBesidesGrid(double value, TitleMeta meta) =>
+    value == meta.max && value % meta.appliedInterval > 0.001;
+
+/// One in how many of [count] dates (dd/MM, size 9) fits below a chart. A date
+/// is about 3 times as wide as its font size; small fonts grow the most.
+int _dateStep(TitleMeta meta, int count, TextScaler scaler) =>
+    (scaler.scale(9) * 3.1 * count / meta.parentAxisSize).ceil();
+
 class _CalorieBarChart extends StatelessWidget {
   const _CalorieBarChart({required this.logs});
 
@@ -357,25 +368,28 @@ class _CalorieBarChart extends StatelessWidget {
                     showTitles: true,
                     reservedSize: scaler.scale(42),
                     interval: gridStep,
-                    getTitlesWidget: (v, _) => Text(
-                      v.toInt().toString(),
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
+                    getTitlesWidget: (v, meta) => _isBesidesGrid(v, meta)
+                        ? const SizedBox()
+                        : Text(
+                            v.toInt().toString(),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
                   ),
                 ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: scaler.scale(28),
-                    getTitlesWidget: (value, _) {
+                    getTitlesWidget: (value, meta) {
                       final idx = value.toInt();
                       if (idx < 0 || idx >= logs.length) {
                         return const SizedBox();
                       }
-                      if (idx % 2 != 0) return const SizedBox();
+                      final step = max(2, _dateStep(meta, logs.length, scaler));
+                      if (idx % step != 0) return const SizedBox();
                       final isCheat = logs[idx].isCheatDay;
                       return Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -516,24 +530,28 @@ class _MacroBarChart extends StatelessWidget {
                       sideTitles: SideTitles(
                         showTitles: true,
                         reservedSize: scaler.scale(36),
-                        getTitlesWidget: (v, _) => Text(
-                          '${v.toInt()}g',
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
+                        getTitlesWidget: (v, meta) => _isBesidesGrid(v, meta)
+                            ? const SizedBox()
+                            : Text(
+                                '${v.toInt()}g',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
                       ),
                     ),
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
                         reservedSize: scaler.scale(28),
-                        getTitlesWidget: (value, _) {
+                        getTitlesWidget: (value, meta) {
                           final idx = value.toInt();
                           if (idx < 0 || idx >= logs.length) {
                             return const SizedBox();
                           }
+                          final step = _dateStep(meta, logs.length, scaler);
+                          if (idx % step != 0) return const SizedBox();
                           final isCheat = logs[idx].isCheatDay;
                           return Padding(
                             padding: const EdgeInsets.only(top: 4),
@@ -828,9 +846,9 @@ class _MacroPieChart extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            SizedBox(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final pie = SizedBox(
               height: 180,
               width: 180,
               child: PieChart(
@@ -862,44 +880,54 @@ class _MacroPieChart extends StatelessWidget {
                   centerSpaceRadius: 32,
                 ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _PieLegendRow(
-                    color: kProteinColor,
-                    label: l10n.protein,
-                    grams: log.totalProtein,
-                    kcal: proteinKcal,
-                  ),
-                  const SizedBox(height: 10),
-                  _PieLegendRow(
-                    color: kCarbsColor,
-                    label: l10n.carbs,
-                    grams: log.totalCarbs,
-                    kcal: carbsKcal,
-                  ),
-                  const SizedBox(height: 10),
-                  _PieLegendRow(
-                    color: kFatColor,
-                    label: l10n.fat,
-                    grams: log.totalFat,
-                    kcal: fatKcal,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    l10n.totalKcal(total.toStringAsFixed(0)),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            );
+            final legend = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _PieLegendRow(
+                  color: kProteinColor,
+                  label: l10n.protein,
+                  grams: log.totalProtein,
+                  kcal: proteinKcal,
+                ),
+                const SizedBox(height: 10),
+                _PieLegendRow(
+                  color: kCarbsColor,
+                  label: l10n.carbs,
+                  grams: log.totalCarbs,
+                  kcal: carbsKcal,
+                ),
+                const SizedBox(height: 10),
+                _PieLegendRow(
+                  color: kFatColor,
+                  label: l10n.fat,
+                  grams: log.totalFat,
+                  kcal: fatKcal,
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.totalKcal(total.toStringAsFixed(0)),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+            );
+            // Below the chart when its words would not fit next to it.
+            if (constraints.maxWidth - 196 < widthForFont(context, 96)) {
+              return Column(
+                children: [pie, const SizedBox(height: 16), legend],
+              );
+            }
+            return Row(
+              children: [
+                pie,
+                const SizedBox(width: 16),
+                Expanded(child: legend),
+              ],
+            );
+          },
         ),
       ),
     );
