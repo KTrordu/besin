@@ -1004,7 +1004,7 @@ class _StreakBanner extends StatefulWidget {
 
 class _StreakBannerState extends State<_StreakBanner>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+  late final AnimationController _controller;
   late Animation<double> _scaleAnim;
 
   double get _peakScale {
@@ -1021,26 +1021,27 @@ class _StreakBannerState extends State<_StreakBanner>
     return const Duration(milliseconds: 1400);
   }
 
+  /// Follows the current streak. Without one there is nothing to animate.
   void _setupAnimation() {
-    final old = _controller;
-    _controller = AnimationController(vsync: this, duration: _period)
-      ..repeat(reverse: true);
-    _scaleAnim = Tween<double>(
-      begin: 1.0,
-      end: _peakScale,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-    old.dispose();
+    _scaleAnim = _controller.drive(
+      Tween<double>(
+        begin: 1.0,
+        end: _peakScale,
+      ).chain(CurveTween(curve: Curves.easeInOut)),
+    );
+    _controller.duration = _period;
+    if (widget.streakData.currentStreak > 0) {
+      _controller.repeat(reverse: true);
+    } else {
+      _controller.stop();
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: _period)
-      ..repeat(reverse: true);
-    _scaleAnim = Tween<double>(
-      begin: 1.0,
-      end: _peakScale,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+    _controller = AnimationController(vsync: this);
+    _setupAnimation();
   }
 
   @override

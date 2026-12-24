@@ -41,7 +41,8 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-31 | Düşük | Yedekten gelen 0 hedef istatistik ekranını bozuyor | Çözüldü (2026-12-24, G2) |
 | B-32 | Orta | Su, antrenman türü, cheat day, hedef, kilo ve ayarlar diske yazılamazsa kullanıcı fark etmiyor | Açık |
 | B-33 | Düşük | 0 kalorili tarif öğün olarak eklenemiyor | Açık |
-| B-34 | Düşük | Bugün ekranındaki seri animasyonu seri 0 iken de sürekli çalışıyor | Açık |
+| B-34 | Düşük | Bugün ekranındaki seri animasyonu seri 0 iken de sürekli çalışıyor | Düzeltildi (seri varken yine hareketli) |
+| B-35 | Düşük | Seri sayısı değişince Bugün ekranı debug sürümde kırmızı hataya düşüyor | Düzeltildi |
 
 ## Kritik
 
@@ -162,7 +163,8 @@ CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dö
 - **B-31** Ayarlar 0 hedefe izin vermiyor; yalnızca elle değiştirilmiş yedekte olur. Sıfıra bölme kaldırıldı.
 - **B-32 (açık)** Öğün, besin ve tarif yazılamazsa bellek geri alınıyor ve kullanıcı uyarılıyor. `addWater`, `updateWorkoutType`, `updateCheatDay`, `updateDefaultGoals`, kilo, kategori, egzersiz ve ayarlarda bu yok; ekran yeni değeri gösterir ama yeniden açılınca kaybolur. Çözüm bütün kaydediciler ile bunları çağıran ekranları kapsar, bu yüzden yalnızca yazıldı.
 - **B-33 (açık)** `use_recipe_sheet.dart` toplam 0 ise eklemeye izin vermiyor (su, sade çay gibi).
-- **B-34 (açık)** `_StreakBanner` animasyonu görünmezken de tekrar ediyor; ekran sürekli yeniden çiziliyor, pil harcar. Seri görünürken de hiç durmuyor. G3 testleri yazılırken fark edildi.
+- **B-34** `_StreakBanner` animasyonu seri 0 iken (görünmezken) de tekrar ediyordu; ekran sürekli yeniden çiziliyordu. Artık yalnızca seri varken çalışıyor.
+- **B-35** Seri sayısı değişince `_StreakBanner` ikinci bir ticker kuruyordu. Debug sürümde bu hata verip bütün Bugün ekranını bozuyor; release sürümde denetim kapalı olduğu için telefonda görülmez. Aynı ticker yeniden kullanılıyor. Emülatörde öğün taşırken bulundu.
 
 Şüpheli, doğrulanmadı ya da bilinçli olabilir:
 - `recipe_edit_screen.dart` `_addOrEditManual`: `await` sonrası `mounted` denetimi yok. Pencere açıkken alttaki ekranın kapandığı bir yol bulunamadı.

@@ -69,3 +69,8 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 - Emülatörde denenen: dar ve geniş boy, açık ve koyu tema, 1,7 kat yazı tipi, dokunma, su ekleme, öğün silme ve taşıma, gün değişimi (saat dilimiyle). G4'ün taşıma ve geri alma adımları da burada denendi.
 - **Emülatörde denenmeyen:** hedef değişimi ve yedek yükleme sonrası güncelleme (testle denendi), tek satır yükseklik (Pixel ana ekranı buna izin vermedi; aynı düzen büyük yazı tipiyle görüldü), gerçek gece yarısı (alarmın kurulduğu görüldü), Samsung gibi başka ana ekranlar.
 - Test: analyze temiz, 453 test geçti. Commit: `feat: ana ekran widget'ı`.
+
+## Ek: B-34 ve B-35
+
+- Emülatörde öğün taşıyıp geri alınca Bugün ekranı kırmızı hataya düştü. Neden taşıma değil: seri sayısı her değiştiğinde olan, `main`'de de bulunan bir hata (B-35). Yalnızca debug sürümde görünür. Önce testle gösterildi, sonra düzeltildi. Aynı yerdeki B-34 de kapandı.
+- Test: analyze temiz, 454 test geçti. Commit: `fix: seri değişince Bugün ekranı`.

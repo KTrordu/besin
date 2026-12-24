@@ -270,4 +270,21 @@ void main() {
     await app.pump(t, const StatsScreen());
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('B-35: Today survives a change of the streak', (t) async {
+    await app.nutrition.updateDefaultGoals(
+      const DailyGoals(calories: 2000, protein: 10, carbs: 50, fat: 5),
+    );
+    await app.nutrition.addMeal(_meal(calories: 2000));
+    expect(app.nutrition.streakData.currentStreak, 1);
+    await app.openDashboard(t);
+    await app.nutrition.deleteMeal('1');
+    await settle(t);
+    expect(t.takeException(), isNull);
+    expect(app.nutrition.streakData.currentStreak, 0);
+    await app.nutrition.addMeal(_meal(calories: 2000));
+    await settle(t);
+    expect(t.takeException(), isNull);
+    expect(find.text('Oats'), findsOneWidget);
+  });
 }
