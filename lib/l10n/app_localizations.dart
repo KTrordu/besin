@@ -2169,6 +2169,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'7-day average'**
   String get weightAverage7;
+
+  /// No description provided for @weekSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Summary'**
+  String get weekSummary;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @lastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get lastWeek;
+
+  /// No description provided for @weekEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier week'**
+  String get weekEarlier;
+
+  /// No description provided for @weekLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later week'**
+  String get weekLater;
+
+  /// No description provided for @weekAvgWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. daily water'**
+  String get weekAvgWater;
+
+  /// No description provided for @weekWeightChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight change'**
+  String get weekWeightChange;
+
+  /// No description provided for @weekWorkoutDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout days'**
+  String get weekWorkoutDays;
+
+  /// No description provided for @weekAveragedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days in the average'**
+  String get weekAveragedDays;
+
+  /// No description provided for @weekSummaryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Averages leave out today, cheat days and days without a record. Days that met the goal follow your streak rule, so cheat days count.'**
+  String get weekSummaryNote;
 }
 
 class _AppLocalizationsDelegate

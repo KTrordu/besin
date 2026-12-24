@@ -409,5 +409,15 @@
   "moveToWhichDay": "Auf welchen Tag verschieben?",
   "mealMoved": "„{name}“ verschoben: {date}",
   "weightMeasurement": "Messung",
-  "weightAverage7": "7-Tage-Durchschnitt"
+  "weightAverage7": "7-Tage-Durchschnitt",
+  "weekSummary": "Wochenübersicht",
+  "thisWeek": "Diese Woche",
+  "lastWeek": "Letzte Woche",
+  "weekEarlier": "Vorherige Woche",
+  "weekLater": "Nächste Woche",
+  "weekAvgWater": "Ø Wasser pro Tag",
+  "weekWeightChange": "Gewichtsänderung",
+  "weekWorkoutDays": "Trainingstage",
+  "weekAveragedDays": "Tage im Durchschnitt",
+  "weekSummaryNote": "Durchschnitte ohne heute, Cheat Days und Tage ohne Eintrag. Tage mit erreichtem Ziel folgen deiner Serienregel, Cheat Days zählen also mit."
 }

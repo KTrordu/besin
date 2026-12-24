@@ -48,3 +48,14 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 - Ortalama, ölçüm yapılan her gün için o gün dahil son 7 takvim gününün ölçümlerinden hesaplanıyor. 7 günden uzun aradan sonra yeni ölçümle baştan başlıyor.
 - **Karar:** ortalama yalnızca ölçüm günlerinde hesaplanıyor, aradaki günler düz çizgi.
 - Test: analyze temiz, 434 test geçti. Commit: `feat: kiloda 7 günlük ortalama`.
+
+## G6: Haftalık özet - bitti
+
+- İstatistikler'in en üstünde kart: seçili hafta ile bir önceki hafta yan yana. Oklarla kayıt olan en eski haftaya kadar gidiliyor, geleceğe gidilmiyor.
+- Satırlar: ortalama kalori, takip edilen makrolar, ortalama su, hedefe ulaşılan gün, kilo değişimi, antrenman günü (takip açıksa), ortalamaya giren gün sayısı. Ortalamaya nelerin katılmadığı kartın altında yazıyor.
+- **Kararlar:**
+  - Hedefe ulaşılan gün seri kuralını kullanır: cheat day sayılır, bugün hedef şimdiden tuttuysa o da sayılır.
+  - Kilo değişimi: önceki haftanın son ölçümünden bu haftanın son ölçümüne. Önceki hafta ölçüm yoksa hafta içindeki ilk ve son ölçüm arası. İkisi de yoksa "–".
+  - Antrenman günü: antrenman türü seçilmiş (dinlenme hariç) ya da egzersiz girilmiş gün.
+- G5 denetiminde `startup_and_restore_test.dart` içindeki bir test yavaş makinede düştü: dosya işlemi için sabit 0,4 saniye bekliyordu. Artık sonucu bekliyor (en çok 10 saniye), beklentiler aynı.
+- Test: analyze temiz, 446 test geçti. Commit: `feat: haftalık özet`.

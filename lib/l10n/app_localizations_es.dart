@@ -1161,4 +1161,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get weightAverage7 => 'Media de 7 días';
+
+  @override
+  String get weekSummary => 'Resumen semanal';
+
+  @override
+  String get thisWeek => 'Esta semana';
+
+  @override
+  String get lastWeek => 'Semana pasada';
+
+  @override
+  String get weekEarlier => 'Semana anterior';
+
+  @override
+  String get weekLater => 'Semana siguiente';
+
+  @override
+  String get weekAvgWater => 'Agua diaria media';
+
+  @override
+  String get weekWeightChange => 'Cambio de peso';
+
+  @override
+  String get weekWorkoutDays => 'Días de entrenamiento';
+
+  @override
+  String get weekAveragedDays => 'Días en la media';
+
+  @override
+  String get weekSummaryNote =>
+      'Las medias no incluyen hoy, los cheat days ni los días sin registro. Los días con objetivo cumplido siguen la regla de tu racha: los cheat days cuentan.';
 }

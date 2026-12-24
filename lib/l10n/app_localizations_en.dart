@@ -1151,4 +1151,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weightAverage7 => '7-day average';
+
+  @override
+  String get weekSummary => 'Weekly Summary';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get lastWeek => 'Last week';
+
+  @override
+  String get weekEarlier => 'Earlier week';
+
+  @override
+  String get weekLater => 'Later week';
+
+  @override
+  String get weekAvgWater => 'Avg. daily water';
+
+  @override
+  String get weekWeightChange => 'Weight change';
+
+  @override
+  String get weekWorkoutDays => 'Workout days';
+
+  @override
+  String get weekAveragedDays => 'Days in the average';
+
+  @override
+  String get weekSummaryNote =>
+      'Averages leave out today, cheat days and days without a record. Days that met the goal follow your streak rule, so cheat days count.';
 }

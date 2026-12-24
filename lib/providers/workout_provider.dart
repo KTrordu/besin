@@ -63,6 +63,15 @@ class WorkoutProvider extends ChangeNotifier {
   List<ExerciseEntry> get currentEntries =>
       List.unmodifiable(_logs[dateKey(_selectedDate)] ?? const []);
 
+  /// The first day with an exercise, or null without any.
+  DateTime? get firstDay {
+    final days = [
+      for (final e in _logs.entries)
+        if (e.value.isNotEmpty) e.key,
+    ]..sort();
+    return days.isEmpty ? null : DateTime.parse(days.first);
+  }
+
   List<ExerciseEntry> entriesFor(DateTime date) =>
       List.unmodifiable(_logs[dateKey(date)] ?? const []);
 

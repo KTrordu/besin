@@ -57,6 +57,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Tarif oluşturma / tariften öğün ekleme | `screens/recipe_edit_screen.dart` / `screens/use_recipe_sheet.dart` |
 | Antrenman sekmesi, egzersiz grafiği | `screens/workout_screen.dart`, `screens/exercise_stats_screen.dart` |
 | İstatistikler ve grafikler | `screens/stats_screen.dart`; kilonun 7 günlük ortalaması `utils/weight_trend.dart` |
+| Haftalık özet kartı / hesabı | `widgets/week_summary_card.dart` / `utils/week_summary.dart` |
 | CSV içeriği ve dile göre ayırıcılar | `services/csv_export.dart` |
 | Gün anahtarı ve gün hesabı | `utils/days.dart` (`dateKey`, `addDays`, `daysBetween`; `Duration(days:)` kullanma) |
 | Alfabetik sıralama (Türkçe harfler), aksansız arama | `utils/name_order.dart` (`compareNames`, `searchKey`) |
@@ -70,7 +71,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Yedek klasörü (seçici, izin, dosya işlemleri) | `services/backup_folder.dart` + `android/.../BackupFolderChannel.kt` |
 | Otomatik yedek kartı ve Bugün ekranındaki uyarı | `widgets/auto_backup_section.dart`; tetikleyen `widgets/auto_backup_watcher.dart` |
 | Alt menü sekmeleri | `main.dart` (`_Tab`) |
-| Seri hesabı, günün başarılı sayılması | `providers/nutrition_provider.dart` (`_isDaySuccessful`, `_recalculateStreak`) |
+| Seri hesabı, günün başarılı sayılması | `providers/nutrition_provider.dart` (`isDaySuccessful`, `_recalculateStreak`) |
 | Barkod sonucunun yorumlanması | `services/open_food_facts_service.dart` |
 | Barkod bilgi / hata kutusu (100 g mı, 1 porsiyon mu) | `widgets/scan_info_banner.dart` |
 | AI kartı / uygulama tarafı / prompt ve model | `widgets/ai_prompt_card.dart` / `services/ai_food_service.dart` / `ai_proxy/src/index.ts`, `ai_proxy/wrangler.toml` |

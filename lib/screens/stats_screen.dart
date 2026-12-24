@@ -13,6 +13,7 @@ import '../theme/app_colors.dart';
 import '../utils/days.dart';
 import '../utils/number_input.dart';
 import '../utils/weight_trend.dart';
+import '../widgets/week_summary_card.dart';
 
 // ── Selector shouldRebuild helpers ────────────────
 // Each returns true only when its relevant fields changed, so widgets that
@@ -102,6 +103,15 @@ class StatsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // ── This week next to the last one ───────────
+                  _SectionTitle(
+                    title: l10n.weekSummary,
+                    icon: Icons.date_range_outlined,
+                  ),
+                  const SizedBox(height: 12),
+                  const WeekSummaryCard(),
+                  const SizedBox(height: 24),
+
                   // ── Calorie bar chart (14 days) ──────────────
                   _SectionTitle(
                     title: l10n.calorieHistory,

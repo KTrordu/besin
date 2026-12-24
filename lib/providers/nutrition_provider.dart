@@ -85,7 +85,7 @@ class NutritionProvider extends ChangeNotifier {
   bool get todayGoalsMet {
     final todayKey = dateKey(_today());
     final log = _dailyLogs[todayKey];
-    return log != null && _isDaySuccessful(log);
+    return log != null && isDaySuccessful(log);
   }
 
   // ── Init ──────────────────────────────────────
@@ -481,7 +481,8 @@ class NutritionProvider extends ChangeNotifier {
 
   // ── Streak logic ──────────────────────────────
 
-  bool _isDaySuccessful(DailyLog log) {
+  /// Whether [log] counts for the streak under the current rules.
+  bool isDaySuccessful(DailyLog log) {
     if (log.isCheatDay) return true;
     if (log.meals.isEmpty) return false;
     final g = log.goals;
@@ -507,7 +508,7 @@ class NutritionProvider extends ChangeNotifier {
     // Today is "in progress": count it only if it's already successful.
     // A pending/empty today must never break a streak built on prior days.
     final todayLog = _dailyLogs[dateKey(today)];
-    if (todayLog != null && _isDaySuccessful(todayLog)) {
+    if (todayLog != null && isDaySuccessful(todayLog)) {
       streak = 1;
     }
 
@@ -515,7 +516,7 @@ class NutritionProvider extends ChangeNotifier {
     var checkDate = addDays(today, -1);
     while (true) {
       final log = _dailyLogs[dateKey(checkDate)];
-      if (log == null || !_isDaySuccessful(log)) break;
+      if (log == null || !isDaySuccessful(log)) break;
       streak++;
       checkDate = addDays(checkDate, -1);
     }

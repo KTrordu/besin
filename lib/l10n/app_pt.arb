@@ -409,5 +409,15 @@
   "moveToWhichDay": "Mover para qual dia?",
   "mealMoved": "“{name}” movido: {date}",
   "weightMeasurement": "Medição",
-  "weightAverage7": "Média de 7 dias"
+  "weightAverage7": "Média de 7 dias",
+  "weekSummary": "Resumo semanal",
+  "thisWeek": "Esta semana",
+  "lastWeek": "Semana passada",
+  "weekEarlier": "Semana anterior",
+  "weekLater": "Semana seguinte",
+  "weekAvgWater": "Média diária de água",
+  "weekWeightChange": "Variação de peso",
+  "weekWorkoutDays": "Dias de treino",
+  "weekAveragedDays": "Dias na média",
+  "weekSummaryNote": "As médias não incluem hoje, cheat days nem dias sem registro. Os dias com meta atingida seguem a regra da sua sequência: cheat days contam."
 }

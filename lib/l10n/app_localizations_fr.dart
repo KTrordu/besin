@@ -1165,4 +1165,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get weightAverage7 => 'Moyenne sur 7 jours';
+
+  @override
+  String get weekSummary => 'Résumé de la semaine';
+
+  @override
+  String get thisWeek => 'Cette semaine';
+
+  @override
+  String get lastWeek => 'Semaine dernière';
+
+  @override
+  String get weekEarlier => 'Semaine précédente';
+
+  @override
+  String get weekLater => 'Semaine suivante';
+
+  @override
+  String get weekAvgWater => 'Eau quotidienne moy.';
+
+  @override
+  String get weekWeightChange => 'Évolution du poids';
+
+  @override
+  String get weekWorkoutDays => 'Jours d\'entraînement';
+
+  @override
+  String get weekAveragedDays => 'Jours dans la moyenne';
+
+  @override
+  String get weekSummaryNote =>
+      'Les moyennes excluent aujourd\'hui, les cheat days et les jours sans donnée. Les jours d\'objectif atteint suivent la règle de ta série : les cheat days comptent.';
 }

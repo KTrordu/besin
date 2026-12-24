@@ -621,5 +621,15 @@
     }
   },
   "weightMeasurement": "Measurement",
-  "weightAverage7": "7-day average"
+  "weightAverage7": "7-day average",
+  "weekSummary": "Weekly Summary",
+  "thisWeek": "This week",
+  "lastWeek": "Last week",
+  "weekEarlier": "Earlier week",
+  "weekLater": "Later week",
+  "weekAvgWater": "Avg. daily water",
+  "weekWeightChange": "Weight change",
+  "weekWorkoutDays": "Workout days",
+  "weekAveragedDays": "Days in the average",
+  "weekSummaryNote": "Averages leave out today, cheat days and days without a record. Days that met the goal follow your streak rule, so cheat days count."
 }

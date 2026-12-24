@@ -1151,4 +1151,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get weightAverage7 => '7 günlük ortalama';
+
+  @override
+  String get weekSummary => 'Haftalık Özet';
+
+  @override
+  String get thisWeek => 'Bu hafta';
+
+  @override
+  String get lastWeek => 'Geçen hafta';
+
+  @override
+  String get weekEarlier => 'Önceki hafta';
+
+  @override
+  String get weekLater => 'Sonraki hafta';
+
+  @override
+  String get weekAvgWater => 'Ort. günlük su';
+
+  @override
+  String get weekWeightChange => 'Kilo değişimi';
+
+  @override
+  String get weekWorkoutDays => 'Antrenman günü';
+
+  @override
+  String get weekAveragedDays => 'Ortalamaya giren gün';
+
+  @override
+  String get weekSummaryNote =>
+      'Ortalamalara bugün, cheat day ve kayıtsız günler katılmaz. Hedefe ulaşılan günler seri kuralına göre sayılır, cheat day de dahildir.';
 }

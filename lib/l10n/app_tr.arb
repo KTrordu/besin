@@ -409,5 +409,15 @@
   "moveToWhichDay": "Hangi güne taşınsın?",
   "mealMoved": "“{name}” taşındı: {date}",
   "weightMeasurement": "Ölçüm",
-  "weightAverage7": "7 günlük ortalama"
+  "weightAverage7": "7 günlük ortalama",
+  "weekSummary": "Haftalık Özet",
+  "thisWeek": "Bu hafta",
+  "lastWeek": "Geçen hafta",
+  "weekEarlier": "Önceki hafta",
+  "weekLater": "Sonraki hafta",
+  "weekAvgWater": "Ort. günlük su",
+  "weekWeightChange": "Kilo değişimi",
+  "weekWorkoutDays": "Antrenman günü",
+  "weekAveragedDays": "Ortalamaya giren gün",
+  "weekSummaryNote": "Ortalamalara bugün, cheat day ve kayıtsız günler katılmaz. Hedefe ulaşılan günler seri kuralına göre sayılır, cheat day de dahildir."
 }
