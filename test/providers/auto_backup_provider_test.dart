@@ -409,7 +409,17 @@ void main() {
       now = now.add(const Duration(days: 2));
       folder.gate = Completer();
       final running = backup().backUpNow();
+      AutoBackupResult? ended;
+      unawaited(running.then((result) => ended = result));
+      final waited = Stopwatch()..start();
       while (folder.writes < 2) {
+        if (ended != null || waited.elapsed > const Duration(seconds: 10)) {
+          fail(
+            'The backup did not start writing: '
+            '${ended == null ? 'still running after 10 s' : 'ended as $ended'}'
+            ', problem: ${backup().problem}, writes: ${folder.writes}',
+          );
+        }
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
       AutoBackupResult? meanwhile;

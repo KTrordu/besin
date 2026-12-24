@@ -10,6 +10,13 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: Test düzeltmesi, sınırsız bekleme
+
+- `auto_backup_provider_test.dart` içindeki "no backup starts from half-restored data..." testi yedeğin yazmaya başlamasını sınırsız bekliyordu. Artık yedek yazmadan biterse ya da 10 saniye geçerse yedeğin sonucunu yazan bir hatayla duruyor. Beklentiler değişmedi.
+- Dosya 10 kez art arda çalıştırıldı: takılan ya da başarısız olan yok.
+- `FoodLibraryProvider` açıklaması `FoodList`'in üstünden kendi sınıfına taşındı.
+- `flutter analyze` temiz, 551 test geçti. Push edilmedi, telefona kurulmadı. `graphify` komutu bulunamadığı için graf güncellenmedi.
+
 ## 2026-12-24: P14, tarif düzeltmeleri
 
 - Tarif malzemesi ve öğün grubundaki besin artık aynı formu kullanıyor (`widgets/food_form_sheet.dart`): barkod, miktar sorma, yarım kalanı taslakta saklama.

@@ -7,12 +7,12 @@ import '../services/storage_service.dart';
 import '../utils/change_queue.dart';
 import '../utils/name_order.dart';
 
-/// Owns the food library: saved foods, their categories and recipes.
-/// Persisted separately from the daily nutrition state so library edits
-/// don't rebuild dashboard listeners.
 /// The lists of the food picker that can be folded. Stored by name.
 enum FoodList { recent, frequent }
 
+/// Owns the food library: saved foods, their categories and recipes.
+/// Persisted separately from the daily nutrition state so library edits
+/// don't rebuild dashboard listeners.
 class FoodLibraryProvider extends ChangeNotifier {
   final StorageService _storage;
 
