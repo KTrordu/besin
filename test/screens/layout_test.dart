@@ -20,6 +20,7 @@ import 'package:kalori_takip/screens/recipe_edit_screen.dart';
 import 'package:kalori_takip/screens/saved_food_edit_screen.dart';
 import 'package:kalori_takip/screens/settings_screen.dart';
 import 'package:kalori_takip/screens/stats_screen.dart';
+import 'package:kalori_takip/screens/use_recipe_sheet.dart';
 import 'package:kalori_takip/screens/weight_history_screen.dart';
 import 'package:kalori_takip/screens/workout_screen.dart';
 import 'package:kalori_takip/services/storage_service.dart';
@@ -68,6 +69,7 @@ final _food = SavedFood(
 final _recipe = Recipe(
   id: 'r',
   name: 'Lentil soup with vegetables and lemon',
+  servings: 4,
   ingredients: const [
     RecipeIngredient(
       id: 'i',
@@ -167,6 +169,7 @@ void main() {
       meal: _meal('0', MealType.lunch, items: [_item('i'), _item('j')]),
     ),
     'recipe': () => RecipeEditScreen(recipe: _recipe),
+    'use recipe': () => Scaffold(body: UseRecipeSheet(recipe: _recipe)),
     'food': () => SavedFoodEditScreen(food: _food),
     'weights': () => const WeightHistoryScreen(),
     'exercise': () =>

@@ -507,6 +507,18 @@ class StorageService {
     );
   }
 
+  // ── Food picker ───────────────────────────────
+
+  /// Names of the lists the user folded. How a page looks, not a record: like
+  /// the drafts it stays out of backups.
+  static const _collapsedFoodListsKey = 'collapsed_food_lists';
+
+  List<String> loadCollapsedFoodLists() =>
+      _prefs.getStringList(_collapsedFoodListsKey) ?? const [];
+
+  Future<void> saveCollapsedFoodLists(List<String> names) =>
+      _write(_collapsedFoodListsKey, names);
+
   // ── Recipes ───────────────────────────────────
 
   Future<List<Recipe>> loadRecipes() async {

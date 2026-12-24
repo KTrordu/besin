@@ -57,7 +57,10 @@ void main() {
 
   testWidgets('an unreadable recipe quantity cannot be logged', (t) async {
     await app.open(t, Scaffold(body: UseRecipeSheet(recipe: _recipe(1))));
-    await t.enterText(find.byType(TextField), '1,2,3');
+    await t.enterText(
+      find.widgetWithText(TextField, en.quantityLabel),
+      '1,2,3',
+    );
     await t.pumpAndSettle();
     expect(find.text(en.invalidNumber), findsOneWidget);
     await t.tap(find.text(en.logRecipe));

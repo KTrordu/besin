@@ -7,6 +7,7 @@ import '../models/meal.dart';
 import '../models/recipe.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
+import '../utils/totals_scaler.dart';
 import '../widgets/draft_form.dart';
 import '../widgets/quantity_field.dart';
 import '../widgets/remaining_card.dart';
@@ -27,9 +28,8 @@ Future<void> showUseRecipeSheet(
   );
 }
 
-/// Logs a recipe as a single group meal. Every ingredient comes in with an
-/// editable serving multiplier so portions can be adjusted before saving;
-/// totals update live.
+/// Logs a recipe as a single group meal. How much of it was eaten scales every
+/// ingredient, and each of them can be adjusted too; totals update live.
 class UseRecipeSheet extends StatefulWidget {
   const UseRecipeSheet({super.key, required this.recipe, this.draft});
 
@@ -54,6 +54,12 @@ class UseRecipeSheet extends StatefulWidget {
 
 class _UseRecipeSheetState extends State<UseRecipeSheet>
     with SaveOnce, DraftForm {
+  /// How much was eaten: in servings if the recipe says how many it makes,
+  /// otherwise as a multiple of the whole recipe.
+  late final QuantityController _eatenCtrl;
+
+  /// Keeps the ingredients in step with [_eatenCtrl].
+  late final TotalsScaler _scaler;
   late final List<QuantityController> _qtyCtrls;
   late MealType _selectedType;
   late TimeOfDay _mealTime;
@@ -63,6 +69,9 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
 
   /// The day this sheet was opened on.
   late final DateTime _day;
+
+  /// What [_eatenCtrl] says when the whole recipe was eaten.
+  double get _whole => widget.recipe.servings ?? 1;
 
   @override
   void initState() {
@@ -78,13 +87,17 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
           servingGrams: ing.servingGrams,
         ),
     ];
+    // The recipe holds the quantities of the whole.
+    _eatenCtrl = QuantityController(quantity: _whole);
+    _scaler = TotalsScaler(_eatenCtrl, enabled: true)..addFields(_qtyCtrls);
+    _eatenCtrl.number = 1;
     startDraft(
       DraftKind.recipeMeal,
       day: _day,
       recordId: widget.recipe.id,
-      controllers: _qtyCtrls,
+      controllers: [_eatenCtrl, ..._qtyCtrls],
     );
-    for (final c in _qtyCtrls) {
+    for (final c in [_eatenCtrl, ..._qtyCtrls]) {
       c.addListener(() => setState(() {}));
     }
   }
@@ -95,6 +108,9 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     'recipe': widget.recipe.toJson(),
     'type': _selectedType.name,
     'time': [_mealTime.hour, _mealTime.minute],
+    'eaten': _eatenCtrl.toJson(),
+    // What the quantities are for, even while the field is empty.
+    'eatenApplied': _scaler.appliedQuantity,
     'quantities': {
       for (final (i, ing) in widget.recipe.ingredients.indexed)
         ing.id: _qtyCtrls[i].toJson(),
@@ -105,25 +121,42 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
   void draftEmptied() => _typeFollowsTime = true;
 
   // By ingredient, because the recipe may have been edited since. New
-  // ingredients keep the quantity of the recipe.
+  // ingredients get the part of the recipe that was eaten.
   @override
   void applyDraft(Map<String, dynamic> state) {
     _typeFollowsTime = false;
     _selectedType = MealType.values.byName(state['type'] as String);
     _mealTime = timeFromJson(state['time']);
     final quantities = state['quantities'] as Map<String, dynamic>;
-    for (final (i, ing) in widget.recipe.ingredients.indexed) {
-      final quantity = quantities[ing.id];
-      if (quantity == null) continue;
-      _qtyCtrls[i]
-        ..restore(quantity)
-        ..changeServing(ing.servingGrams);
-    }
+    // Drafts written before the amount existed are for the whole recipe.
+    final applied = (state['eatenApplied'] as num?)?.toDouble();
+    final wholeThen = applied == null
+        ? _whole
+        : Recipe.fromJson(state['recipe'] as Map<String, dynamic>).servings ??
+              1;
+    final isSameWhole = wholeThen == _whole;
+    // The same part of the recipe, should it make more or fewer servings now.
+    final eaten = applied == null
+        ? _whole
+        : isSameWhole
+        ? applied
+        : applied / wholeThen * _whole;
+    _eatenCtrl.number = eaten;
+    _scaler.refill(() {
+      if (applied != null && isSameWhole) _eatenCtrl.restore(state['eaten']);
+      for (final (i, ing) in widget.recipe.ingredients.indexed) {
+        final quantity = quantities[ing.id];
+        if (quantity == null) continue;
+        _qtyCtrls[i]
+          ..restore(quantity)
+          ..changeServing(ing.servingGrams);
+      }
+    }, quantity: eaten);
   }
 
   @override
   void dispose() {
-    for (final c in _qtyCtrls) {
+    for (final c in [_eatenCtrl, ..._qtyCtrls]) {
       c.dispose();
     }
     super.dispose();
@@ -182,18 +215,10 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     for (var i = 0; i < widget.recipe.ingredients.length; i++) {
       final qty = _qtyAt(i);
       if (qty <= 0) continue;
-      final ing = widget.recipe.ingredients[i];
       items.add(
-        MealItem(
+        widget.recipe.ingredients[i].toItem(
           id: 'item_${now}_$i',
-          name: ing.name,
-          calories: ing.calories,
-          protein: ing.protein,
-          carbs: ing.carbs,
-          fat: ing.fat,
           quantity: qty,
-          extraNutrients: ing.extraNutrients,
-          servingGrams: ing.servingGrams,
         ),
       );
     }
@@ -210,6 +235,50 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     await context.read<NutritionProvider>().addMeal(meal, day: _day);
     await finishDraft();
     if (mounted) Navigator.pop(context);
+  }
+
+  Widget _buildEaten() {
+    final l10n = AppLocalizations.of(context)!;
+    final servings = widget.recipe.servings;
+    final eaten = _eatenCtrl.usable;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _eatenCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: l10n.eatenAmount,
+            helperText: servings == null
+                ? l10n.eatenOfRecipe
+                : l10n.eatenInServings(formatQuantity(servings)),
+            helperMaxLines: 3,
+            // An empty field is being retyped; the button is off meanwhile.
+            errorText: eaten == null && _eatenCtrl.text.trim().isNotEmpty
+                ? l10n.invalidValue
+                : null,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (label, part) in [
+              ('1/4', 0.25),
+              ('1/2', 0.5),
+              (l10n.wholeRecipe, 1.0),
+            ])
+              ChoiceChip(
+                label: Text(label),
+                selected: eaten == _whole * part,
+                onSelected: (_) => _eatenCtrl.number = _whole * part,
+              ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _buildQuantity(int i) {
@@ -291,6 +360,8 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                           color: cs.onSurfaceVariant,
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      _buildEaten(),
                       const SizedBox(height: 16),
                       Wrap(
                         spacing: 8,
@@ -394,8 +465,10 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                         color: cs.primaryContainer,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            spacing: 12,
+                            runSpacing: 4,
                             children: [
                               Text(
                                 l10n.recipeTotal,
@@ -419,7 +492,10 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                       ),
                       const SizedBox(height: 16),
                       FilledButton.icon(
-                        onPressed: !_hasItems || _hasQtyError
+                        onPressed:
+                            _eatenCtrl.usable == null ||
+                                !_hasItems ||
+                                _hasQtyError
                             ? null
                             : () => saveOnce(_log),
                         icon: const Icon(Icons.add),

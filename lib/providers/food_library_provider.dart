@@ -10,6 +10,9 @@ import '../utils/name_order.dart';
 /// Owns the food library: saved foods, their categories and recipes.
 /// Persisted separately from the daily nutrition state so library edits
 /// don't rebuild dashboard listeners.
+/// The lists of the food picker that can be folded. Stored by name.
+enum FoodList { recent, frequent }
+
 class FoodLibraryProvider extends ChangeNotifier {
   final StorageService _storage;
 
@@ -24,6 +27,7 @@ class FoodLibraryProvider extends ChangeNotifier {
   List<SavedFood> _foods = [];
   List<FoodCategory> _categories = [];
   List<Recipe> _recipes = [];
+  Set<String> _collapsedLists = {};
   List<FoodCategorySortPreset> _categorySortPresets = [];
   FoodCategorySortSelection _categorySortSelection =
       const FoodCategorySortSelection();
@@ -103,6 +107,7 @@ class FoodLibraryProvider extends ChangeNotifier {
     }
 
     _recipes = List.of(await _storage.loadRecipes());
+    _collapsedLists = _storage.loadCollapsedFoodLists().toSet();
     await _migrateLegacyFavorites();
     _isLoading = false;
     notifyListeners();
@@ -383,6 +388,19 @@ class FoodLibraryProvider extends ChangeNotifier {
           : null,
     ),
   );
+
+  // ── Food picker ───────────────────────────────
+
+  bool isCollapsed(FoodList list) => _collapsedLists.contains(list.name);
+
+  /// Folds or unfolds [list] wherever foods are picked.
+  Future<void> toggleCollapsed(FoodList list) => _changes.run(() async {
+    final lists = {..._collapsedLists};
+    if (!lists.remove(list.name)) lists.add(list.name);
+    await _storage.saveCollapsedFoodLists(lists.toList());
+    _collapsedLists = lists;
+    notifyListeners();
+  });
 
   // ── Recipes ───────────────────────────────────
 

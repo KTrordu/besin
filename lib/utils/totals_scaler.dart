@@ -2,7 +2,8 @@ import 'number_input.dart';
 
 /// Keeps the totals of a logged meal in step with its quantity. Each value is
 /// computed from what was last entered for it, never from a scaled or rounded
-/// one, so that 150 → 15 → 150 ends where it began.
+/// one, so that 150 → 15 → 150 ends where it began. Does the same for the
+/// amounts of the ingredients when only a part of a recipe is eaten.
 class TotalsScaler {
   /// Does nothing unless [enabled]: the values of a new meal are per serving.
   TotalsScaler(

@@ -5,10 +5,8 @@ import '../models/form_draft.dart';
 import '../models/recipe.dart';
 import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
-import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
-import '../widgets/field_row.dart';
-import '../widgets/quantity_field.dart';
+import '../widgets/food_form_sheet.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
 
@@ -24,8 +22,9 @@ class RecipeEditScreen extends StatefulWidget {
 }
 
 class _RecipeEditScreenState extends State<RecipeEditScreen>
-    with SaveOnce, DraftForm {
+    with SaveOnce, DraftForm, UnfinishedFoods {
   late final TextEditingController _nameCtrl;
+  late final QuantityController _servingsCtrl;
   late List<RecipeIngredient> _ingredients;
 
   bool get _isEditing => widget.recipe != null;
@@ -34,34 +33,45 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
   void initState() {
     super.initState();
     _nameCtrl = TextEditingController(text: widget.recipe?.name ?? '');
+    _servingsCtrl = QuantityController(quantity: widget.recipe?.servings);
     _ingredients = List.of(widget.recipe?.ingredients ?? const []);
     startDraft(
       DraftKind.recipe,
       recordId: widget.recipe?.id,
-      controllers: [_nameCtrl],
+      controllers: [_nameCtrl, _servingsCtrl],
     );
   }
 
   @override
   Map<String, dynamic> captureDraft() => {
     'name': _nameCtrl.text,
+    'servings': _servingsCtrl.toJson(),
     'ingredients': [for (final ing in _ingredients) ing.toJson()],
+    'unfinished': unfinishedFoods,
   };
 
   @override
   void applyDraft(Map<String, dynamic> state) {
     _nameCtrl.text = state['name'] as String;
+    // Missing in drafts written before the field existed.
+    if (state['servings'] case final servings?) _servingsCtrl.restore(servings);
     _ingredients = [
       for (final ing in state['ingredients'] as List<dynamic>)
         RecipeIngredient.fromJson(ing as Map<String, dynamic>),
     ];
+    restoreUnfinishedFoods(state['unfinished']);
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _servingsCtrl.dispose();
     super.dispose();
   }
+
+  /// The field is optional, but what is in it has to make sense.
+  bool get _servingsAreWrong =>
+      _servingsCtrl.text.trim().isNotEmpty && _servingsCtrl.usable == null;
 
   double get _totalCalories =>
       _ingredients.fold(0.0, (s, i) => s + i.calories * i.quantity);
@@ -75,32 +85,42 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
     final pick = await showFoodPicker(context, lastAmounts: false);
     if (pick == null || !mounted) return;
     final food = pick.food;
-    setState(() {
-      _ingredients.add(
-        RecipeIngredient(
-          id: 'ing_${DateTime.now().millisecondsSinceEpoch}',
-          foodId: pick.isSaved ? food.id : null,
-          name: food.name,
-          calories: food.calories,
-          protein: food.protein,
-          carbs: food.carbs,
-          fat: food.fat,
-          extraNutrients: food.extraNutrients,
-          servingGrams: food.servingGrams,
-        ),
-      );
-    });
+    // Asks for the amount before the food lands in the list.
+    await _addOrEdit(
+      picked: RecipeIngredient(
+        id: _newIngredientId(),
+        foodId: pick.isSaved ? food.id : null,
+        name: food.name,
+        calories: food.calories,
+        protein: food.protein,
+        carbs: food.carbs,
+        fat: food.fat,
+        extraNutrients: food.extraNutrients,
+        servingGrams: food.servingGrams,
+      ),
+    );
   }
 
-  Future<void> _addOrEditManual({RecipeIngredient? ingredient}) async {
-    final result = await showModalBottomSheet<RecipeIngredient>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _IngredientEditorSheet(ingredient: ingredient),
+  static String _newIngredientId() =>
+      'ing_${DateTime.now().microsecondsSinceEpoch}';
+
+  /// Opens the form of the ingredient [id], of [picked], which is not in the
+  /// list yet, or of a new one.
+  Future<void> _addOrEdit({String? id, RecipeIngredient? picked}) async {
+    final ingredientId = id ?? picked?.id ?? _newIngredientId();
+    final ingredient =
+        picked ?? _ingredients.where((i) => i.id == ingredientId).firstOrNull;
+    final entry = await openFoodForm(
+      id: ingredientId,
+      title: AppLocalizations.of(context)!.addIngredient,
+      item: ingredient?.toItem(),
+      foodId: ingredient?.foodId,
+      isPicked: picked != null,
     );
-    if (result == null) return;
+    if (entry == null) return;
+    final result = RecipeIngredient.fromItem(entry.item, foodId: entry.foodId);
     setState(() {
-      final idx = _ingredients.indexWhere((i) => i.id == result.id);
+      final idx = _ingredients.indexWhere((i) => i.id == ingredientId);
       if (idx >= 0) {
         _ingredients[idx] = result;
       } else {
@@ -119,6 +139,14 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
       return;
     }
     if (_ingredients.isEmpty) return;
+    // The field may be scrolled out of sight.
+    if (_servingsAreWrong) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${l10n.recipeServings} ${l10n.invalidValue}')),
+      );
+      return;
+    }
+    if (!foodsAreFinished()) return;
     await saveOnce(() => _saveRecipe(name));
   }
 
@@ -129,6 +157,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
       name: name,
       ingredients: _ingredients,
       createdAt: widget.recipe?.createdAt ?? DateTime.now(),
+      servings: _servingsCtrl.usable,
     );
     if (_isEditing) {
       await lib.updateRecipe(recipe);
@@ -163,6 +192,24 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
                 border: const OutlineInputBorder(),
               ),
             ),
+            const SizedBox(height: 12),
+            ListenableBuilder(
+              listenable: _servingsCtrl,
+              builder: (_, _) => TextField(
+                controller: _servingsCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.recipeServings,
+                  helperText: l10n.recipeServingsHint,
+                  helperMaxLines: 3,
+                  errorText: _servingsAreWrong ? l10n.invalidValue : null,
+                  prefixIcon: const Icon(Icons.pie_chart_outline),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -186,13 +233,15 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.close, size: 18),
-                    onPressed: () => setState(
-                      () => _ingredients.removeWhere((i) => i.id == ing.id),
-                    ),
+                    onPressed: () => setState(() {
+                      _ingredients.removeWhere((i) => i.id == ing.id);
+                      forgetUnfinishedFood(ing.id);
+                    }),
                   ),
-                  onTap: () => _addOrEditManual(ingredient: ing),
+                  onTap: () => _addOrEdit(id: ing.id),
                 ),
               ),
+            ...buildUnfinishedFoods(onTap: (id) => _addOrEdit(id: id)),
             Row(
               children: [
                 if (hasFoods)
@@ -206,7 +255,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
                 if (hasFoods) const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => _addOrEditManual(),
+                    onPressed: () => _addOrEdit(),
                     icon: const Icon(Icons.add),
                     label: Text(l10n.addIngredient),
                   ),
@@ -250,139 +299,6 @@ class _RecipeEditScreenState extends State<RecipeEditScreen>
                 minimumSize: const Size.fromHeight(52),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ──────────────────────────────────────────────────
-// Manual ingredient editor sheet
-// ──────────────────────────────────────────────────
-
-class _IngredientEditorSheet extends StatefulWidget {
-  const _IngredientEditorSheet({this.ingredient});
-
-  final RecipeIngredient? ingredient;
-
-  @override
-  State<_IngredientEditorSheet> createState() => _IngredientEditorSheetState();
-}
-
-class _IngredientEditorSheetState extends State<_IngredientEditorSheet> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameCtrl;
-  late final DecimalController _caloriesCtrl;
-  late final DecimalController _proteinCtrl;
-  late final DecimalController _carbsCtrl;
-  late final DecimalController _fatCtrl;
-  late final QuantityController _quantityCtrl;
-
-  @override
-  void initState() {
-    super.initState();
-    final i = widget.ingredient;
-    _nameCtrl = TextEditingController(text: i?.name ?? '');
-    _caloriesCtrl = DecimalController(i?.calories);
-    _proteinCtrl = DecimalController(i?.protein);
-    _carbsCtrl = DecimalController(i?.carbs);
-    _fatCtrl = DecimalController(i?.fat);
-    _quantityCtrl = QuantityController(
-      quantity: i?.quantity ?? 1,
-      servingGrams: i?.servingGrams,
-    );
-  }
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _caloriesCtrl.dispose();
-    _proteinCtrl.dispose();
-    _carbsCtrl.dispose();
-    _fatCtrl.dispose();
-    _quantityCtrl.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-    Navigator.pop(
-      context,
-      RecipeIngredient(
-        id:
-            widget.ingredient?.id ??
-            'ing_${DateTime.now().millisecondsSinceEpoch}',
-        foodId: widget.ingredient?.foodId,
-        name: _nameCtrl.text.trim(),
-        calories: _caloriesCtrl.number!,
-        protein: _proteinCtrl.number ?? 0,
-        carbs: _carbsCtrl.number ?? 0,
-        fat: _fatCtrl.number ?? 0,
-        quantity: _quantityCtrl.number ?? 1,
-        // No field for these here; keep what the ingredient came with.
-        extraNutrients: widget.ingredient?.extraNutrients ?? const {},
-        servingGrams: _quantityCtrl.servingGrams,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    // Scrolls when the keyboard leaves too little room for the form.
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 16,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.addIngredient,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _nameCtrl,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: l10n.mealName,
-                border: const OutlineInputBorder(),
-              ),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? l10n.mealNameRequired : null,
-            ),
-            const SizedBox(height: 12),
-            // A row of its own: the label is too long for half the width.
-            ServingGramsField.perServing(
-              controller: _quantityCtrl.serving,
-              values: [_caloriesCtrl, _proteinCtrl, _carbsCtrl, _fatCtrl],
-            ),
-            const SizedBox(height: 12),
-            DecimalField(
-              controller: _caloriesCtrl,
-              label: l10n.caloriesKcal,
-              emptyError: l10n.fieldRequired(l10n.caloriesKcal),
-            ),
-            const SizedBox(height: 12),
-            QuantityField(controller: _quantityCtrl),
-            const SizedBox(height: 12),
-            FieldRow(
-              children: [
-                DecimalField(controller: _proteinCtrl, label: l10n.proteinG),
-                DecimalField(controller: _carbsCtrl, label: l10n.carbsG),
-                DecimalField(controller: _fatCtrl, label: l10n.fatG),
-              ],
-            ),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: _submit, child: Text(l10n.save)),
           ],
         ),
       ),

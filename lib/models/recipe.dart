@@ -1,4 +1,5 @@
 import '../utils/number_input.dart';
+import 'meal.dart';
 
 // A recipe built from saved foods. Ingredients embed a snapshot of the food's
 // nutrition values so the recipe never breaks when a library food is deleted
@@ -35,6 +36,30 @@ class RecipeIngredient {
     this.extraNutrients = const {},
     this.servingGrams,
   });
+
+  RecipeIngredient.fromItem(MealItem item, {this.foodId})
+    : id = item.id,
+      name = item.name,
+      calories = item.calories,
+      protein = item.protein,
+      carbs = item.carbs,
+      fat = item.fat,
+      quantity = item.quantity,
+      extraNutrients = item.extraNutrients,
+      servingGrams = item.servingGrams;
+
+  /// The same food as part of a meal.
+  MealItem toItem({String? id, double? quantity}) => MealItem(
+        id: id ?? this.id,
+        name: name,
+        calories: calories,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
+        quantity: quantity ?? this.quantity,
+        extraNutrients: extraNutrients,
+        servingGrams: servingGrams,
+      );
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -97,12 +122,24 @@ class Recipe {
   final List<RecipeIngredient> ingredients;
   final DateTime createdAt;
 
+  /// How many servings all [ingredients] together make. Null when unknown, as
+  /// in every record saved before it existed.
+  final double? servings;
+
   const Recipe({
     required this.id,
     required this.name,
     required this.ingredients,
     required this.createdAt,
+    this.servings,
   });
+
+  /// Anything that could not be entered in the form counts as unknown, so it
+  /// never makes a recipe unreadable.
+  static double? _servingsFromJson(Object? json) =>
+      json is num && json > 0 && json <= QuantityController.maxServings
+          ? json.toDouble()
+          : null;
 
   double get totalCalories =>
       ingredients.fold(0, (s, i) => s + i.calories * i.quantity);
@@ -118,6 +155,7 @@ class Recipe {
         'name': name,
         'ingredients': ingredients.map((i) => i.toJson()).toList(),
         'createdAt': createdAt.toIso8601String(),
+        'servings': ?servings,
       };
 
   factory Recipe.fromJson(Map<String, dynamic> json) => Recipe(
@@ -129,6 +167,7 @@ class Recipe {
         createdAt: json['createdAt'] != null
             ? DateTime.parse(json['createdAt'] as String)
             : DateTime.now(),
+        servings: _servingsFromJson(json['servings']),
       );
 
   Recipe copyWith({String? name, List<RecipeIngredient>? ingredients}) =>
@@ -137,5 +176,6 @@ class Recipe {
         name: name ?? this.name,
         ingredients: ingredients ?? this.ingredients,
         createdAt: createdAt,
+        servings: servings,
       );
 }

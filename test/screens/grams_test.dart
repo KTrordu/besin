@@ -231,6 +231,7 @@ void main() {
     await app.open(t, const RecipeEditScreen());
     await t.enterText(find.byType(TextField).first, 'Porridge');
     await pick(t);
+    await tapText(t, en.save);
     expect(find.textContaining('(30 g)'), findsOneWidget);
     await tapText(t, 'Oats');
     await type(t, en.amountG, '45');
@@ -242,7 +243,7 @@ void main() {
     expect(recipe.ingredients.single.quantity, 1.5);
     await app.open(t, Scaffold(body: UseRecipeSheet(recipe: recipe)));
     expect(find.text('45'), findsOneWidget);
-    await t.enterText(find.byType(TextField), '60');
+    await t.enterText(find.widgetWithText(TextField, en.amountG), '60');
     await t.pumpAndSettle();
     expect(after(t), '1760 kcal');
     await tapText(t, en.logRecipe);
@@ -559,7 +560,7 @@ void main() {
     Future<void> use(Recipe recipe) =>
         app.open(t, Scaffold(body: UseRecipeSheet(recipe: recipe)));
     await use(_recipe());
-    await t.enterText(find.byType(TextField), '200');
+    await t.enterText(find.widgetWithText(TextField, en.amountG), '200');
     await t.pumpAndSettle();
     await back(t);
     await use(_recipe(servingGrams: 50, calories: 125));

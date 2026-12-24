@@ -2247,6 +2247,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace'**
   String get replace;
+
+  /// No description provided for @recipeServings.
+  ///
+  /// In en, this message translates to:
+  /// **'How many servings does it make?'**
+  String get recipeServings;
+
+  /// No description provided for @recipeServingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. You can then enter how many servings you ate.'**
+  String get recipeServingsHint;
+
+  /// No description provided for @eatenAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did you eat?'**
+  String get eatenAmount;
+
+  /// No description provided for @eatenInServings.
+  ///
+  /// In en, this message translates to:
+  /// **'In servings. The whole recipe makes {n}.'**
+  String eatenInServings(String n);
+
+  /// No description provided for @eatenOfRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'1 is the whole recipe, 0.5 is half of it.'**
+  String get eatenOfRecipe;
+
+  /// No description provided for @wholeRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'All of it'**
+  String get wholeRecipe;
 }
 
 class _AppLocalizationsDelegate

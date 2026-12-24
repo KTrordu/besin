@@ -10,6 +10,23 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: P14, tarif düzeltmeleri
+
+- Tarif malzemesi ve öğün grubundaki besin artık aynı formu kullanıyor (`widgets/food_form_sheet.dart`): barkod, miktar sorma, yarım kalanı taslakta saklama.
+- Tarifte isteğe bağlı porsiyon sayısı (`Recipe.servings`), eklerken "Ne kadar yedin?" alanı ve 1/4, 1/2, Tamamı kısayolları var.
+- "Son yenenler" ve "Sık yenenler" daralıp açılıyor. Yeni kayıt anahtarı `collapsed_food_lists`.
+- Kararlar:
+  - Seçilen besinin formu kaydedilmeden kapanırsa malzeme eklenmez, öğün grubundaki gibi "Yarım kalan besin" satırı kalır. Tarif, bu satır tamamlanmadan ya da silinmeden kaydedilmez.
+  - Kısayollar porsiyonun değil tarifin tamamının parçasıdır: 4 porsiyonluk tarifte 1/4, 1 porsiyondur.
+  - "Ne kadar yedin?" boş, 0 ya da geçersizken ekleme kapalıdır; malzemeler ve kalan haklar şeridi son geçerli miktarda kalır.
+  - Boşaltılan ya da 0 yazılan malzeme oran değişince geri gelmez.
+  - Taslaktan sonra tarifin porsiyon sayısı değişirse yenen pay korunur (4'te 2 ise 6'da 3). Eski taslak tarifin tamamı sayılır.
+  - Porsiyon sayısı en çok 999,99. Kayıttaki geçersiz değer yok sayılır, tarif bozuk sayılmaz.
+  - Listelerin daraltılmış olması yedeğe girmez.
+- Testler: `test/screens/recipe_test.dart`; `layout_test.dart` tariften ekleme penceresini de geziyor ve toplam satırındaki taşmayı buldu, düzeltildi. "Ne kadar yedin?" alanı ve açılan miktar formu yüzünden eski testlerin bazı adımları güncellendi.
+- `flutter analyze` temiz, 551 test geçti. Push edilmedi, telefona kurulmadı, emülatörde denenmedi. `graphify` komutu bulunamadığı için graf güncellenmedi.
+- Sıradaki iş: telefonda deneme, sonra push.
+
 ## 2026-12-24: P13, sessiz kayıt hataları (B-32, B-33, B-37, B-38)
 
 - Gece dalı telefonda denendi, sorun çıkmadı. `main`'e fast-forward alındı ve push edildi, GitHub'daki "Analyze and test" akışı geçti.

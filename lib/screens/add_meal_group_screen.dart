@@ -1,26 +1,18 @@
-import 'dart:convert';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
 import '../models/form_draft.dart';
 import '../models/meal.dart';
-import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../services/ai_food_service.dart';
-import '../services/open_food_facts_service.dart';
 import '../utils/number_input.dart';
 import '../widgets/ai_prompt_card.dart';
-import '../widgets/barcode_scan_page.dart';
-import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
-import '../widgets/field_row.dart';
-import '../widgets/quantity_field.dart';
+import '../widgets/food_form_sheet.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
-import '../widgets/scan_info_banner.dart';
 
 /// Editor for a named meal group ("öğün"): a meal that contains multiple
 /// foods, each with its own nutrition values and serving multiplier. Totals
@@ -49,7 +41,7 @@ class AddMealGroupScreen extends StatefulWidget {
 }
 
 class _AddMealGroupScreenState extends State<AddMealGroupScreen>
-    with SaveOnce, DraftForm {
+    with SaveOnce, DraftForm, UnfinishedFoods {
   late final TextEditingController _nameCtrl;
   late MealType _selectedType;
   late TimeOfDay _mealTime;
@@ -57,9 +49,6 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
   /// Whether the type still follows the time: nobody has chosen one yet.
   bool _typeFollowsTime = false;
   late List<MealItem> _items;
-
-  /// Contents of food forms that were closed without saving, by item id.
-  Map<String, Map<String, dynamic>> _unfinished = {};
 
   /// The day this form was opened on; it may no longer be the selected one
   /// when the user saves after midnight.
@@ -94,7 +83,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
     'type': _selectedType.name,
     'time': [_mealTime.hour, _mealTime.minute],
     'items': [for (final item in _items) item.toJson()],
-    'unfinished': Map.of(_unfinished),
+    'unfinished': unfinishedFoods,
   };
 
   @override
@@ -110,10 +99,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
       for (final item in state['items'] as List<dynamic>)
         MealItem.fromJson(item as Map<String, dynamic>),
     ];
-    _unfinished = {
-      for (final e in (state['unfinished'] as Map<String, dynamic>).entries)
-        e.key: e.value as Map<String, dynamic>,
-    };
+    restoreUnfinishedFoods(state['unfinished']);
   }
 
   @override
@@ -134,45 +120,29 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
         id ?? picked?.id ?? 'item_${DateTime.now().microsecondsSinceEpoch}';
     final item =
         picked ?? _items.where((other) => other.id == itemId).firstOrNull;
-    final result = await showModalBottomSheet<MealItem>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _ItemEditorSheet(
-        id: itemId,
-        item: item,
-        unfinished: _unfinished[itemId],
-        isPicked: picked != null,
-        pickedInGrams: inGrams,
-        onChanged: (contents) {
-          if (contents == null) {
-            _unfinished.remove(itemId);
-          } else {
-            _unfinished[itemId] = contents;
-          }
-          draftChanged();
-        },
-        remaining: (adding) => RemainingCard(
-          day: _day,
-          adding: adding,
-          editedMealId: widget.meal?.id,
-          otherItems: [
-            for (final other in _items)
-              if (other.id != itemId) other,
-          ],
-        ),
+    final entry = await openFoodForm(
+      id: itemId,
+      title: AppLocalizations.of(context)!.addItem,
+      item: item,
+      isPicked: picked != null,
+      inGrams: inGrams,
+      remaining: (adding) => RemainingCard(
+        day: _day,
+        adding: adding,
+        editedMealId: widget.meal?.id,
+        otherItems: [
+          for (final other in _items)
+            if (other.id != itemId) other,
+        ],
       ),
     );
-    if (!mounted) return;
-    // Closed without saving: show the row of the unfinished food.
-    if (result == null) return setState(() {});
+    if (entry == null) return;
     setState(() {
-      _unfinished.remove(itemId);
-      final idx = _items.indexWhere((i) => i.id == result.id);
+      final idx = _items.indexWhere((i) => i.id == itemId);
       if (idx >= 0) {
-        _items[idx] = result;
+        _items[idx] = entry.item;
       } else {
-        _items.add(result);
+        _items.add(entry.item);
       }
     });
   }
@@ -240,13 +210,7 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
       return;
     }
     if (_items.isEmpty) return;
-    // Saving would drop it, and the meal would be logged without that food.
-    if (_unfinished.isNotEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.finishFoodFirst)));
-      return;
-    }
+    if (!foodsAreFinished()) return;
     await saveOnce(() => _saveMeal(name));
   }
 
@@ -441,33 +405,15 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
                           icon: const Icon(Icons.close, size: 18),
                           onPressed: () => setState(() {
                             _items.removeWhere((i) => i.id == item.id);
-                            _unfinished.remove(item.id);
+                            forgetUnfinishedFood(item.id);
                           }),
                         ),
                         onTap: () => _addOrEditItem(id: item.id),
                       ),
                     ),
-                  for (final id in _unfinished.keys.toList())
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: Icon(Icons.edit_note, color: cs.primary),
-                        title: Text(l10n.unfinishedFood),
-                        subtitle: switch (_unfinished[id]!['name']) {
-                          final String name when name.trim().isNotEmpty => Text(
-                            name.trim(),
-                          ),
-                          _ => null,
-                        },
-                        trailing: IconButton(
-                          icon: const Icon(Icons.close, size: 18),
-                          tooltip: l10n.delete,
-                          onPressed: () =>
-                              setState(() => _unfinished.remove(id)),
-                        ),
-                        onTap: () => _addOrEditItem(id: id),
-                      ),
-                    ),
+                  ...buildUnfinishedFoods(
+                    onTap: (id) => _addOrEditItem(id: id),
+                  ),
                   Row(
                     children: [
                       Expanded(
@@ -533,375 +479,6 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
                 ],
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ──────────────────────────────────────────────────
-// Item editor bottom sheet
-// ──────────────────────────────────────────────────
-
-class _ItemEditorSheet extends StatefulWidget {
-  const _ItemEditorSheet({
-    required this.id,
-    this.item,
-    this.unfinished,
-    this.isPicked = false,
-    this.pickedInGrams,
-    required this.onChanged,
-    required this.remaining,
-  });
-
-  final String id;
-  final MealItem? item;
-
-  /// Contents to go on from, as last passed to [onChanged].
-  final Map<String, dynamic>? unfinished;
-
-  /// [item] is not in the group yet, so closing the form would lose it even
-  /// before anything is typed.
-  final bool isPicked;
-
-  /// The unit a picked food starts in; null leaves that to the food.
-  final bool? pickedInGrams;
-
-  /// Told about every change, so that nothing is lost however the form closes.
-  /// Null when nothing is left to save.
-  final ValueChanged<Map<String, dynamic>?> onChanged;
-
-  /// Builds the card with what is left once this food is added.
-  final Widget Function(Nutrients adding) remaining;
-
-  @override
-  State<_ItemEditorSheet> createState() => _ItemEditorSheetState();
-}
-
-class _ItemEditorSheetState extends State<_ItemEditorSheet> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameCtrl;
-  late final DecimalController _caloriesCtrl;
-  late final DecimalController _proteinCtrl;
-  late final DecimalController _carbsCtrl;
-  late final DecimalController _fatCtrl;
-  late final QuantityController _quantityCtrl;
-  bool _isSearchingBarcode = false;
-  String? _scanInfo;
-  bool _scanFailed = false;
-
-  /// Not editable here, only carried along with the food.
-  late Map<String, double> _extraNutrients;
-
-  /// The encoded contents that are not worth keeping.
-  String? _pristine;
-  bool _submitted = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final i = widget.item;
-    _nameCtrl = TextEditingController(text: i?.name ?? '');
-    _caloriesCtrl = DecimalController(i?.calories);
-    _proteinCtrl = DecimalController(i?.protein);
-    _carbsCtrl = DecimalController(i?.carbs);
-    _fatCtrl = DecimalController(i?.fat);
-    _quantityCtrl = QuantityController(
-      quantity: i?.quantity ?? 1,
-      servingGrams: i?.servingGrams,
-      grams: widget.isPicked
-          ? widget.pickedInGrams ??
-                QuantityController.startsInGrams(i?.servingGrams)
-          : null,
-    );
-    _extraNutrients = i?.extraNutrients ?? const {};
-
-    final pristine = _capture();
-    if (!widget.isPicked) _pristine = jsonEncode(pristine);
-    if (widget.unfinished case final contents?) {
-      try {
-        _apply(contents);
-      } catch (_) {
-        _apply(pristine);
-      }
-    }
-    for (final ctrl in [
-      _nameCtrl,
-      _caloriesCtrl,
-      _proteinCtrl,
-      _carbsCtrl,
-      _fatCtrl,
-      _quantityCtrl,
-      _quantityCtrl.serving,
-    ]) {
-      ctrl.addListener(_report);
-    }
-    if (widget.isPicked) _report();
-  }
-
-  Map<String, dynamic> _capture() => {
-    'name': _nameCtrl.text,
-    'calories': _caloriesCtrl.toJson(),
-    'protein': _proteinCtrl.toJson(),
-    'carbs': _carbsCtrl.toJson(),
-    'fat': _fatCtrl.toJson(),
-    'quantity': _quantityCtrl.toJson(),
-    'extraNutrients': _extraNutrients,
-    'scanInfo': _scanInfo,
-    'scanFailed': _scanFailed,
-  };
-
-  void _apply(Map<String, dynamic> contents) {
-    _nameCtrl.text = contents['name'] as String;
-    _caloriesCtrl.restore(contents['calories']);
-    _proteinCtrl.restore(contents['protein']);
-    _carbsCtrl.restore(contents['carbs']);
-    _fatCtrl.restore(contents['fat']);
-    _quantityCtrl.restore(contents['quantity']);
-    _extraNutrients = nutrientsFromJson(contents['extraNutrients']);
-    _scanInfo = contents['scanInfo'] as String?;
-    _scanFailed = contents['scanFailed'] as bool;
-  }
-
-  void _report() {
-    if (_submitted) return;
-    final contents = _capture();
-    widget.onChanged(jsonEncode(contents) == _pristine ? null : contents);
-  }
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _caloriesCtrl.dispose();
-    _proteinCtrl.dispose();
-    _carbsCtrl.dispose();
-    _fatCtrl.dispose();
-    _quantityCtrl.dispose();
-    super.dispose();
-  }
-
-  void _fillFields({
-    required String name,
-    required double calories,
-    required double protein,
-    required double carbs,
-    required double fat,
-    required double? servingGrams,
-    required String info,
-    Map<String, double> extraNutrients = const {},
-  }) {
-    setState(() {
-      _nameCtrl.text = name;
-      _caloriesCtrl.number = calories;
-      _proteinCtrl.number = protein;
-      _carbsCtrl.number = carbs;
-      _fatCtrl.number = fat;
-      _quantityCtrl.setFood(servingGrams: servingGrams);
-      _extraNutrients = extraNutrients;
-      _scanInfo = info;
-      _scanFailed = false;
-    });
-    _report();
-  }
-
-  Future<void> _scanBarcode() async {
-    final code = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const BarcodeScanPage()),
-    );
-    if (code == null || !mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-
-    final saved = context.read<FoodLibraryProvider>().savedFoodByBarcode(code);
-    if (saved != null) {
-      _fillFields(
-        name: saved.name,
-        calories: saved.calories,
-        protein: saved.protein,
-        carbs: saved.carbs,
-        fat: saved.fat,
-        extraNutrients: saved.extraNutrients,
-        servingGrams: saved.servingGrams,
-        info: l10n.scanRefFromFavorites(formatQuantity(1)),
-      );
-      return;
-    }
-
-    setState(() {
-      _isSearchingBarcode = true;
-      _scanInfo = null;
-    });
-    final result = await OpenFoodFactsService().lookupBarcode(code);
-    if (!mounted) return;
-    setState(() => _isSearchingBarcode = false);
-
-    switch (result) {
-      case BarcodeFound(:final product):
-        _fillFields(
-          name: product.name,
-          calories: product.calories,
-          protein: product.protein,
-          carbs: product.carbs,
-          fat: product.fat,
-          servingGrams: product.servingGrams,
-          info: product.referenceInfo(l10n),
-        );
-      case BarcodeNotFound():
-        _showScanError(l10n.productNotFound);
-      case BarcodeServiceError():
-        _showScanError(l10n.barcodeServiceError);
-      case BarcodeNetworkError():
-        _showScanError(l10n.networkError);
-    }
-  }
-
-  // Shown inside the sheet: a snack bar would stay hidden behind it.
-  void _showScanError(String message) => setState(() {
-    _scanInfo = message;
-    _scanFailed = true;
-  });
-
-  /// What the food is saved with: an empty field means 1.
-  double? get _quantity =>
-      _quantityCtrl.text.trim().isEmpty ? 1 : _quantityCtrl.number;
-
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-    _submitted = true;
-    Navigator.pop(
-      context,
-      MealItem(
-        id: widget.id,
-        name: _nameCtrl.text.trim(),
-        calories: _caloriesCtrl.number!,
-        protein: _proteinCtrl.number ?? 0,
-        carbs: _carbsCtrl.number ?? 0,
-        fat: _fatCtrl.number ?? 0,
-        quantity: _quantity!,
-        extraNutrients: _extraNutrients,
-        servingGrams: _quantityCtrl.servingGrams,
-      ),
-    );
-  }
-
-  Widget _buildRemaining() => ListenableBuilder(
-    listenable: Listenable.merge([
-      _caloriesCtrl,
-      _proteinCtrl,
-      _carbsCtrl,
-      _fatCtrl,
-      _quantityCtrl,
-    ]),
-    builder: (_, _) {
-      final servings = max(0.0, _quantity ?? 0.0);
-      return widget.remaining((
-        calories: _caloriesCtrl.numberOrZero * servings,
-        protein: _proteinCtrl.numberOrZero * servings,
-        carbs: _carbsCtrl.numberOrZero * servings,
-        fat: _fatCtrl.numberOrZero * servings,
-      ));
-    },
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Below the rounded corners of the sheet.
-          const SizedBox(height: 16),
-          _buildRemaining(),
-          Flexible(child: _buildForm()),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildForm() {
-    final l10n = AppLocalizations.of(context)!;
-    // Scrolls when the keyboard leaves too little room for the form.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.addItem,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                if (_isSearchingBarcode)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                else
-                  OutlinedButton.icon(
-                    onPressed: _scanBarcode,
-                    icon: const Icon(Icons.qr_code_scanner, size: 16),
-                    label: Text(l10n.barcodeScan),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: Size.zero,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            if (_scanInfo != null) ...[
-              const SizedBox(height: 12),
-              ScanInfoBanner(message: _scanInfo!, isError: _scanFailed),
-            ],
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _nameCtrl,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: l10n.mealName,
-                border: const OutlineInputBorder(),
-              ),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? l10n.mealNameRequired : null,
-            ),
-            const SizedBox(height: 12),
-            // A row of its own: the label is too long for half the width.
-            ServingGramsField.perServing(
-              controller: _quantityCtrl.serving,
-              values: [_caloriesCtrl, _proteinCtrl, _carbsCtrl, _fatCtrl],
-            ),
-            const SizedBox(height: 12),
-            DecimalField(
-              controller: _caloriesCtrl,
-              label: l10n.caloriesKcal,
-              emptyError: l10n.fieldRequired(l10n.caloriesKcal),
-            ),
-            const SizedBox(height: 12),
-            QuantityField(controller: _quantityCtrl),
-            const SizedBox(height: 12),
-            FieldRow(
-              children: [
-                DecimalField(controller: _proteinCtrl, label: l10n.proteinG),
-                DecimalField(controller: _carbsCtrl, label: l10n.carbsG),
-                DecimalField(controller: _fatCtrl, label: l10n.fatG),
-              ],
-            ),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: _submit, child: Text(l10n.save)),
           ],
         ),
       ),

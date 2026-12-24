@@ -174,8 +174,6 @@ CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dö
 - **B-38** `foods_screen.dart` ad penceresinin metin denetleyicisi, pencere kapanma animasyonu bitmeden siliniyordu. Yalnızca debug sürümde görünür. P13 testlerinde bulundu.
 
 Şüpheli, doğrulanmadı ya da bilinçli olabilir:
-- `recipe_edit_screen.dart` `_addOrEditManual`: `await` sonrası `mounted` denetimi yok. Pencere açıkken alttaki ekranın kapandığı bir yol bulunamadı.
-- Tarif malzemesi penceresinin içeriği taslağa girmiyor; pencere açıkken uygulama kapanırsa yazılanlar kaybolur.
 - En uzun seri, yanlış girilip silinen öğünden sonra düşmez.
 - Yüzdeler her dilde Türkçe biçimde (`%85`).
 

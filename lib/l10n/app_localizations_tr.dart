@@ -1193,4 +1193,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get replace => 'Değiştir';
+
+  @override
+  String get recipeServings => 'Kaç porsiyon çıkıyor?';
+
+  @override
+  String get recipeServingsHint =>
+      'İsteğe bağlı. Yazarsanız öğüne eklerken miktarı porsiyonla girersiniz.';
+
+  @override
+  String get eatenAmount => 'Ne kadar yedin?';
+
+  @override
+  String eatenInServings(String n) {
+    return 'Porsiyon olarak. Tarifin tamamı $n porsiyon.';
+  }
+
+  @override
+  String get eatenOfRecipe => '1 tarifin tamamı, 0,5 yarısıdır.';
+
+  @override
+  String get wholeRecipe => 'Tamamı';
 }

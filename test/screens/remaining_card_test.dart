@@ -188,7 +188,10 @@ void main() {
   testWidgets('a recipe counts the chosen quantities', (t) async {
     await app.open(t, Scaffold(body: UseRecipeSheet(recipe: _recipe)));
     expect(after(t), '1400 kcal');
-    await t.enterText(find.byType(TextField), '0,5');
+    await t.enterText(
+      find.widgetWithText(TextField, en.quantityLabel),
+      '0,5',
+    );
     await t.pump();
     expect(_line(t, 'after'), [
       en.remainingAfter,

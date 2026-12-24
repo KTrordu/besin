@@ -108,6 +108,7 @@ void main() {
     await app.open(t, const RecipeEditScreen());
     await t.enterText(find.byType(TextField).first, 'Granola');
     await pickOats(t);
+    await tapText(t, en.save);
     // Editing the ingredient must not drop them either.
     await tapText(t, 'Oats');
     await t.enterText(field(en.quantityLabel), '0,5');

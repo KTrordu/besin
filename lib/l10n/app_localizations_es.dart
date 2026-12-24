@@ -1203,4 +1203,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get replace => 'Reemplazar';
+
+  @override
+  String get recipeServings => '¿Cuántas porciones salen?';
+
+  @override
+  String get recipeServingsHint =>
+      'Opcional. Así podrá indicar cuántas porciones comió.';
+
+  @override
+  String get eatenAmount => '¿Cuánto comió?';
+
+  @override
+  String eatenInServings(String n) {
+    return 'En porciones. La receta completa rinde $n.';
+  }
+
+  @override
+  String get eatenOfRecipe => '1 es la receta completa, 0,5 es la mitad.';
+
+  @override
+  String get wholeRecipe => 'Todo';
 }

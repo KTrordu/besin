@@ -422,5 +422,11 @@
   "weekSummaryNote": "Durchschnitte ohne heute, Cheat Days und Tage ohne Eintrag. Tage mit erreichtem Ziel folgen deiner Serienregel, Cheat Days zählen also mit.",
   "replaceFoodTitle": "Gespeichertes Lebensmittel ersetzen?",
   "replaceFoodBody": "„{name}“ ist bereits mit anderen Werten gespeichert. Beim Speichern werden sie ersetzt.",
-  "replace": "Ersetzen"
+  "replace": "Ersetzen",
+  "recipeServings": "Wie viele Portionen ergibt es?",
+  "recipeServingsHint": "Optional. Danach können Sie die gegessene Menge in Portionen eingeben.",
+  "eatenAmount": "Wie viel haben Sie gegessen?",
+  "eatenInServings": "In Portionen. Das ganze Rezept ergibt {n}.",
+  "eatenOfRecipe": "1 ist das ganze Rezept, 0,5 die Hälfte.",
+  "wholeRecipe": "Alles"
 }

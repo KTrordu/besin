@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-24 (P13 sonrası).
+Son güncelleme: 2026-12-24 (P14 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -50,13 +50,15 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 |---|---|
 | Ana ekran: kalori ve makro kartı, seri, su, cheat day, öğün listesi | `screens/dashboard_screen.dart` |
 | Tek besin ekleme / düzenleme formu | `screens/add_edit_meal_screen.dart` |
-| Çok besinli öğün ekleme, öğün içi besin formu | `screens/add_meal_group_screen.dart` (`_ItemEditorSheet`) |
+| Çok besinli öğün ekleme | `screens/add_meal_group_screen.dart` |
+| Gruptaki besinin ve tarif malzemesinin formu (barkod dahil), yarım kalan besin satırları | `widgets/food_form_sheet.dart` (`FoodFormSheet`, `UnfinishedFoods`) |
 | Eklerken "şu an kalan" / "ekleyince kalan" şeridi | `widgets/remaining_card.dart` |
 | Yarım kalan formların saklanması | `widgets/draft_form.dart` (`DraftForm`), `providers/draft_provider.dart`, `models/form_draft.dart` |
 | Ana ekrandaki "Yarım kalan" kartı | `screens/dashboard_screen.dart` (`_UnfinishedMealsCard`) |
 | Besinlerim sekmesi, kategoriler, sıralama | `screens/foods_screen.dart` |
 | Kayıtlı besini düzenleme | `screens/saved_food_edit_screen.dart` |
 | Besin seçme penceresi: arama, son / sık yenenler, kategoriler (3 ekran kullanır) | `widgets/saved_food_picker_sheet.dart` (`showFoodPicker`) |
+| Son / sık yenenler listelerinin daraltılması | `FoodLibraryProvider.toggleCollapsed` (`FoodList`) |
 | Son ve sık yenenlerin hesabı, arama sırası, gelen miktar | `utils/food_history.dart` (`FoodHistory`, `FoodPick`) |
 | Saate göre öğün türü | `models/meal.dart` (`mealTypeAt`) |
 | Öğün kopyalama, "Dünkü öğünlerden", geri alma | `screens/dashboard_screen.dart` (`_copyMeal`), `NutritionProvider.copyMeal`, `Meal.duplicate` |
@@ -91,7 +93,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Sayı alanlarını okuma ve doldurma (virgül, yuvarlama) | `utils/number_input.dart` (`parseDecimal`, `formatQuantity`, `formatNutrient`, `formatMacro`, `DecimalController`) |
 | Porsiyon / gram miktar alanı ve birim seçimi | `widgets/quantity_field.dart`, `utils/number_input.dart` (`QuantityController`, `amountLabel`) |
 | "Bu değerler kaç g için?" alanı ve "değerler değişmedi" uyarısı | `widgets/quantity_field.dart` (`ServingGramsField.perServing`) |
-| Düzenlerken toplamların miktarla oranlanması | `utils/totals_scaler.dart` (`TotalsScaler`) |
+| Düzenlerken toplamların, tariften eklerken malzemelerin miktarla oranlanması | `utils/totals_scaler.dart` (`TotalsScaler`) |
 | Gece yarısı / öne gelince gün denetimi | `widgets/day_change_watcher.dart` |
 | Tarih seçici (ana ekran + antrenman) | `widgets/date_selector.dart` |
 | Tema | `main.dart` (ana renk), `theme/app_colors.dart` (sabit renkler) |
@@ -126,6 +128,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 - **`Meal.items` doluysa** kayıt bir öğün grubudur. Yalnızca `Meal.fromItems` ile oluşturulur, toplamlar orada hesaplanır.
 - **Öğün formu** düzenlerken toplamı, eklerken 1 porsiyonu gösterir. Düzenlerken miktar değişince toplamlar en son elle girilen değerden oranlanır. Zaten favori olan öğünü düzenlemek kütüphaneye yazmaz; favori düzenlerken yeni açılırsa değerler miktara bölünüp yazılır. `Meal.extraNutrients` de toplamdır.
 - **Ekranda alanı olmayan değerler** (takibi kapalı makro, listeden çıkarılmış besin öğesi) kaydederken korunur.
+- **`Recipe.servings`**: tarifin tamamı kaç porsiyon, isteğe bağlı. Malzemelerin `quantity` değeri her zaman tarifin **tamamı** içindir, porsiyona bölünmez. Eklerken "Ne kadar yedin?" alanı `TotalsScaler` ile oranlar.
 - **Tarif malzemeleri kopyadır**: kayıtlı besin silinse ya da değişse tarif etkilenmez.
 - **`WorkoutType` ve `MealType` diske sıra numarasıyla yazılır.** Yeni değer yalnızca sona eklenir. Araya ekleme ya da sıra değişikliği eski kayıtları bozar.
 - **Kategorisi `null` olan besin** "Genel" grubundadır. Bu grup sanaldır, silinemez.
@@ -152,6 +155,7 @@ Toplam / 1 porsiyon farkı bu projedeki en kolay hata kaynağıdır (B-06 ve B-0
 | `water_goal_ml`, `water_glass_ml` | Su hedefi ve bardak boyu (yoksa 2000 / 250). Geçmiş günler dahil bütün günler için tek değer |
 | `favorite_meals` | Eski biçim, yalnızca geçiş için okunur |
 | `form_drafts` | Form taslakları (JSON liste). `_sections` içinde değildir, yedeğe girmez, bozuk olan atlanır |
+| `collapsed_food_lists` | Besin seçme penceresinde daraltılmış listelerin adları (`FoodList`). Yedeğe girmez |
 | `auto_backup` | Otomatik yedeğin klasörü ve son sonucu (tek JSON). `_sections` içinde değildir: yedeğe girmez, yükleme ve geri alma ona dokunmaz |
 | `corrupt_records` | Okunamayan kayıtların ham hali (metin listesi, yalnızca eklenir) |
 
@@ -180,6 +184,7 @@ Yeni JSON anahtarı eklerken: `StorageService` içinde bir `_Section` tanımla v
 - Yeni bir formu taslaklı yapmak için `DraftForm` mixin'i kullanılır: `captureDraft` / `applyDraft` yazılır, `initState` sonunda `startDraft`, kayıt diske yazıldıktan sonra `finishDraft` çağrılır. Sayfa `draftScope` ile sarılır, üstüne `buildDraftBanner` konur.
 - Forma yeni bir alan eklenirse `captureDraft` ve `applyDraft` de güncellenmeli. Eski taslakta olmayan zorunlu alan o taslağı geçersiz kılar.
 - Öğün formlarında `_typeFollowsTime` taslağa yazılmaz: taslaktan gelen tür seçilmiş sayılır. "Temizle" sonrası `draftEmptied` onu başa alır.
+- Tariften eklemenin taslağında `eatenApplied`, malzeme miktarlarının hangi "ne kadar yedin" değerine ait olduğudur. Eski taslakta yoktur: miktarlar tarifin tamamı sayılır.
 - Kimlik `draftKey`: tür + gün + kayıt ya da tarif id'si. `newId` yeni kaydın id'sidir; uygulama ya da form açılırken bu id kayıtlarda varsa taslak silinir.
 - `addMeal` aynı id'li öğünü değiştirir, ikinci kez eklemez. Öğün, besin ve tarif kaydı diske yazılamazsa hata fırlatır ve bellekteki değişikliği geri alır.
 - Öğünü artık olmayan bir düzenleme taslağı yeni öğün olarak kaydedilir. Değerleri toplamdır, miktarla çarpılmaz (`_showsTotals`).

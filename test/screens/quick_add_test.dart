@@ -212,6 +212,8 @@ void main() {
     await tapText(t, en.pickFromFoods);
     expect(find.text('100 g · 250 kcal'), findsOneWidget);
     await tapText(t, 'Oats');
+    expect(fieldText(t, en.amountG), '100');
+    await tapText(t, en.save);
     await tapText(t, en.add);
     final ingredient = app.library.recipes.single.ingredients.single;
     expect(ingredient.quantity, 1);

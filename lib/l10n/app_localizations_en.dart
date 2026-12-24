@@ -1193,4 +1193,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replace => 'Replace';
+
+  @override
+  String get recipeServings => 'How many servings does it make?';
+
+  @override
+  String get recipeServingsHint =>
+      'Optional. You can then enter how many servings you ate.';
+
+  @override
+  String get eatenAmount => 'How much did you eat?';
+
+  @override
+  String eatenInServings(String n) {
+    return 'In servings. The whole recipe makes $n.';
+  }
+
+  @override
+  String get eatenOfRecipe => '1 is the whole recipe, 0.5 is half of it.';
+
+  @override
+  String get wholeRecipe => 'All of it';
 }

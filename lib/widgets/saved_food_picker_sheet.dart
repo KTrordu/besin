@@ -8,6 +8,7 @@ import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/food_history.dart';
 import '../utils/number_input.dart';
+import 'save_warning.dart';
 
 /// Whether [showFoodPicker] has anything to offer. Call it while building.
 bool canPickFood(BuildContext context) =>
@@ -113,23 +114,38 @@ class _SavedFoodPickerSheetState extends State<SavedFoodPickerSheet> {
     );
   }
 
+  Future<void> _toggle(FoodList list) async {
+    try {
+      await context.read<FoodLibraryProvider>().toggleCollapsed(list);
+    } catch (_) {
+      if (!mounted) return;
+      await showSaveError(
+        context,
+        AppLocalizations.of(context)!.changeNotSaved,
+      );
+    }
+  }
+
   Widget _buildOverview() {
     final l10n = AppLocalizations.of(context)!;
     final lib = context.watch<FoodLibraryProvider>();
     final history = _history();
-    final recent = history.recent;
-    final frequent = history.frequent;
     final generalCount = lib.foodsInCategory(null).length;
     return ListView(
       children: [
-        if (recent.isNotEmpty) ...[
-          _Header(l10n.recentFoods),
-          for (final pick in recent) _FoodTile(pick),
-        ],
-        if (frequent.isNotEmpty) ...[
-          _Header(l10n.frequentFoods),
-          for (final pick in frequent) _FoodTile(pick),
-        ],
+        for (final (list, title, picks) in [
+          (FoodList.recent, l10n.recentFoods, history.recent),
+          (FoodList.frequent, l10n.frequentFoods, history.frequent),
+        ])
+          if (picks.isNotEmpty) ...[
+            _Header(
+              title,
+              isCollapsed: lib.isCollapsed(list),
+              onTap: () => _toggle(list),
+            ),
+            if (!lib.isCollapsed(list))
+              for (final pick in picks) _FoodTile(pick),
+          ],
         _Header(l10n.pickFromFoods),
         if (generalCount > 0)
           ListTile(
@@ -195,20 +211,50 @@ class _SavedFoodPickerSheetState extends State<SavedFoodPickerSheet> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header(this.text);
+  const _Header(this.text, {this.isCollapsed = false, this.onTap});
 
   final String text;
+  final bool isCollapsed;
+
+  /// Folds the list below. Without it the list is always open.
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-    child: Text(
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    final title = Text(
       text,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color),
+    );
+    if (onTap == null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: title,
+      );
+    }
+    return Semantics(
+      button: true,
+      expanded: !isCollapsed,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(child: title),
+                Icon(
+                  isCollapsed ? Icons.expand_more : Icons.expand_less,
+                  color: color,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Message extends StatelessWidget {

@@ -422,5 +422,11 @@
   "weekSummaryNote": "Ortalamalara bugün, cheat day ve kayıtsız günler katılmaz. Hedefe ulaşılan günler seri kuralına göre sayılır, cheat day de dahildir.",
   "replaceFoodTitle": "Kayıtlı besin değiştirilsin mi?",
   "replaceFoodBody": "“{name}” besinlerinizde farklı değerlerle kayıtlı. Kaydederseniz eski değerlerin yerine yenileri geçer.",
-  "replace": "Değiştir"
+  "replace": "Değiştir",
+  "recipeServings": "Kaç porsiyon çıkıyor?",
+  "recipeServingsHint": "İsteğe bağlı. Yazarsanız öğüne eklerken miktarı porsiyonla girersiniz.",
+  "eatenAmount": "Ne kadar yedin?",
+  "eatenInServings": "Porsiyon olarak. Tarifin tamamı {n} porsiyon.",
+  "eatenOfRecipe": "1 tarifin tamamı, 0,5 yarısıdır.",
+  "wholeRecipe": "Tamamı"
 }

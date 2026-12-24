@@ -134,6 +134,9 @@ void main() {
     await settle(t);
   }
 
+  /// The first ingredient of a recipe being logged.
+  final firstAmount = find.widgetWithText(TextField, en.quantityLabel).first;
+
   List<Meal> mealsOf(DateTime day) => app.nutrition.dailyLogOf(day).meals;
 
   // ── Leaving and coming back ───────────────────
@@ -228,7 +231,7 @@ void main() {
     await tapText(t, en.categoryProteinDefault);
     await back(t);
     await app.open(t, Scaffold(body: UseRecipeSheet(recipe: _recipe)));
-    await t.enterText(find.byType(TextField).first, '2,5');
+    await t.enterText(firstAmount, '2,5');
     await back(t);
     await restart(t);
 
@@ -306,7 +309,7 @@ void main() {
   ) async {
     await app.library.addRecipe(_recipe);
     await app.open(t, Scaffold(body: UseRecipeSheet(recipe: _recipe)));
-    await t.enterText(find.byType(TextField).first, '2');
+    await t.enterText(firstAmount, '2');
     await back(t);
     await app.library.deleteRecipe('r');
     await openDashboard(t);
@@ -494,7 +497,7 @@ void main() {
   ) async {
     final screen = Scaffold(body: UseRecipeSheet(recipe: _recipe));
     await app.open(t, screen);
-    await t.enterText(find.byType(TextField).first, '2');
+    await t.enterText(firstAmount, '2');
     await saveButKeepDraft(t, 'recipeMeal|2026-06-01|r', en.logRecipe);
     await app.open(t, screen);
     expect(find.text(en.draftRestored), findsNothing);
@@ -518,6 +521,7 @@ void main() {
     await tapText(t, en.pickFromFoods);
     await tapText(t, en.categoryGeneral);
     await tapText(t, 'Rice');
+    await tapText(t, en.save);
     await saveButKeepDraft(t, 'recipe||', en.add);
     await app.open(t, const RecipeEditScreen());
     expect(find.text('Pilaf'), findsNothing);

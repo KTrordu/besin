@@ -422,5 +422,11 @@
   "weekSummaryNote": "As médias não incluem hoje, cheat days nem dias sem registro. Os dias com meta atingida seguem a regra da sua sequência: cheat days contam.",
   "replaceFoodTitle": "Substituir o alimento salvo?",
   "replaceFoodBody": "“{name}” já está salvo com outros valores. Ao salvar, eles serão substituídos.",
-  "replace": "Substituir"
+  "replace": "Substituir",
+  "recipeServings": "Quantas porções rende?",
+  "recipeServingsHint": "Opcional. Assim você informa quantas porções comeu.",
+  "eatenAmount": "Quanto você comeu?",
+  "eatenInServings": "Em porções. A receita inteira rende {n}.",
+  "eatenOfRecipe": "1 é a receita inteira, 0,5 é a metade.",
+  "wholeRecipe": "Tudo"
 }

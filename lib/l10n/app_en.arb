@@ -641,5 +641,18 @@
       }
     }
   },
-  "replace": "Replace"
+  "replace": "Replace",
+  "recipeServings": "How many servings does it make?",
+  "recipeServingsHint": "Optional. You can then enter how many servings you ate.",
+  "eatenAmount": "How much did you eat?",
+  "eatenInServings": "In servings. The whole recipe makes {n}.",
+  "@eatenInServings": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "eatenOfRecipe": "1 is the whole recipe, 0.5 is half of it.",
+  "wholeRecipe": "All of it"
 }

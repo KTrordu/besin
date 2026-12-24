@@ -20,6 +20,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P11 | Hızlı ekleme | Özellik | Bitti (2026-12-24) |
 | P12 | Otomatik yedek | Özellik | Bitti (2026-12-24) |
 | P13 | Sessiz kayıt hataları | B-32, B-33, B-37, B-38 | Bitti (2026-12-24) |
+| P14 | Tarif düzeltmeleri | Özellik | Bitti (2026-12-24) |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
 
@@ -285,4 +286,31 @@ docs/PROMPTLAR.md içindeki ortak kurallara uy.
 - B-33: 0 kalorili tarif öğün olarak eklenebilsin. Bütün miktarlar 0 ise yine engellensin.
 - Kütüphaneye aynı adla besin kaydetmenin eski değerleri uyarısız değiştirip değiştirmediğini doğrula. Değiştiriyorsa kaydetmeden önce onay iste. Vazgeçilirse form ve taslak dursun, öğün de yarım kaydedilmesin.
 - Her madde için önce başarısız olan testi yaz.
+```
+
+## P14: Tarif düzeltmeleri
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy.
+
+Tarif oluştururken
+- "Malzeme ekle" formuna barkod okuma ekle. Öğün grubundaki besin formuyla aynı davransın: önce kayıtlı besinlere bak, sonra Open Food Facts'e. 100 g bilgisi ve hatalar formun içinde görünsün.
+- Besinlerimden seçince malzeme hemen eklenmesin. Malzeme formu besinle dolu açılsın, miktar porsiyon ya da gram olarak sorulsun. Vazgeçilirse eklenmesin.
+- Özel besin öğeleri ve foodId besinle birlikte taşınsın. Formda barkodla başka besine geçilirse eskisinin bu bilgileri kalmasın.
+- Malzeme formu yarım kalırsa öğün grubundaki gibi taslakta saklansın. Eski tarif taslakları açılmaya devam etsin.
+- Öğün grubundaki besin formu ile ortak kullanılabilecek kısımları tekrar yazma.
+
+Tarifi öğün olarak eklerken
+- Tarife isteğe bağlı "Kaç porsiyon çıkıyor?" alanı ekle. Eski tariflerde boş kalsın.
+- Eklerken üstte "Ne kadar yedin?" alanı olsun. Porsiyon sayısı biliniyorsa porsiyonla girilsin ve 1 porsiyonla başlasın. Bilinmiyorsa tarifin katıyla girilsin ve 1 (tamamı) ile başlasın. 1/4, 1/2 ve Tamamı kısayolları olsun.
+- Bu alan bütün malzemeleri aynı oranda değiştirsin. Her malzeme ayrıca porsiyon ya da gramla değiştirilebilsin. Elle değiştirilen malzeme, sonraki oran değişikliğinde yeni değerinden oranlansın.
+- Alan silinip yeniden yazılınca ya da 0 yazılınca malzeme miktarları kaybolmasın. Miktar 0 ise ekleme kapalı olsun. Oranlama yuvarlama hatası biriktirmesin.
+- Kalan haklar şeridi ve taslak yeni miktarı kullansın. Eski taslaklar aynı miktarlarla açılsın. Öğün eklemek tarifin kendisini değiştirmesin.
+
+Besin seçme penceresi
+- "Son yenenler" ve "Sık yenenler" başlığa dokununca daralıp açılsın. Son durum hatırlansın ve pencereyi kullanan bütün ekranlarda geçerli olsun. Arama bundan etkilenmesin.
+
+Test
+- Barkod, vazgeçme, eski tarif, eski taslak ve eski yedek için test yaz.
+- 4 porsiyonluk 1200 kcal'lik tarifte 1 porsiyonun 300 kcal eklediğini, bir malzeme elle değiştirildikten sonra oranlamanın doğru kaldığını test et.
 ```
