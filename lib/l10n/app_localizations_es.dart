@@ -1155,4 +1155,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String mealMoved(String name, String date) {
     return '“$name” movido: $date';
   }
+
+  @override
+  String get weightMeasurement => 'Medición';
+
+  @override
+  String get weightAverage7 => 'Media de 7 días';
 }

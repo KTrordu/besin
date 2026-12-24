@@ -2157,6 +2157,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{name}” moved to {date}'**
   String mealMoved(String name, String date);
+
+  /// No description provided for @weightMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement'**
+  String get weightMeasurement;
+
+  /// No description provided for @weightAverage7.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day average'**
+  String get weightAverage7;
 }
 
 class _AppLocalizationsDelegate

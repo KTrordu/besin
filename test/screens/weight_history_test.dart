@@ -152,7 +152,7 @@ void main() {
     await app.nutrition.saveWeight(70, day: DateTime(2026, 6, 9));
     await app.pump(t, const StatsScreen());
     final chart = t.widget<LineChart>(find.byType(LineChart));
-    expect(chart.data.lineBarsData.single.spots, const [
+    expect(chart.data.lineBarsData.first.spots, const [
       FlSpot(0, 72),
       FlSpot(1, 71),
       FlSpot(100, 70),

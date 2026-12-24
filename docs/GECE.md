@@ -41,3 +41,10 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 - **Karar:** öğünün düzenleme formu açılınca "Geri al" bildirimi kapanıyor (kopyalamada da). Yoksa form açıkken öğün altından çekilebilirdi.
 - **Bilinen sınır:** taslak ayrı anahtarda. Uygulama tam iki yazma arasında kapanırsa öğün doğru yerdedir, taslak eski günde "Yarım kalan" olarak görünür.
 - Test: analyze temiz, 428 test geçti. Commit: `feat: öğünü başka güne taşı`.
+
+## G5: Kilo eğilimi - bitti
+
+- Kilo grafiğinde ölçümler (noktalar, ince çizgi) ve 7 günlük ortalama (kalın çizgi) var; üstte açıklama, dokununca iki değer de görünüyor.
+- Ortalama, ölçüm yapılan her gün için o gün dahil son 7 takvim gününün ölçümlerinden hesaplanıyor. 7 günden uzun aradan sonra yeni ölçümle baştan başlıyor.
+- **Karar:** ortalama yalnızca ölçüm günlerinde hesaplanıyor, aradaki günler düz çizgi.
+- Test: analyze temiz, 434 test geçti. Commit: `feat: kiloda 7 günlük ortalama`.

@@ -407,5 +407,7 @@
   "valueBetween": "De {min} à {max}",
   "move": "Déplacer",
   "moveToWhichDay": "Déplacer vers quel jour ?",
-  "mealMoved": "« {name} » déplacé : {date}"
+  "mealMoved": "« {name} » déplacé : {date}",
+  "weightMeasurement": "Mesure",
+  "weightAverage7": "Moyenne sur 7 jours"
 }

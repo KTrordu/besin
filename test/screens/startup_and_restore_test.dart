@@ -105,7 +105,26 @@ void main() {
     });
     tearDown(() => documents.deleteSync(recursive: true));
 
-    Future<void> restore(WidgetTester t, Map<String, dynamic> backup) async {
+    /// Real file I/O takes as long as the computer needs: waits for [done],
+    /// at most 10 seconds, and a little longer for what comes after it.
+    Future<void> waitFor(WidgetTester t, bool Function() done) async {
+      final watch = Stopwatch()..start();
+      for (var after = 0; after < 5;) {
+        await t.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (done() || watch.elapsed > const Duration(seconds: 10)) after++;
+      }
+    }
+
+    bool shows(Finder finder, [int count = 1]) =>
+        finder.evaluate().length == count;
+
+    Future<void> restore(
+      WidgetTester t,
+      Map<String, dynamic> backup,
+      String message,
+    ) async {
+      bool done() => shows(find.text(message));
       FilePicker.platform = _FakePicker(jsonEncode(backup));
       await app.pump(t, const SettingsScreen());
       await t.ensureVisible(find.text(en.restoreJson));
@@ -114,10 +133,7 @@ void main() {
       // The safety copy is real file I/O, which needs real time.
       await t.runAsync(() async {
         await t.tap(find.text(en.confirm));
-        for (var i = 0; i < 20; i++) {
-          await t.pump();
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-        }
+        await waitFor(t, done);
       });
       await t.pump(const Duration(seconds: 1));
     }
@@ -136,27 +152,28 @@ void main() {
             createdAt: DateTime(2026),
           ).toJson(),
         ],
-      });
+      }, en.restoreSuccess);
       expect(find.text(en.restoreSuccess), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(app.library.savedFoods.single.name, 'Oats');
     });
 
     testWidgets('explains that a backup is too new', (t) async {
-      await restore(t, {'version': 99});
+      await restore(t, {'version': 99}, en.restoreTooNew);
       expect(find.text(en.restoreTooNew), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.byType(SettingsScreen), findsOneWidget);
     });
 
     /// Runs [action], which needs real file I/O, and lets it finish.
-    Future<void> withFiles(WidgetTester t, Future<void> Function() action) async {
+    Future<void> withFiles(
+      WidgetTester t,
+      Future<void> Function() action,
+      bool Function() done,
+    ) async {
       await t.runAsync(() async {
         await action();
-        for (var i = 0; i < 20; i++) {
-          await t.pump();
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-        }
+        await waitFor(t, done);
       });
       await t.pump(const Duration(seconds: 1));
     }
@@ -183,7 +200,11 @@ void main() {
     testWidgets('lists the safety copies and restores one of them', (t) async {
       putCopy('20260102_080500', 'Old');
       putCopy('20260103_091500', 'Older');
-      await withFiles(t, () => app.pump(t, const SettingsScreen()));
+      await withFiles(
+        t,
+        () => app.pump(t, const SettingsScreen()),
+        () => shows(find.byTooltip(en.restoreCopy), 2),
+      );
       expect(find.text('January 3, 2026 09:15'), findsOneWidget);
       final tile = find.widgetWithText(ListTile, 'January 2, 2026 08:05');
       expect(tile, findsOneWidget);
@@ -200,7 +221,11 @@ void main() {
         find.descendant(of: tile, matching: find.byTooltip(en.restoreCopy)),
       );
       await t.pumpAndSettle();
-      await withFiles(t, () => t.tap(find.text(en.confirm)));
+      await withFiles(
+        t,
+        () => t.tap(find.text(en.confirm)),
+        () => shows(find.byTooltip(en.restoreCopy), 3),
+      );
       expect(find.text(en.restoreSuccess), findsOneWidget);
       expect(app.library.savedFoods.single.name, 'Old');
       // The copy made just now joined the list.
@@ -223,13 +248,25 @@ void main() {
           null,
         ),
       );
-      await withFiles(t, () => app.pump(t, const SettingsScreen()));
-      await withFiles(t, () => t.tap(find.byTooltip(en.shareCopy)));
+      await withFiles(
+        t,
+        () => app.pump(t, const SettingsScreen()),
+        () => shows(find.byTooltip(en.shareCopy)),
+      );
+      await withFiles(
+        t,
+        () => t.tap(find.byTooltip(en.shareCopy)),
+        () => shared.isNotEmpty,
+      );
       expect(File(shared.single as String).absolute.uri, file.absolute.uri);
     });
 
     testWidgets('says so when there are no safety copies', (t) async {
-      await withFiles(t, () => app.pump(t, const SettingsScreen()));
+      await withFiles(
+        t,
+        () => app.pump(t, const SettingsScreen()),
+        () => shows(find.text(en.noSafetyCopies)),
+      );
       expect(find.text(en.noSafetyCopies), findsOneWidget);
     });
   });

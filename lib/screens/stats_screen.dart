@@ -10,7 +10,9 @@ import '../models/daily_log.dart';
 import '../models/weight_log.dart';
 import '../providers/nutrition_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/days.dart';
 import '../utils/number_input.dart';
+import '../utils/weight_trend.dart';
 
 // ── Selector shouldRebuild helpers ────────────────
 // Each returns true only when its relevant fields changed, so widgets that
@@ -609,13 +611,6 @@ class _Legend extends StatelessWidget {
 // Weight Line Chart
 // ──────────────────────────────────────────────────
 
-/// Calendar days from [a] to [b], unaffected by daylight saving time.
-int _daysBetween(DateTime a, DateTime b) => DateTime.utc(
-  b.year,
-  b.month,
-  b.day,
-).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
-
 class _WeightLineChart extends StatelessWidget {
   const _WeightLineChart({required this.logs});
 
@@ -623,6 +618,7 @@ class _WeightLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final scaler = MediaQuery.textScalerOf(context);
 
@@ -635,9 +631,15 @@ class _WeightLineChart extends StatelessWidget {
       final w = log.weightKg;
       if (w < minY) minY = w;
       if (w > maxY) maxY = w;
-      return FlSpot(_daysBetween(first, log.date).toDouble(), w);
+      return FlSpot(daysBetween(first, log.date).toDouble(), w);
     }).toList();
-    final span = _daysBetween(first, logs.last.date);
+    // One average for every measurement, so both lines share their indices.
+    final trend = [
+      for (final (i, average) in weightTrend(logs).indexed)
+        FlSpot(spots[i].x, average),
+    ];
+    final trendColor = cs.tertiary;
+    final span = daysBetween(first, logs.last.date);
     final labelEvery = (span / 4).ceil().clamp(1, span + 1);
     final labelFormat = DateFormat(
       first.year == logs.last.date.year ? 'dd/MM' : 'dd/MM/yy',
@@ -647,7 +649,7 @@ class _WeightLineChart extends StatelessWidget {
     final chartMinY = (minY - padding).floorToDouble();
     final chartMaxY = (maxY + padding).ceilToDouble();
 
-    return Card(
+    final chart = Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
         child: SizedBox(
@@ -660,8 +662,8 @@ class _WeightLineChart extends StatelessWidget {
                 LineChartBarData(
                   // Not curved: with uneven gaps the curve would overshoot.
                   spots: spots,
-                  color: cs.primary,
-                  barWidth: 2.5,
+                  color: cs.primary.withAlpha(90),
+                  barWidth: 1.5,
                   dotData: FlDotData(
                     getDotPainter: (spot, p1, p2, p3) => FlDotCirclePainter(
                       radius: 4,
@@ -674,6 +676,14 @@ class _WeightLineChart extends StatelessWidget {
                     show: true,
                     color: cs.primary.withAlpha(30),
                   ),
+                ),
+                LineChartBarData(
+                  spots: trend,
+                  color: trendColor,
+                  barWidth: 3,
+                  isStrokeCapRound: true,
+                  isStrokeJoinRound: true,
+                  dotData: const FlDotData(show: false),
                 ),
               ],
               gridData: FlGridData(
@@ -728,24 +738,44 @@ class _WeightLineChart extends StatelessWidget {
               ),
               lineTouchData: LineTouchData(
                 touchTooltipData: LineTouchTooltipData(
-                  getTooltipItems: (spots) => spots
-                      .map(
-                        (s) => LineTooltipItem(
-                          '${DateFormat('dd/MM/yy').format(logs[s.spotIndex].date)}\n'
-                          '${formatNutrient(s.y)} kg',
-                          TextStyle(
-                            color: cs.onSurface,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      )
-                      .toList(),
+                  getTooltipItems: (touched) => [
+                    for (final s in touched)
+                      s.barIndex == 0
+                          ? LineTooltipItem(
+                              '${DateFormat('dd/MM/yy').format(logs[s.spotIndex].date)}\n'
+                              '${formatNutrient(s.y)} kg',
+                              TextStyle(
+                                color: cs.onSurface,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            )
+                          : LineTooltipItem(
+                              '${l10n.weightAverage7}\n'
+                              '${formatMacro(s.y)} kg',
+                              TextStyle(color: trendColor),
+                            ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
       ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 16,
+          children: [
+            _Legend(color: cs.primary, label: l10n.weightMeasurement),
+            _Legend(color: trendColor, label: l10n.weightAverage7),
+          ],
+        ),
+        const SizedBox(height: 8),
+        chart,
+      ],
     );
   }
 }

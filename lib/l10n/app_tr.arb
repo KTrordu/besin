@@ -407,5 +407,7 @@
   "valueBetween": "{min} - {max} arası",
   "move": "Taşı",
   "moveToWhichDay": "Hangi güne taşınsın?",
-  "mealMoved": "“{name}” taşındı: {date}"
+  "mealMoved": "“{name}” taşındı: {date}",
+  "weightMeasurement": "Ölçüm",
+  "weightAverage7": "7 günlük ortalama"
 }

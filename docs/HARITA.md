@@ -56,9 +56,9 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Öğün taşıma ve geri alma | `screens/dashboard_screen.dart` (`_moveMeal`), `NutritionProvider.moveMeal` (iki gün tek yazmada), `DraftProvider.moveMealEdits` |
 | Tarif oluşturma / tariften öğün ekleme | `screens/recipe_edit_screen.dart` / `screens/use_recipe_sheet.dart` |
 | Antrenman sekmesi, egzersiz grafiği | `screens/workout_screen.dart`, `screens/exercise_stats_screen.dart` |
-| İstatistikler ve grafikler | `screens/stats_screen.dart` |
+| İstatistikler ve grafikler | `screens/stats_screen.dart`; kilonun 7 günlük ortalaması `utils/weight_trend.dart` |
 | CSV içeriği ve dile göre ayırıcılar | `services/csv_export.dart` |
-| Gün anahtarı ve gün hesabı | `utils/days.dart` (`dateKey`, `addDays`; `Duration(days:)` kullanma) |
+| Gün anahtarı ve gün hesabı | `utils/days.dart` (`dateKey`, `addDays`, `daysBetween`; `Duration(days:)` kullanma) |
 | Alfabetik sıralama (Türkçe harfler), aksansız arama | `utils/name_order.dart` (`compareNames`, `searchKey`) |
 | Ortak sayı alanı (öğün, tarif, kayıtlı besin formları) | `widgets/decimal_field.dart` |
 | Su hedefi ve bardak boyu | Ayarlar > Günlük Hedefler; `NutritionProvider.updateWaterSettings`, sınırlar ve varsayılanlar `models/daily_log.dart` |

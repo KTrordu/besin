@@ -32,7 +32,6 @@ Hepsi öneri, karar verilmedi. Seçilenler yukarıdaki sıraya taşındı.
 
 | Fikir | Neden | Büyüklük |
 |---|---|---|
-| Kiloda hareketli ortalama | Geçmiş ekranı hazır (B-15) | Küçük |
 | Antrenman etiketi ile set kayıtlarını bağla | Aynı bilgi iki kez giriliyor | Orta |
 | Haftalık özet | Hedefe uyum ve eğilim | Orta |
 | Ana ekran widget'ı | Uygulamayı açmadan kalan kalori ve su | Büyük |
