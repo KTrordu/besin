@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget only; the app's own texts are in lib/l10n. -->
+<resources>
+    <string name="widget_kcal_left">kcal restantes</string>
+    <string name="widget_kcal_over">kcal de más</string>
+    <string name="widget_protein_left">Proteína restante</string>
+    <string name="widget_water">Agua</string>
+    <string name="widget_water_goal">Agua / %1$d ml</string>
+    <string name="widget_protein_short">%1$d g de proteína restante</string>
+    <string name="widget_water_short">%1$d ml de agua</string>
+    <string name="widget_description">Calorías y proteína restantes y agua de hoy</string>
+</resources>

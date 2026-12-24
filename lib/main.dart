@@ -14,6 +14,7 @@ import 'screens/settings_screen.dart';
 import 'screens/stats_screen.dart';
 import 'screens/workout_screen.dart';
 import 'services/storage_service.dart';
+import 'services/today_widget.dart';
 import 'widgets/auto_backup_watcher.dart';
 import 'widgets/day_change_watcher.dart';
 
@@ -56,6 +57,7 @@ void main() async {
       library: foodLibraryProvider,
     );
     autoBackupProvider.init();
+    TodayWidgetUpdater(nutritionProvider).start();
   } catch (_) {
     initFailed = true;
   }

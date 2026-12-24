@@ -68,6 +68,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Kilo geçmişi: ekleme, düzeltme, silme | `screens/weight_history_screen.dart` |
 | Otomatik yedek: ne zaman, hangi dosya, hata, uyarı süresi | `providers/auto_backup_provider.dart`, `models/auto_backup_state.dart` |
 | Otomatik yedeğin dosya adı ve silme kuralı | `utils/auto_backup_files.dart` |
+| Ana ekran widget'ı (Android) | Özeti gönderen `services/today_widget.dart`, çizen `android/.../TodayWidget.kt`, düzen `res/layout/today_widget_*.xml`, metinler `res/values*/strings.xml` |
 | Yedek klasörü (seçici, izin, dosya işlemleri) | `services/backup_folder.dart` + `android/.../BackupFolderChannel.kt` |
 | Otomatik yedek kartı ve Bugün ekranındaki uyarı | `widgets/auto_backup_section.dart`; tetikleyen `widgets/auto_backup_watcher.dart` |
 | Alt menü sekmeleri | `main.dart` (`_Tab`) |

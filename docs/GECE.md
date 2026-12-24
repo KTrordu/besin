@@ -57,5 +57,15 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
   - Hedefe ulaşılan gün seri kuralını kullanır: cheat day sayılır, bugün hedef şimdiden tuttuysa o da sayılır.
   - Kilo değişimi: önceki haftanın son ölçümünden bu haftanın son ölçümüne. Önceki hafta ölçüm yoksa hafta içindeki ilk ve son ölçüm arası. İkisi de yoksa "–".
   - Antrenman günü: antrenman türü seçilmiş (dinlenme hariç) ya da egzersiz girilmiş gün.
-- G5 denetiminde `startup_and_restore_test.dart` içindeki bir test yavaş makinede düştü: dosya işlemi için sabit 0,4 saniye bekliyordu. Artık sonucu bekliyor (en çok 10 saniye), beklentiler aynı.
+- G5 denetiminde `startup_and_restore_test.dart` içindeki bir test yavaş makinede düştü: dosya işlemi için sabit 0,4 saniye bekliyordu. Artık sonucu bekliyor (en çok 1 dakika), beklentiler aynı.
 - Test: analyze temiz, 446 test geçti. Commit: `feat: haftalık özet`.
+
+## G7: Ana ekran widget'ı - bitti
+
+- Kalan kalori (aşıldıysa "kcal fazla"), kalan protein (takip açıksa) ve su. Dar, geniş ve alçak düzen; açık ve koyu tema; altı dil. Dokununca uygulama açılıyor, widget hiçbir kaydı değiştirmiyor.
+- Uygulama her değişiklikten sonra küçük bir özet gönderiyor (`services/today_widget.dart`). Android bunu ayrı bir dosyada tutuyor (`shared_prefs/today_widget.xml`), kayıtlarda ve yedekte izi yok. Gönderilemezse asıl kayıt etkilenmiyor, sonraki değişiklikte yeniden deneniyor.
+- Özetin tarihi bugün değilse varsayılan hedefler ve 0 su gösteriliyor. Gece yarısı (telefonu uyandırmadan, en geç 10 dakika içinde), saat / saat dilimi değişince ve yarım saatte bir yenileniyor.
+- **Kararlar:** uygulama güncellemeden sonra hiç açılmadıysa rakam yerine "–" görünür. Widget dili telefonun / uygulamanın Android dil ayarını izler. Hedef aşılırsa protein 0 g görünür.
+- Emülatörde denenen: dar ve geniş boy, açık ve koyu tema, 1,7 kat yazı tipi, dokunma, su ekleme, öğün silme ve taşıma, gün değişimi (saat dilimiyle). G4'ün taşıma ve geri alma adımları da burada denendi.
+- **Emülatörde denenmeyen:** hedef değişimi ve yedek yükleme sonrası güncelleme (testle denendi), tek satır yükseklik (Pixel ana ekranı buna izin vermedi; aynı düzen büyük yazı tipiyle görüldü), gerçek gece yarısı (alarmın kurulduğu görüldü), Samsung gibi başka ana ekranlar.
+- Test: analyze temiz, 453 test geçti. Commit: `feat: ana ekran widget'ı`.

@@ -6,15 +6,19 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var backupFolder: BackupFolderChannel? = null
+    private var todayWidget: TodayWidgetChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         backupFolder = BackupFolderChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        todayWidget = TodayWidgetChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         backupFolder?.dispose()
         backupFolder = null
+        todayWidget?.dispose()
+        todayWidget = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

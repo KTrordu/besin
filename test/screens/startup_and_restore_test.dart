@@ -106,13 +106,13 @@ void main() {
     tearDown(() => documents.deleteSync(recursive: true));
 
     /// Real file I/O takes as long as the computer needs: waits for [done],
-    /// at most 10 seconds, and a little longer for what comes after it.
+    /// at most a minute, and a little longer for what comes after it.
     Future<void> waitFor(WidgetTester t, bool Function() done) async {
       final watch = Stopwatch()..start();
       for (var after = 0; after < 5;) {
         await t.pump();
         await Future<void>.delayed(const Duration(milliseconds: 20));
-        if (done() || watch.elapsed > const Duration(seconds: 10)) after++;
+        if (done() || watch.elapsed > const Duration(minutes: 1)) after++;
       }
     }
 

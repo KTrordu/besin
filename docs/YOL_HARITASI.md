@@ -33,7 +33,6 @@ Hepsi öneri, karar verilmedi. Seçilenler yukarıdaki sıraya taşındı.
 | Fikir | Neden | Büyüklük |
 |---|---|---|
 | Antrenman etiketi ile set kayıtlarını bağla | Aynı bilgi iki kez giriliyor | Orta |
-| Ana ekran widget'ı | Uygulamayı açmadan kalan kalori ve su | Büyük |
 
 ## Karar bekleyenler
 

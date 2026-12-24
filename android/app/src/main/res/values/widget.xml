@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_background">#F7FBF1</color>
+    <color name="widget_text">#191D17</color>
+    <color name="widget_text_muted">#43483F</color>
+    <color name="widget_calories">#3C6939</color>
+    <color name="widget_protein">#1976D2</color>
+    <color name="widget_water">#0277BD</color>
+    <color name="widget_track">#DDE5D6</color>
+    <dimen name="widget_radius">20dp</dimen>
+</resources>
