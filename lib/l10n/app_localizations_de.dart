@@ -1191,4 +1191,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get weekSummaryNote =>
       'Durchschnitte ohne heute, Cheat Days und Tage ohne Eintrag. Tage mit erreichtem Ziel folgen deiner Serienregel, Cheat Days zählen also mit.';
+
+  @override
+  String get replaceFoodTitle => 'Gespeichertes Lebensmittel ersetzen?';
+
+  @override
+  String replaceFoodBody(String name) {
+    return '„$name“ ist bereits mit anderen Werten gespeichert. Beim Speichern werden sie ersetzt.';
+  }
+
+  @override
+  String get replace => 'Ersetzen';
 }

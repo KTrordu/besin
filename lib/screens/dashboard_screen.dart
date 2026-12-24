@@ -15,6 +15,7 @@ import '../utils/days.dart';
 import '../utils/number_input.dart';
 import '../widgets/auto_backup_section.dart';
 import '../widgets/date_selector.dart';
+import '../widgets/save_warning.dart';
 import 'add_edit_meal_screen.dart';
 import 'add_meal_group_screen.dart';
 import 'use_recipe_sheet.dart';
@@ -1281,7 +1282,9 @@ class _WaterTrackerCard extends StatelessWidget {
                   children: [
                     if (intake > 0)
                       TextButton(
-                        onPressed: () => provider.addWater(-glassMl),
+                        onPressed: () => SaveWarning.of(
+                          context,
+                        ).run(() => provider.addWater(-glassMl)),
                         style: TextButton.styleFrom(
                           minimumSize: Size.zero,
                           padding: const EdgeInsets.symmetric(
@@ -1293,7 +1296,9 @@ class _WaterTrackerCard extends StatelessWidget {
                       ),
                     const SizedBox(width: 4),
                     FilledButton.icon(
-                      onPressed: () => provider.addWater(glassMl),
+                      onPressed: () => SaveWarning.of(
+                        context,
+                      ).run(() => provider.addWater(glassMl)),
                       icon: const Icon(Icons.add, size: 16),
                       label: Text('+$glassMl ml'),
                       style: FilledButton.styleFrom(
@@ -1421,7 +1426,9 @@ class _CheatDayToggle extends StatelessWidget {
           ),
         ),
         value: isCheat,
-        onChanged: (val) => provider.updateCheatDay(val),
+        onChanged: (val) => SaveWarning.of(
+          context,
+        ).run(() => provider.updateCheatDay(val)),
         activeThumbColor: goldDark,
         activeTrackColor: goldDark.withAlpha(100),
       ),
@@ -1527,7 +1534,9 @@ class _WorkoutSelector extends StatelessWidget {
                   avatar: Icon(_icons[type], size: 14),
                   label: Text(type.l10nName(l10n)),
                   selected: selected == type,
-                  onSelected: (_) => provider.updateWorkoutType(type),
+                  onSelected: (_) => SaveWarning.of(
+                    context,
+                  ).run(() => provider.updateWorkoutType(type)),
                 );
               }).toList(),
             ),

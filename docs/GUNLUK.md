@@ -10,6 +10,22 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: P13, sessiz kayıt hataları (B-32, B-33, B-37, B-38)
+
+- Gece dalı telefonda denendi, sorun çıkmadı. `main`'e fast-forward alındı ve push edildi, GitHub'daki "Analyze and test" akışı geçti.
+- Yazılamayan her değişiklik eski değerinde kalıyor ve kullanıcı uyarılıyor. Değişiklikler sırayla yazılıyor; başarısız olan yalnızca kendisini etkiliyor.
+- Yazılamayan değer Android'in belleğinde kalıp sonraki kayıtla diske gidiyordu. Öğün ve besin kaydında da vardı, düzeltildi.
+- 0 kalorili tarif eklenebiliyor. Aynı adlı besinin değerleri değişecekse önce soruluyor.
+- Kararlar:
+  - Değer önce yazılıyor, sonra ekranda değişiyor; geri alma adımı yok. Öğün kaydı da bu yola geçti.
+  - Hedefler, günlerin hedefleri ve su ayarları birlikte yazılıyor: ya hepsi ya hiçbiri.
+  - Ayarlar'da hedef, kilo ya da besin öğesi kaydedilemezse yazılan metin alanda kalıyor, yeniden denenebilsin diye.
+  - Seri kaydı yazılamazsa uyarı çıkmıyor, seri günlerden yeniden hesaplanıyor.
+  - Değerler aynıysa (yalnızca adın harf büyüklüğü farklıysa da) onay sorulmuyor. Kayıtlı bir besini düzenlerken adını başka bir besinin adıyla aynı yapmak eskisi gibi ikisini de tutuyor.
+- Testler: `test/providers/failed_saves_test.dart`, `test/screens/failed_saves_test.dart`, `test/screens/replace_food_test.dart`. `test/helpers/phone_prefs.dart` yazılamayan değeri Android gibi bellekte tutuyor.
+- `flutter analyze` temiz, 525 test geçti. Push edilmedi, telefona kurulmadı. `graphify` komutu bulunamadığı için graf güncellenmedi.
+- Sıradaki iş: telefonda deneme, sonra push.
+
 ## 2026-12-24: Gece çalışması (G1-G8)
 
 - `gece-2026-12-24` dalında yapıldı, push edilmedi, `main` değişmedi. İş iş ayrıntı, kararlar ve denenmeyenler: `GECE.md`.

@@ -4,6 +4,7 @@ import '../models/food_category_sort_preset.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
 import '../services/storage_service.dart';
+import '../utils/change_queue.dart';
 import '../utils/name_order.dart';
 
 /// Owns the food library: saved foods, their categories and recipes.
@@ -14,6 +15,10 @@ class FoodLibraryProvider extends ChangeNotifier {
 
   FoodLibraryProvider({StorageService? storage})
     : _storage = storage ?? StorageService();
+
+  /// Every change runs in here: it writes the new lists first and shows them
+  /// only then. One that cannot be written throws and leaves nothing behind.
+  final _changes = ChangeQueue();
 
   bool _isLoading = true;
   List<SavedFood> _foods = [];
@@ -81,7 +86,7 @@ class FoodLibraryProvider extends ChangeNotifier {
     final storedCategories = await _storage.loadFoodCategories();
     if (storedCategories == null) {
       _categories = FoodCategory.defaults();
-      await _storage.saveFoodCategories(_categories);
+      await _tryToStore(() => _storage.saveFoodCategories(_categories));
     } else {
       _categories = List.of(storedCategories);
     }
@@ -92,13 +97,23 @@ class FoodLibraryProvider extends ChangeNotifier {
     if (_categorySortSelection.mode == FoodCategorySortMode.preset &&
         _presetById(_categorySortSelection.presetId) == null) {
       _categorySortSelection = const FoodCategorySortSelection();
-      await _storage.saveFoodCategorySortSelection(_categorySortSelection);
+      await _tryToStore(
+        () => _storage.saveFoodCategorySortSelection(_categorySortSelection),
+      );
     }
 
     _recipes = List.of(await _storage.loadRecipes());
     await _migrateLegacyFavorites();
     _isLoading = false;
     notifyListeners();
+  }
+
+  /// For defaults filled in while loading: the app opens without them stored,
+  /// and fills them in again the next time.
+  static Future<void> _tryToStore(Future<void> Function() write) async {
+    try {
+      await write();
+    } catch (_) {}
   }
 
   /// Converts pre-library favorites (`List<Meal>` under 'favorite_meals') into
@@ -149,118 +164,156 @@ class FoodLibraryProvider extends ChangeNotifier {
     return null;
   }
 
-  // Adding and updating throw, with nothing changed, when the record cannot be
-  // written to disk.
+  /// The saved food that [food] would replace, or null when there is none or
+  /// its values stay the same.
+  SavedFood? foodReplacedBy(SavedFood food) {
+    final existing = _sameName(food.name);
+    if (existing == null) return null;
+    return _sameValues(existing, _merged(existing, food)) ? null : existing;
+  }
 
-  Future<void> addSavedFood(SavedFood food) async {
-    final before = List.of(_foods);
-    // De-dupe by case-insensitive name: update the existing entry instead of
-    // creating a near-identical sibling (mirrors the old favorites behavior).
-    final idx = _foods.indexWhere(
-      (f) => f.name.toLowerCase() == food.name.toLowerCase(),
+  SavedFood? _sameName(String name) {
+    for (final f in _foods) {
+      if (f.name.toLowerCase() == name.toLowerCase()) return f;
+    }
+    return null;
+  }
+
+  /// What is stored when [food] replaces [existing]. It keeps the stored id and
+  /// createdAt, so that recipe provenance links stay valid.
+  static SavedFood _merged(SavedFood existing, SavedFood food) => SavedFood(
+    id: existing.id,
+    name: food.name,
+    calories: food.calories,
+    protein: food.protein,
+    carbs: food.carbs,
+    fat: food.fat,
+    barcode: food.barcode?.isNotEmpty == true ? food.barcode : existing.barcode,
+    extraNutrients: food.extraNutrients,
+    // Not the old one: the new values may be for another serving.
+    servingGrams: food.servingGrams,
+    categoryId: food.categoryId ?? existing.categoryId,
+    createdAt: existing.createdAt,
+  );
+
+  static bool _sameValues(SavedFood a, SavedFood b) {
+    // One serving is worked out from the totals, which is not exact.
+    bool same(double? x, double? y) =>
+        x == null || y == null ? x == y : (x - y).abs() < 1e-6;
+    return same(a.calories, b.calories) &&
+        same(a.protein, b.protein) &&
+        same(a.carbs, b.carbs) &&
+        same(a.fat, b.fat) &&
+        same(a.servingGrams, b.servingGrams) &&
+        a.barcode == b.barcode &&
+        a.categoryId == b.categoryId &&
+        {...a.extraNutrients.keys, ...b.extraNutrients.keys}.every(
+          (k) => same(a.extraNutrients[k] ?? 0, b.extraNutrients[k] ?? 0),
+        );
+  }
+
+  /// A food with the same name (ignoring case) is replaced instead of getting
+  /// a near-identical sibling. Ask first, see [foodReplacedBy].
+  Future<void> addSavedFood(SavedFood food) => _changes.run(() {
+    final existing = _sameName(food.name);
+    return _store(
+      foods: existing == null
+          ? [..._foods, food]
+          : [
+              for (final f in _foods)
+                identical(f, existing) ? _merged(existing, food) : f,
+            ],
     );
-    if (idx >= 0) {
-      final existing = _foods[idx];
-      // Keep the stored id/createdAt so recipe provenance links stay valid.
-      _foods[idx] = SavedFood(
-        id: existing.id,
-        name: food.name,
-        calories: food.calories,
-        protein: food.protein,
-        carbs: food.carbs,
-        fat: food.fat,
-        barcode: food.barcode?.isNotEmpty == true
-            ? food.barcode
-            : existing.barcode,
-        extraNutrients: food.extraNutrients,
-        // Not the old one: the new values may be for another serving.
-        servingGrams: food.servingGrams,
-        categoryId: food.categoryId ?? existing.categoryId,
-        createdAt: existing.createdAt,
-      );
-    } else {
-      _foods.add(food);
-    }
-    await _saveFoods(before);
-  }
+  });
 
-  Future<void> _saveFoods(List<SavedFood> before) async {
-    try {
-      await _storage.saveSavedFoods(_foods);
-    } catch (_) {
-      _foods = before;
-      rethrow;
-    }
+  /// Stores the given lists together and shows them, or throws with nothing
+  /// changed. Only for use inside [_changes].
+  Future<void> _store({
+    List<SavedFood>? foods,
+    List<FoodCategory>? categories,
+    List<FoodCategorySortPreset>? presets,
+    FoodCategorySortSelection? selection,
+  }) async {
+    await _storage.saveLibrary(
+      foods: foods,
+      categories: categories,
+      presets: presets,
+      selection: selection,
+    );
+    _foods = foods ?? _foods;
+    _categories = categories ?? _categories;
+    _categorySortPresets = presets ?? _categorySortPresets;
+    _categorySortSelection = selection ?? _categorySortSelection;
     notifyListeners();
   }
 
-  Future<void> updateSavedFood(SavedFood food) async {
-    final idx = _foods.indexWhere((f) => f.id == food.id);
-    if (idx < 0) return;
-    final before = List.of(_foods);
-    _foods[idx] = food;
-    await _saveFoods(before);
-  }
+  Future<void> updateSavedFood(SavedFood food) => _changes.run(() async {
+    if (!_foods.any((f) => f.id == food.id)) return;
+    await _store(foods: [for (final f in _foods) f.id == food.id ? food : f]);
+  });
 
-  Future<void> deleteSavedFood(String id) async {
-    _foods.removeWhere((f) => f.id == id);
-    await _storage.saveSavedFoods(_foods);
-    notifyListeners();
-  }
+  Future<void> deleteSavedFood(String id) => _changes.run(
+    () => _store(
+      foods: [
+        for (final f in _foods)
+          if (f.id != id) f,
+      ],
+    ),
+  );
 
   // ── Categories ────────────────────────────────
 
-  Future<void> addCategory(String name) async {
+  Future<void> addCategory(String name) => _changes.run(() {
     final nextOrder = _categories.isEmpty
         ? 0
         : _categories.map((c) => c.sortOrder).reduce((a, b) => a > b ? a : b) +
               1;
-    _categories.add(
-      FoodCategory(
-        id: 'cat_${DateTime.now().millisecondsSinceEpoch}',
-        name: name,
-        sortOrder: nextOrder,
-        createdAtMillis: DateTime.now().millisecondsSinceEpoch,
-      ),
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return _store(
+      categories: [
+        ..._categories,
+        FoodCategory(
+          id: 'cat_$now',
+          name: name,
+          sortOrder: nextOrder,
+          createdAtMillis: now,
+        ),
+      ],
     );
-    await _storage.saveFoodCategories(_categories);
-    notifyListeners();
-  }
+  });
 
-  Future<void> renameCategory(String id, String name) async {
-    final idx = _categories.indexWhere((c) => c.id == id);
-    if (idx < 0) return;
-    _categories[idx] = _categories[idx].copyWith(name: name);
-    await _storage.saveFoodCategories(_categories);
-    notifyListeners();
-  }
+  Future<void> renameCategory(String id, String name) => _changes.run(() async {
+    if (!_categories.any((c) => c.id == id)) return;
+    await _store(
+      categories: [
+        for (final c in _categories) c.id == id ? c.copyWith(name: name) : c,
+      ],
+    );
+  });
 
   /// Deletes a category; its foods fall back to the "General" bucket.
-  Future<void> deleteCategory(String id) async {
-    _categories.removeWhere((c) => c.id == id);
-    var foodsChanged = false;
-    for (var i = 0; i < _foods.length; i++) {
-      if (_foods[i].categoryId == id) {
-        _foods[i] = _foods[i].copyWith(categoryId: null);
-        foodsChanged = true;
-      }
-    }
-    await _storage.saveFoodCategories(_categories);
-    _categorySortPresets = _categorySortPresets
-        .map(
-          (preset) => FoodCategorySortPreset(
-            id: preset.id,
-            name: preset.name,
-            categoryIds: preset.categoryIds
-                .where((item) => item != id)
-                .toList(),
+  Future<void> deleteCategory(String id) => _changes.run(
+    () => _store(
+      foods: _foods.any((f) => f.categoryId == id)
+          ? [
+              for (final f in _foods)
+                f.categoryId == id ? f.copyWith(categoryId: null) : f,
+            ]
+          : null,
+      categories: [
+        for (final c in _categories)
+          if (c.id != id) c,
+      ],
+      presets: [
+        for (final p in _categorySortPresets)
+          FoodCategorySortPreset(
+            id: p.id,
+            name: p.name,
+            categoryIds: p.categoryIds.where((item) => item != id).toList(),
           ),
-        )
-        .toList();
-    await _storage.saveFoodCategorySortPresets(_categorySortPresets);
-    if (foodsChanged) await _storage.saveSavedFoods(_foods);
-    notifyListeners();
-  }
+      ],
+    ),
+  );
 
   FoodCategorySortPreset? _presetById(String? id) {
     if (id == null) return null;
@@ -270,98 +323,89 @@ class FoodLibraryProvider extends ChangeNotifier {
     return null;
   }
 
-  Future<void> selectCategorySort(FoodCategorySortSelection selection) async {
-    _categorySortSelection = selection;
-    await _storage.saveFoodCategorySortSelection(selection);
-    notifyListeners();
-  }
+  Future<void> selectCategorySort(FoodCategorySortSelection selection) =>
+      _changes.run(() => _store(selection: selection));
 
-  Future<void> reorderCategories(List<String> categoryIds) async {
-    if (_categorySortSelection.mode == FoodCategorySortMode.preset) {
-      final idx = _categorySortPresets.indexWhere(
-        (preset) => preset.id == _categorySortSelection.presetId,
-      );
-      if (idx >= 0) {
-        final preset = _categorySortPresets[idx];
-        _categorySortPresets[idx] = FoodCategorySortPreset(
-          id: preset.id,
-          name: preset.name,
+  Future<void> reorderCategories(List<String> categoryIds) =>
+      _changes.run(() async {
+        if (_categorySortSelection.mode == FoodCategorySortMode.preset) {
+          final id = _categorySortSelection.presetId;
+          if (_presetById(id) == null) return;
+          await _store(
+            presets: [
+              for (final p in _categorySortPresets)
+                p.id == id
+                    ? FoodCategorySortPreset(
+                        id: p.id,
+                        name: p.name,
+                        categoryIds: List.of(categoryIds),
+                      )
+                    : p,
+            ],
+          );
+          return;
+        }
+        await _store(
+          categories: [
+            for (final c in _categories)
+              categoryIds.contains(c.id)
+                  ? c.copyWith(sortOrder: categoryIds.indexOf(c.id))
+                  : c,
+          ],
+          selection: const FoodCategorySortSelection(),
+        );
+      });
+
+  Future<void> addCategorySortPreset(String name, List<String> categoryIds) =>
+      _changes.run(() {
+        final preset = FoodCategorySortPreset(
+          id: 'category_sort_${DateTime.now().microsecondsSinceEpoch}',
+          name: name,
           categoryIds: List.of(categoryIds),
         );
-        await _storage.saveFoodCategorySortPresets(_categorySortPresets);
-      }
-    } else {
-      _categorySortSelection = const FoodCategorySortSelection();
-      for (var i = 0; i < categoryIds.length; i++) {
-        final idx = _categories.indexWhere((c) => c.id == categoryIds[i]);
-        if (idx >= 0) {
-          _categories[idx] = _categories[idx].copyWith(sortOrder: i);
-        }
-      }
-      await _storage.saveFoodCategories(_categories);
-      await _storage.saveFoodCategorySortSelection(_categorySortSelection);
-    }
-    notifyListeners();
-  }
+        return _store(
+          presets: [..._categorySortPresets, preset],
+          selection: FoodCategorySortSelection(
+            mode: FoodCategorySortMode.preset,
+            presetId: preset.id,
+          ),
+        );
+      });
 
-  Future<void> addCategorySortPreset(
-    String name,
-    List<String> categoryIds,
-  ) async {
-    final preset = FoodCategorySortPreset(
-      id: 'category_sort_${DateTime.now().microsecondsSinceEpoch}',
-      name: name,
-      categoryIds: List.of(categoryIds),
-    );
-    _categorySortPresets.add(preset);
-    _categorySortSelection = FoodCategorySortSelection(
-      mode: FoodCategorySortMode.preset,
-      presetId: preset.id,
-    );
-    await _storage.saveFoodCategorySortPresets(_categorySortPresets);
-    await _storage.saveFoodCategorySortSelection(_categorySortSelection);
-    notifyListeners();
-  }
-
-  Future<void> deleteCategorySortPreset(String id) async {
-    _categorySortPresets.removeWhere((preset) => preset.id == id);
-    if (_categorySortSelection.presetId == id) {
-      _categorySortSelection = const FoodCategorySortSelection();
-      await _storage.saveFoodCategorySortSelection(_categorySortSelection);
-    }
-    await _storage.saveFoodCategorySortPresets(_categorySortPresets);
-    notifyListeners();
-  }
+  Future<void> deleteCategorySortPreset(String id) => _changes.run(
+    () => _store(
+      presets: [
+        for (final p in _categorySortPresets)
+          if (p.id != id) p,
+      ],
+      selection: _categorySortSelection.presetId == id
+          ? const FoodCategorySortSelection()
+          : null,
+    ),
+  );
 
   // ── Recipes ───────────────────────────────────
 
-  Future<void> addRecipe(Recipe recipe) async {
-    final before = List.of(_recipes);
-    _recipes.add(recipe);
-    await _saveRecipes(before);
-  }
+  Future<void> addRecipe(Recipe recipe) =>
+      _changes.run(() => _storeRecipes([..._recipes, recipe]));
 
-  Future<void> _saveRecipes(List<Recipe> before) async {
-    try {
-      await _storage.saveRecipes(_recipes);
-    } catch (_) {
-      _recipes = before;
-      rethrow;
-    }
-    notifyListeners();
-  }
+  Future<void> updateRecipe(Recipe recipe) => _changes.run(() async {
+    if (!_recipes.any((r) => r.id == recipe.id)) return;
+    await _storeRecipes([
+      for (final r in _recipes) r.id == recipe.id ? recipe : r,
+    ]);
+  });
 
-  Future<void> updateRecipe(Recipe recipe) async {
-    final idx = _recipes.indexWhere((r) => r.id == recipe.id);
-    if (idx < 0) return;
-    final before = List.of(_recipes);
-    _recipes[idx] = recipe;
-    await _saveRecipes(before);
-  }
+  Future<void> deleteRecipe(String id) => _changes.run(
+    () => _storeRecipes([
+      for (final r in _recipes)
+        if (r.id != id) r,
+    ]),
+  );
 
-  Future<void> deleteRecipe(String id) async {
-    _recipes.removeWhere((r) => r.id == id);
-    await _storage.saveRecipes(_recipes);
+  Future<void> _storeRecipes(List<Recipe> recipes) async {
+    await _storage.saveRecipes(recipes);
+    _recipes = recipes;
     notifyListeners();
   }
 }

@@ -7,6 +7,7 @@ import '../models/saved_food.dart';
 import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/confirm_replace_food.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
 import '../widgets/field_row.dart';
@@ -128,10 +129,14 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    await saveOnce(_saveFood);
+    final food = _enteredFood();
+    await saveOnce(
+      () => _saveFood(food),
+      confirm: _isEditing ? null : () => confirmReplaceFood(context, food),
+    );
   }
 
-  Future<void> _saveFood() async {
+  SavedFood _enteredFood() {
     final nutrition = context.read<NutritionProvider>();
     // Nutrients without a field (removed from settings) keep their value.
     final extras = Map.of(_extraNutrients)
@@ -141,7 +146,7 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
       if (v != null && v > 0) extras[key] = v;
     }
 
-    final food = SavedFood(
+    return SavedFood(
       id: widget.food?.id ?? draftNewId,
       name: _nameCtrl.text.trim(),
       calories: _caloriesCtrl.number!,
@@ -154,7 +159,9 @@ class _SavedFoodEditScreenState extends State<SavedFoodEditScreen>
       categoryId: _categoryId,
       createdAt: widget.food?.createdAt ?? DateTime.now(),
     );
+  }
 
+  Future<void> _saveFood(SavedFood food) async {
     final lib = context.read<FoodLibraryProvider>();
     if (_isEditing) {
       await lib.updateSavedFood(food);

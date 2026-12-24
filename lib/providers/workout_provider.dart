@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/exercise_log.dart';
 import '../services/storage_service.dart';
+import '../utils/change_queue.dart';
 import '../utils/days.dart';
 
 /// Owns per-day exercise logs (sets/reps/weights) — orthogonal to the
@@ -8,6 +9,10 @@ import '../utils/days.dart';
 class WorkoutProvider extends ChangeNotifier {
   final StorageService _storage;
   final DateTime Function() _clock;
+
+  /// Every change runs in here: it writes the new records first and shows them
+  /// only then. One that cannot be written throws and leaves nothing behind.
+  final _changes = ChangeQueue();
 
   WorkoutProvider({
     StorageService? storage,
@@ -120,27 +125,37 @@ class WorkoutProvider extends ChangeNotifier {
 
   /// Saves (or, when a template with the same name already exists,
   /// overwrites) an exercise template.
-  Future<void> addSavedExercise(SavedExercise exercise) async {
-    final lower = exercise.name.toLowerCase();
-    _savedExercises.removeWhere((e) => e.name.toLowerCase() == lower);
-    _savedExercises.add(exercise);
-    await _storage.saveSavedExercises(_savedExercises);
-    notifyListeners();
-  }
+  Future<void> addSavedExercise(SavedExercise exercise) => _changeTemplates(
+    (saved) => [..._withoutName(saved, exercise.name), exercise],
+  );
 
-  Future<void> deleteSavedExercise(String id) async {
-    _savedExercises.removeWhere((e) => e.id == id);
-    await _storage.saveSavedExercises(_savedExercises);
-    notifyListeners();
-  }
+  Future<void> deleteSavedExercise(String id) => _changeTemplates(
+    (saved) => [
+      for (final e in saved)
+        if (e.id != id) e,
+    ],
+  );
 
   /// Removes the template whose name matches [name] (case-insensitive).
-  Future<void> deleteSavedExerciseByName(String name) async {
-    final lower = name.toLowerCase();
-    _savedExercises.removeWhere((e) => e.name.toLowerCase() == lower);
-    await _storage.saveSavedExercises(_savedExercises);
+  Future<void> deleteSavedExerciseByName(String name) =>
+      _changeTemplates((saved) => _withoutName(saved, name));
+
+  static List<SavedExercise> _withoutName(
+    List<SavedExercise> saved,
+    String name,
+  ) => [
+    for (final e in saved)
+      if (e.name.toLowerCase() != name.toLowerCase()) e,
+  ];
+
+  Future<void> _changeTemplates(
+    List<SavedExercise> Function(List<SavedExercise> saved) change,
+  ) => _changes.run(() async {
+    final saved = change(_savedExercises);
+    await _storage.saveSavedExercises(saved);
+    _savedExercises = saved;
     notifyListeners();
-  }
+  });
 
   /// Logs a fresh entry for the selected day from a saved template.
   Future<void> addEntryFromSaved(SavedExercise exercise) async {
@@ -155,56 +170,57 @@ class WorkoutProvider extends ChangeNotifier {
   // Dialogs and sheets pass the [day] they were opened on: the selected date
   // can move on at midnight while they are still open.
 
-  Future<void> addEntry(ExerciseEntry entry, {DateTime? day}) async {
-    final key = dateKey(day ?? _selectedDate);
-    _logs.putIfAbsent(key, () => []).add(entry);
-    await _storage.saveExerciseLogs(_logs);
-    notifyListeners();
-  }
+  Future<void> addEntry(ExerciseEntry entry, {DateTime? day}) =>
+      _changeEntries(day, (entries) => [...entries, entry]);
 
-  Future<void> updateEntry(ExerciseEntry entry, {DateTime? day}) async {
-    final key = dateKey(day ?? _selectedDate);
-    final list = _logs[key];
-    if (list == null) return;
-    final idx = list.indexWhere((e) => e.id == entry.id);
-    if (idx < 0) return;
-    list[idx] = entry;
-    await _storage.saveExerciseLogs(_logs);
-    notifyListeners();
-  }
+  Future<void> updateEntry(ExerciseEntry entry, {DateTime? day}) =>
+      _changeEntry(entry.id, day, (_) => entry);
 
-  Future<void> deleteEntry(String entryId, {DateTime? day}) async {
-    final key = dateKey(day ?? _selectedDate);
-    final list = _logs[key];
-    if (list == null) return;
-    list.removeWhere((e) => e.id == entryId);
-    if (list.isEmpty) _logs.remove(key);
-    await _storage.saveExerciseLogs(_logs);
-    notifyListeners();
-  }
+  Future<void> deleteEntry(String entryId, {DateTime? day}) => _changeEntries(
+    day,
+    (entries) => [
+      for (final e in entries)
+        if (e.id != entryId) e,
+    ],
+  );
 
-  Future<void> addSet(String entryId, ExerciseSet set, {DateTime? day}) async {
-    final key = dateKey(day ?? _selectedDate);
-    final list = _logs[key];
-    if (list == null) return;
-    final idx = list.indexWhere((e) => e.id == entryId);
-    if (idx < 0) return;
-    list[idx] = list[idx].copyWith(sets: [...list[idx].sets, set]);
-    await _storage.saveExerciseLogs(_logs);
-    notifyListeners();
-  }
+  Future<void> addSet(String entryId, ExerciseSet set, {DateTime? day}) =>
+      _changeEntry(entryId, day, (e) => e.copyWith(sets: [...e.sets, set]));
 
-  Future<void> removeSet(String entryId, int setIndex, {DateTime? day}) async {
+  Future<void> removeSet(String entryId, int setIndex, {DateTime? day}) =>
+      _changeEntry(
+        entryId,
+        day,
+        (e) => setIndex < 0 || setIndex >= e.sets.length
+            ? null
+            : e.copyWith(sets: [...e.sets]..removeAt(setIndex)),
+      );
+
+  /// Replaces one entry with what [change] returns; null leaves it alone.
+  Future<void> _changeEntry(
+    String entryId,
+    DateTime? day,
+    ExerciseEntry? Function(ExerciseEntry entry) change,
+  ) => _changeEntries(day, (entries) {
+    final idx = entries.indexWhere((e) => e.id == entryId);
+    final changed = idx < 0 ? null : change(entries[idx]);
+    return changed == null ? null : ([...entries]..[idx] = changed);
+  });
+
+  /// Stores what [change] makes of the entries of [day]; null changes nothing.
+  Future<void> _changeEntries(
+    DateTime? day,
+    List<ExerciseEntry>? Function(List<ExerciseEntry> entries) change,
+  ) {
     final key = dateKey(day ?? _selectedDate);
-    final list = _logs[key];
-    if (list == null) return;
-    final idx = list.indexWhere((e) => e.id == entryId);
-    if (idx < 0) return;
-    final sets = [...list[idx].sets];
-    if (setIndex < 0 || setIndex >= sets.length) return;
-    sets.removeAt(setIndex);
-    list[idx] = list[idx].copyWith(sets: sets);
-    await _storage.saveExerciseLogs(_logs);
-    notifyListeners();
+    return _changes.run(() async {
+      final entries = change(_logs[key] ?? const []);
+      if (entries == null) return;
+      final logs = {..._logs, key: entries};
+      if (entries.isEmpty) logs.remove(key);
+      await _storage.saveExerciseLogs(logs);
+      _logs = logs;
+      notifyListeners();
+    });
   }
 }

@@ -301,12 +301,45 @@ class StorageService {
   }
 
   /// Writes one value and throws unless it reached the disk.
-  Future<void> _write(String key, Object value) async {
-    if (!await writeValue(key, value)) throw StateError('write_failed: $key');
+  Future<void> _write(String key, Object value) => _writeAll({key: value});
+
+  /// Writes several values that belong together, in order. If one of them does
+  /// not reach the disk, the old ones are put back before this throws.
+  Future<void> _writeAll(Map<String, Object> values) async {
+    final before = <String, Object?>{};
+    try {
+      for (final MapEntry(:key, :value) in values.entries) {
+        before[key] = _prefs.get(key);
+        if (!await writeValue(key, value)) {
+          throw StateError('write_failed: $key');
+        }
+      }
+    } catch (_) {
+      for (final MapEntry(:key, :value) in before.entries) {
+        await _putBack(key, value);
+      }
+      rethrow;
+    }
+  }
+
+  /// SharedPreferences keeps a value in memory even if it could not be
+  /// written: it would show up in backups, and Android would write it together
+  /// with the next value that succeeds. So the old one is needed there again,
+  /// whether or not this reaches the disk either.
+  Future<void> _putBack(String key, Object? value) async {
+    try {
+      await (value == null
+          ? _prefs.remove(key)
+          : _setValue(key, value is List ? List<String>.from(value) : value));
+    } catch (_) {
+      // The caller already reports the failed write.
+    }
   }
 
   @visibleForTesting
-  Future<bool> writeValue(String key, Object value) => switch (value) {
+  Future<bool> writeValue(String key, Object value) => _setValue(key, value);
+
+  Future<bool> _setValue(String key, Object value) => switch (value) {
     final bool v => _prefs.setBool(key, v),
     final int v => _prefs.setInt(key, v),
     final double v => _prefs.setDouble(key, v),
@@ -324,12 +357,11 @@ class StorageService {
     );
   }
 
-  Future<void> saveDailyLogs(Map<String, DailyLog> logs) async {
-    await _write(
-      _dailyLogs.key,
-      jsonEncode(logs.map((k, v) => MapEntry(k, v.toJson()))),
-    );
-  }
+  Future<void> saveDailyLogs(Map<String, DailyLog> logs) =>
+      _write(_dailyLogs.key, _encodeDays(logs));
+
+  static String _encodeDays(Map<String, DailyLog> logs) =>
+      jsonEncode(logs.map((k, v) => MapEntry(k, v.toJson())));
 
   // ── Weight logs ───────────────────────────────
 
@@ -342,7 +374,7 @@ class StorageService {
   }
 
   Future<void> saveWeightLogs(List<WeightLog> logs) async {
-    await _prefs.setString(
+    await _write(
       _weightLogs.key,
       jsonEncode(logs.map((w) => w.toJson()).toList()),
     );
@@ -355,9 +387,19 @@ class StorageService {
     return json == null ? DailyGoals.defaultGoals : DailyGoals.fromJson(json);
   }
 
-  Future<void> saveDefaultGoals(DailyGoals goals) async {
-    await _prefs.setString(_defaultGoals.key, jsonEncode(goals.toJson()));
-  }
+  /// Stores everything that a change of the goals touches, or nothing.
+  Future<void> saveGoals({
+    required DailyGoals goals,
+    required Map<String, DailyLog> days,
+    required int waterGoalMl,
+    required int waterGlassMl,
+  }) => _writeAll({
+    // The largest one first: it is the most likely to fail.
+    _dailyLogs.key: _encodeDays(days),
+    _defaultGoals.key: jsonEncode(goals.toJson()),
+    _waterGoalMlKey: waterGoalMl,
+    _waterGlassMlKey: waterGlassMl,
+  });
 
   // ── Favorite meals ────────────────────────────
 
@@ -370,7 +412,7 @@ class StorageService {
   }
 
   Future<void> saveFavoriteMeals(List<Meal> meals) async {
-    await _prefs.setString(
+    await _write(
       _favoriteMeals.key,
       jsonEncode(meals.map((m) => m.toJson()).toList()),
     );
@@ -410,8 +452,29 @@ class StorageService {
         .toList();
   }
 
+  /// Stores the given parts of the library together, or none of them.
+  Future<void> saveLibrary({
+    List<SavedFood>? foods,
+    List<FoodCategory>? categories,
+    List<FoodCategorySortPreset>? presets,
+    FoodCategorySortSelection? selection,
+  }) => _writeAll({
+    if (foods != null)
+      _savedFoods.key: jsonEncode([for (final f in foods) f.toJson()]),
+    if (categories != null)
+      _foodCategories.key: jsonEncode([
+        for (final c in categories) c.toJson(),
+      ]),
+    if (presets != null)
+      _foodCategorySortPresets.key: jsonEncode([
+        for (final p in presets) p.toJson(),
+      ]),
+    if (selection != null)
+      _foodCategorySortSelection.key: jsonEncode(selection.toJson()),
+  });
+
   Future<void> saveFoodCategories(List<FoodCategory> categories) async {
-    await _prefs.setString(
+    await _write(
       _foodCategories.key,
       jsonEncode(categories.map((c) => c.toJson()).toList()),
     );
@@ -427,15 +490,6 @@ class StorageService {
         [];
   }
 
-  Future<void> saveFoodCategorySortPresets(
-    List<FoodCategorySortPreset> presets,
-  ) async {
-    await _prefs.setString(
-      _foodCategorySortPresets.key,
-      jsonEncode(presets.map((preset) => preset.toJson()).toList()),
-    );
-  }
-
   Future<FoodCategorySortSelection> loadFoodCategorySortSelection() async {
     final json =
         await _read(_foodCategorySortSelection) as Map<String, dynamic>?;
@@ -447,7 +501,7 @@ class StorageService {
   Future<void> saveFoodCategorySortSelection(
     FoodCategorySortSelection selection,
   ) async {
-    await _prefs.setString(
+    await _write(
       _foodCategorySortSelection.key,
       jsonEncode(selection.toJson()),
     );
@@ -515,7 +569,7 @@ class StorageService {
   }
 
   Future<void> saveExerciseLogs(Map<String, List<ExerciseEntry>> logs) async {
-    await _prefs.setString(
+    await _write(
       _exerciseLogs.key,
       jsonEncode(
         logs.map((k, v) => MapEntry(k, v.map((e) => e.toJson()).toList())),
@@ -534,7 +588,7 @@ class StorageService {
   }
 
   Future<void> saveSavedExercises(List<SavedExercise> exercises) async {
-    await _prefs.setString(
+    await _write(
       _savedExercises.key,
       jsonEncode(exercises.map((e) => e.toJson()).toList()),
     );
@@ -548,7 +602,7 @@ class StorageService {
   }
 
   Future<void> saveStreakData(StreakData data) async {
-    await _prefs.setString(_streakData.key, jsonEncode(data.toJson()));
+    await _write(_streakData.key, jsonEncode(data.toJson()));
   }
 
   // ── App settings ──────────────────────────────
@@ -559,7 +613,7 @@ class StorageService {
       _prefs.getBool(_enableWorkoutTrackingKey) ?? true;
 
   Future<void> saveEnableWorkoutTracking(bool value) async =>
-      _prefs.setBool(_enableWorkoutTrackingKey, value);
+      _write(_enableWorkoutTrackingKey, value);
 
   // ── Water ─────────────────────────────────────
 
@@ -571,10 +625,6 @@ class StorageService {
   int loadWaterGlassMl() =>
       _prefs.getInt(_waterGlassMlKey) ?? defaultWaterGlassMl;
 
-  Future<void> saveWaterGoalMl(int ml) => _write(_waterGoalMlKey, ml);
-
-  Future<void> saveWaterGlassMl(int ml) => _write(_waterGlassMlKey, ml);
-
   // ── Macro tracking ────────────────────────────
 
   static const _trackProteinKey = 'track_protein';
@@ -584,14 +634,14 @@ class StorageService {
   Future<bool> loadTrackProtein() async =>
       _prefs.getBool(_trackProteinKey) ?? true;
   Future<void> saveTrackProtein(bool v) async =>
-      _prefs.setBool(_trackProteinKey, v);
+      _write(_trackProteinKey, v);
 
   Future<bool> loadTrackCarbs() async => _prefs.getBool(_trackCarbsKey) ?? true;
   Future<void> saveTrackCarbs(bool v) async =>
-      _prefs.setBool(_trackCarbsKey, v);
+      _write(_trackCarbsKey, v);
 
   Future<bool> loadTrackFat() async => _prefs.getBool(_trackFatKey) ?? true;
-  Future<void> saveTrackFat(bool v) async => _prefs.setBool(_trackFatKey, v);
+  Future<void> saveTrackFat(bool v) async => _write(_trackFatKey, v);
 
   // ── Custom nutrients ──────────────────────────
 
@@ -601,7 +651,7 @@ class StorageService {
   }
 
   Future<void> saveCustomNutrients(List<String> nutrients) async =>
-      _prefs.setString(_customNutrients.key, jsonEncode(nutrients));
+      _write(_customNutrients.key, jsonEncode(nutrients));
 
   // ── Streak rules ──────────────────────────────
 
@@ -613,22 +663,22 @@ class StorageService {
   Future<bool> loadStreakRequireCalories() async =>
       _prefs.getBool(_streakRequireCaloriesKey) ?? true;
   Future<void> saveStreakRequireCalories(bool v) async =>
-      _prefs.setBool(_streakRequireCaloriesKey, v);
+      _write(_streakRequireCaloriesKey, v);
 
   Future<bool> loadStreakRequireProtein() async =>
       _prefs.getBool(_streakRequireProteinKey) ?? true;
   Future<void> saveStreakRequireProtein(bool v) async =>
-      _prefs.setBool(_streakRequireProteinKey, v);
+      _write(_streakRequireProteinKey, v);
 
   Future<bool> loadStreakRequireCarbs() async =>
       _prefs.getBool(_streakRequireCarbsKey) ?? false;
   Future<void> saveStreakRequireCarbs(bool v) async =>
-      _prefs.setBool(_streakRequireCarbsKey, v);
+      _write(_streakRequireCarbsKey, v);
 
   Future<bool> loadStreakRequireFat() async =>
       _prefs.getBool(_streakRequireFatKey) ?? false;
   Future<void> saveStreakRequireFat(bool v) async =>
-      _prefs.setBool(_streakRequireFatKey, v);
+      _write(_streakRequireFatKey, v);
 
   // ── Streak threshold ──────────────────────────
 
@@ -637,7 +687,7 @@ class StorageService {
   Future<double> loadStreakThreshold() async =>
       _prefs.getDouble(_streakThresholdKey) ?? 0.90;
   Future<void> saveStreakThreshold(double v) async =>
-      _prefs.setDouble(_streakThresholdKey, v);
+      _write(_streakThresholdKey, v);
 
   // ── JSON backup / restore ─────────────────────
 

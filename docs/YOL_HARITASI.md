@@ -19,6 +19,7 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 - [x] P10: Gramla giriş
 - [x] P11: Hızlı ekleme
 - [x] P12: Otomatik yedek
+- [x] P13: Sessiz kayıt hataları (B-32, B-33, B-37, B-38)
 - [ ] iOS derleme akışı: AI adresi ve sabit Flutter sürümü (B-12). iOS kullanılacağı zaman
 
 ## Sonrası

@@ -631,5 +631,15 @@
   "weekWeightChange": "Weight change",
   "weekWorkoutDays": "Workout days",
   "weekAveragedDays": "Days in the average",
-  "weekSummaryNote": "Averages leave out today, cheat days and days without a record. Days that met the goal follow your streak rule, so cheat days count."
+  "weekSummaryNote": "Averages leave out today, cheat days and days without a record. Days that met the goal follow your streak rule, so cheat days count.",
+  "replaceFoodTitle": "Replace saved food?",
+  "replaceFoodBody": "“{name}” is already in your foods with different values. Saving replaces them.",
+  "@replaceFoodBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replace": "Replace"
 }

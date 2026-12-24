@@ -1192,4 +1192,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get weekSummaryNote =>
       'Las medias no incluyen hoy, los cheat days ni los días sin registro. Los días con objetivo cumplido siguen la regla de tu racha: los cheat days cuentan.';
+
+  @override
+  String get replaceFoodTitle => '¿Reemplazar el alimento guardado?';
+
+  @override
+  String replaceFoodBody(String name) {
+    return '“$name” ya está guardado con otros valores. Al guardar se reemplazarán.';
+  }
+
+  @override
+  String get replace => 'Reemplazar';
 }

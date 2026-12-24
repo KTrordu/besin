@@ -13,6 +13,7 @@ import '../utils/number_input.dart';
 import '../utils/totals_scaler.dart';
 import '../widgets/ai_prompt_card.dart';
 import '../widgets/barcode_scan_page.dart';
+import '../widgets/confirm_replace_food.dart';
 import '../widgets/decimal_field.dart';
 import '../widgets/draft_form.dart';
 import '../widgets/field_row.dart';
@@ -354,10 +355,41 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    await saveOnce(_saveMeal);
+    // Editing a meal that already was a favorite never touches the library.
+    final favorite = _addToFavorites && !_wasFavorite ? _enteredFood() : null;
+    await saveOnce(
+      () => _saveMeal(favorite),
+      // Before the meal: cancelling must not leave half of it saved.
+      confirm: favorite == null
+          ? null
+          : () => confirmReplaceFood(context, favorite),
+    );
   }
 
-  Future<void> _saveMeal() async {
+  /// One serving of what the form shows, for the library.
+  SavedFood _enteredFood() {
+    final qty = _quantityCtrl.number ?? 0;
+    // The form shows the meal's totals while editing and one serving when
+    // adding. A Meal stores totals, a SavedFood stores one serving.
+    final servings = _showsTotals && qty > 0 ? qty : 1.0;
+    final extraNutrients = _collectExtraNutrients(
+      context.read<NutritionProvider>().customNutrients,
+    );
+    return SavedFood(
+      id: 'fav_${DateTime.now().millisecondsSinceEpoch}',
+      name: _nameCtrl.text.trim(),
+      calories: _caloriesCtrl.number! / servings,
+      protein: (_proteinCtrl.number ?? 0) / servings,
+      carbs: (_carbsCtrl.number ?? 0) / servings,
+      fat: (_fatCtrl.number ?? 0) / servings,
+      barcode: _barcode,
+      extraNutrients: extraNutrients.map((k, v) => MapEntry(k, v / servings)),
+      servingGrams: _quantityCtrl.servingGrams,
+      createdAt: DateTime.now(),
+    );
+  }
+
+  Future<void> _saveMeal(SavedFood? favorite) async {
     final provider = context.read<NutritionProvider>();
 
     // Macros with tracking off have no field, but their controller still holds
@@ -369,10 +401,8 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     final extraNutrients = _collectExtraNutrients(provider.customNutrients);
     final qty = _quantityCtrl.number!;
 
-    // The form shows the meal's totals while editing and one serving when
-    // adding. A Meal stores totals, a SavedFood stores one serving.
+    // A Meal stores totals, see [_enteredFood].
     final toTotal = _showsTotals ? 1.0 : qty;
-    final servings = _showsTotals && qty > 0 ? qty : 1.0;
 
     final meal = Meal(
       id: widget.meal?.id ?? draftNewId,
@@ -394,24 +424,8 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
     // Replaces the edited meal, or adds it should it no longer exist.
     await provider.addMeal(meal, day: _day);
 
-    // Editing a meal that already was a favorite never touches the library.
-    if (_addToFavorites && !_wasFavorite && mounted) {
-      await context.read<FoodLibraryProvider>().addSavedFood(
-        SavedFood(
-          id: 'fav_${DateTime.now().millisecondsSinceEpoch}',
-          name: _nameCtrl.text.trim(),
-          calories: calories / servings,
-          protein: protein / servings,
-          carbs: carbs / servings,
-          fat: fat / servings,
-          barcode: _barcode,
-          extraNutrients: extraNutrients.map(
-            (k, v) => MapEntry(k, v / servings),
-          ),
-          servingGrams: _quantityCtrl.servingGrams,
-          createdAt: DateTime.now(),
-        ),
-      );
+    if (favorite != null && mounted) {
+      await context.read<FoodLibraryProvider>().addSavedFood(favorite);
     }
 
     await finishDraft();
@@ -420,27 +434,16 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
 
   Future<void> _saveToFavoritesOnly() async {
     if (!_formKey.currentState!.validate()) return;
-    await saveOnce(_saveFavorite);
+    final food = _enteredFood();
+    await saveOnce(
+      () => _saveFavorite(food),
+      confirm: () => confirmReplaceFood(context, food),
+    );
   }
 
-  Future<void> _saveFavorite() async {
+  Future<void> _saveFavorite(SavedFood food) async {
     final l10n = _l10n;
-    final provider = context.read<NutritionProvider>();
-    final extraNutrients = _collectExtraNutrients(provider.customNutrients);
-    await context.read<FoodLibraryProvider>().addSavedFood(
-      SavedFood(
-        id: 'fav_${DateTime.now().millisecondsSinceEpoch}',
-        name: _nameCtrl.text.trim(),
-        calories: _caloriesCtrl.number!,
-        protein: _proteinCtrl.number ?? 0,
-        carbs: _carbsCtrl.number ?? 0,
-        fat: _fatCtrl.number ?? 0,
-        barcode: _barcode,
-        extraNutrients: extraNutrients,
-        servingGrams: _quantityCtrl.servingGrams,
-        createdAt: DateTime.now(),
-      ),
-    );
+    await context.read<FoodLibraryProvider>().addSavedFood(food);
     await finishDraft();
     if (mounted) {
       ScaffoldMessenger.of(

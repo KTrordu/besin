@@ -19,6 +19,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P10 | Gramla giriş | Özellik | Bitti (2026-12-24) |
 | P11 | Hızlı ekleme | Özellik | Bitti (2026-12-24) |
 | P12 | Otomatik yedek | Özellik | Bitti (2026-12-24) |
+| P13 | Sessiz kayıt hataları | B-32, B-33, B-37, B-38 | Bitti (2026-12-24) |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
 
@@ -272,4 +273,16 @@ Kayıt
 Test
 - 24 saat kuralı, saatin geri alınması, boş veri, yarım yazma, silme kuralı, yabancı dosyalar, kaybolan izin ve otomatik yedeğin geri yüklenmesi için test yaz.
 - Kotlin tarafı bu testlerde çalışmaz. APK'nın derlendiğini kontrol et. Emülatör varsa klasör seçimini, yedek almayı ve uygulamayı yeniden başlatınca iznin kaldığını orada dene. Yoksa denemediğini yaz.
+```
+
+## P13: Sessiz kayıt hataları
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy.
+
+- B-32: Su, antrenman türü, cheat day, hedef, kilo, kategori, egzersiz ve ayarlar diske yazılamazsa ekrandaki değer eski haline dönsün ve kullanıcı uyarılsın. Öğün kaydındaki mevcut yaklaşımı kullan.
+- Hızlı art arda dokunuşlarda (örneğin +250 ml) başarısız bir yazma, sonradan başarıyla kaydedilen değeri geri almasın. Hedef değişiminde varsayılan hedef ile günlerin hedefi birbirinden kopmasın.
+- B-33: 0 kalorili tarif öğün olarak eklenebilsin. Bütün miktarlar 0 ise yine engellensin.
+- Kütüphaneye aynı adla besin kaydetmenin eski değerleri uyarısız değiştirip değiştirmediğini doğrula. Değiştiriyorsa kaydetmeden önce onay iste. Vazgeçilirse form ve taslak dursun, öğün de yarım kaydedilmesin.
+- Her madde için önce başarısız olan testi yaz.
 ```

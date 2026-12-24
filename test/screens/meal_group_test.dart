@@ -120,6 +120,46 @@ void main() {
     expect(logged().extraNutrients, {'Fiber': 5});
   });
 
+  testWidgets('B-33: a recipe without calories can be logged', (t) async {
+    RecipeIngredient free(String name) => RecipeIngredient(
+      id: name,
+      name: name,
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+    );
+    final recipe = Recipe(
+      id: 'tea',
+      name: 'Tea',
+      ingredients: [free('Water'), free('Leaves')],
+      createdAt: DateTime(2026),
+    );
+    await app.open(t, Scaffold(body: UseRecipeSheet(recipe: recipe)));
+    bool enabled() => t
+        .widget<ButtonStyleButton>(
+          find.ancestor(
+            of: find.text(en.logRecipe),
+            matching: find.bySubtype<ButtonStyleButton>(),
+          ),
+        )
+        .enabled;
+    final amounts = find.widgetWithText(TextField, en.quantityLabel);
+
+    // Nothing would be left of the meal.
+    await t.enterText(amounts.first, '0');
+    await t.enterText(amounts.last, '');
+    await t.pump();
+    expect(enabled(), isFalse);
+
+    await t.enterText(amounts.last, '1');
+    await t.pump();
+    expect(enabled(), isTrue);
+    await tapText(t, en.logRecipe);
+    expect(logged().calories, 0);
+    expect(logged().items.single.name, 'Leaves');
+  });
+
   testWidgets('scanning a saved food replaces the nutrients of the old one', (
     t,
   ) async {

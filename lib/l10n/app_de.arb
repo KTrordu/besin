@@ -419,5 +419,8 @@
   "weekWeightChange": "Gewichtsänderung",
   "weekWorkoutDays": "Trainingstage",
   "weekAveragedDays": "Tage im Durchschnitt",
-  "weekSummaryNote": "Durchschnitte ohne heute, Cheat Days und Tage ohne Eintrag. Tage mit erreichtem Ziel folgen deiner Serienregel, Cheat Days zählen also mit."
+  "weekSummaryNote": "Durchschnitte ohne heute, Cheat Days und Tage ohne Eintrag. Tage mit erreichtem Ziel folgen deiner Serienregel, Cheat Days zählen also mit.",
+  "replaceFoodTitle": "Gespeichertes Lebensmittel ersetzen?",
+  "replaceFoodBody": "„{name}“ ist bereits mit anderen Werten gespeichert. Beim Speichern werden sie ersetzt.",
+  "replace": "Ersetzen"
 }

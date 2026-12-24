@@ -5,6 +5,7 @@ import '../models/exercise_log.dart';
 import '../providers/workout_provider.dart';
 import '../utils/number_input.dart';
 import '../widgets/date_selector.dart';
+import '../widgets/save_warning.dart';
 import 'exercise_stats_screen.dart';
 
 /// Workout tab: per-day exercise log (sets × reps × weight) with free-text
@@ -15,6 +16,7 @@ class WorkoutScreen extends StatelessWidget {
   Future<void> _addExercise(BuildContext context) async {
     final provider = context.read<WorkoutProvider>();
     final day = provider.selectedDate;
+    final warning = SaveWarning.of(context);
     final entry = await showModalBottomSheet<ExerciseEntry>(
       context: context,
       isScrollControlled: true,
@@ -23,12 +25,13 @@ class WorkoutScreen extends StatelessWidget {
       ),
     );
     if (entry == null) return;
-    await provider.addEntry(entry, day: day);
+    await warning.run(() => provider.addEntry(entry, day: day));
   }
 
   Future<void> _removeSaved(BuildContext context, SavedExercise saved) async {
     final l10n = AppLocalizations.of(context)!;
     final provider = context.read<WorkoutProvider>();
+    final warning = SaveWarning.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -46,7 +49,8 @@ class WorkoutScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed == true) await provider.deleteSavedExercise(saved.id);
+    if (confirmed != true) return;
+    await warning.run(() => provider.deleteSavedExercise(saved.id));
   }
 
   @override
@@ -76,7 +80,9 @@ class WorkoutScreen extends StatelessWidget {
               sliver: SliverToBoxAdapter(
                 child: _SavedExercisesBar(
                   exercises: provider.savedExercises,
-                  onTap: provider.addEntryFromSaved,
+                  onTap: (exercise) => SaveWarning.of(
+                    context,
+                  ).run(() => provider.addEntryFromSaved(exercise)),
                   onRemove: (exercise) => _removeSaved(context, exercise),
                 ),
               ),
@@ -251,6 +257,7 @@ class _ExerciseCard extends StatelessWidget {
     // Read up front: this card is gone if the day changes meanwhile.
     final provider = context.read<WorkoutProvider>();
     final day = provider.selectedDate;
+    final warning = SaveWarning.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -273,35 +280,41 @@ class _ExerciseCard extends StatelessWidget {
       ),
     );
     if (confirmed != true) return;
-    await provider.deleteEntry(entry.id, day: day);
+    await warning.run(() => provider.deleteEntry(entry.id, day: day));
   }
 
   Future<void> _addSet(BuildContext context) async {
     // Read up front: this card is gone if the day changes meanwhile.
     final provider = context.read<WorkoutProvider>();
     final day = provider.selectedDate;
+    final warning = SaveWarning.of(context);
     final set = await showModalBottomSheet<ExerciseSet>(
       context: context,
       isScrollControlled: true,
       builder: (_) => const _SetEditorSheet(),
     );
     if (set == null) return;
-    await provider.addSet(entry.id, set, day: day);
+    await warning.run(() => provider.addSet(entry.id, set, day: day));
   }
 
   Future<void> _toggleSaved(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final provider = context.read<WorkoutProvider>();
+    final warning = SaveWarning.of(context);
     if (provider.isExerciseSaved(entry.name)) {
-      await provider.deleteSavedExerciseByName(entry.name);
+      await warning.run(() => provider.deleteSavedExerciseByName(entry.name));
     } else {
-      await provider.addSavedExercise(SavedExercise(
-        id: 'sx_${DateTime.now().millisecondsSinceEpoch}',
-        name: entry.name,
-        sets: List.of(entry.sets),
-        createdAt: DateTime.now(),
-      ));
-      if (context.mounted) {
+      final saved = await warning.run(
+        () => provider.addSavedExercise(
+          SavedExercise(
+            id: 'sx_${DateTime.now().millisecondsSinceEpoch}',
+            name: entry.name,
+            sets: List.of(entry.sets),
+            createdAt: DateTime.now(),
+          ),
+        ),
+      );
+      if (saved && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.exerciseSavedSnack)),
         );
@@ -381,9 +394,12 @@ class _ExerciseCard extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.close, size: 16),
                     visualDensity: VisualDensity.compact,
-                    onPressed: () => context
-                        .read<WorkoutProvider>()
-                        .removeSet(entry.id, i),
+                    onPressed: () {
+                      final provider = context.read<WorkoutProvider>();
+                      SaveWarning.of(
+                        context,
+                      ).run(() => provider.removeSet(entry.id, i));
+                    },
                   ),
                 ],
               ),

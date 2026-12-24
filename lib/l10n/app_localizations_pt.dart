@@ -1187,4 +1187,15 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get weekSummaryNote =>
       'As médias não incluem hoje, cheat days nem dias sem registro. Os dias com meta atingida seguem a regra da sua sequência: cheat days contam.';
+
+  @override
+  String get replaceFoodTitle => 'Substituir o alimento salvo?';
+
+  @override
+  String replaceFoodBody(String name) {
+    return '“$name” já está salvo com outros valores. Ao salvar, eles serão substituídos.';
+  }
+
+  @override
+  String get replace => 'Substituir';
 }

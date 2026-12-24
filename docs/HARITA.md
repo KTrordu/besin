@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-24 (P12 sonrası).
+Son güncelleme: 2026-12-24 (P13 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -34,7 +34,13 @@ Ekranlar -> OpenFoodFactsService  (barkod)
 Ekranlar -> AiFoodService -> ai_proxy Worker -> Gemini
 ```
 
-Her değişiklik aynı yolu izler: ekran provider metodunu çağırır, provider belleği günceller, ilgili anahtarın **tamamını** diske yazar, `notifyListeners()` çağırır.
+Her değişiklik aynı yolu izler: ekran provider metodunu çağırır, provider yeni değeri hazırlar, ilgili anahtarın **tamamını** diske yazar, yazılınca belleği günceller ve `notifyListeners()` çağırır.
+
+**Değişiklik kuralı:** Besin, öğün, antrenman ve ayar değişiklikleri provider'ın `ChangeQueue` kuyruğunda sırayla çalışır (`utils/change_queue.dart`). Yazılamayan değişiklik hata fırlatır ve hiçbir şeyi değiştirmez; sıradaki değişiklik gerçekten kaydedilmiş değerden başlar.
+- Kuyruktaki bir iş, aynı kuyruğa giren başka bir metodu beklememeli (kilitlenir). Tarih gibi seçimler kuyruğa girmeden okunur.
+- Birlikte değişen anahtarlar `StorageService._writeAll` ile yazılır (`saveGoals`, `saveLibrary`): biri yazılamazsa öncekiler geri konur. Android yazılamayan değeri bellekte tuttuğu için eski değer her zaman geri konur.
+- Seri kaydının yazılamaması hata sayılmaz, günlerden yeniden hesaplanır.
+- Ekranlar kullanıcıyı `SaveWarning` ile uyarır (`widgets/save_warning.dart`). Form ve pencerelerde `SaveOnce` ya da `showSaveError` kullanılır, çünkü alttaki mesaj pencerenin arkasında kalır.
 
 Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provider'ının `init()` metodu birlikte beklenir, ardından `DraftProvider` yüklenir. Bozuk tek kayıtlar atlanır ve kullanıcıya bildirilir. Bir koleksiyonun tamamı okunamıyorsa uygulama yerine `InitErrorApp` gösterilir: telefonun dilinde, "ham veriyi dışa aktar" düğmesiyle. Sekmeler ilk açıldıklarında kurulur, sonra `Offstage` içinde canlı kalır. Sıra numarasıyla değil `_Tab` ile izlenirler; antrenman takibi kapalıyken Antrenman sekmesi gizlenir, kayıtları durur.
 
@@ -64,8 +70,11 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Alfabetik sıralama (Türkçe harfler), aksansız arama | `utils/name_order.dart` (`compareNames`, `searchKey`) |
 | Yan yana, sığmazsa alt alta form alanları | `widgets/field_row.dart` (`FieldRow`, `widthForFont`) |
 | Ortak sayı alanı (öğün, tarif, kayıtlı besin formları) | `widgets/decimal_field.dart` |
-| Su hedefi ve bardak boyu | Ayarlar > Günlük Hedefler; `NutritionProvider.updateWaterSettings`, sınırlar ve varsayılanlar `models/daily_log.dart` |
+| Su hedefi ve bardak boyu | Ayarlar > Günlük Hedefler; `NutritionProvider.updateDefaultGoals` (hedeflerle birlikte), sınırlar ve varsayılanlar `models/daily_log.dart` |
 | Çift dokunmada iki kez kaydetmeyi önleme | `widgets/save_once.dart` |
+| Kaydedilemeyen değişikliğin uyarısı | `widgets/save_warning.dart` (`SaveWarning`) |
+| Değişiklikleri sıraya koyma | `utils/change_queue.dart` (`ChangeQueue`) |
+| Aynı adlı besinin değerleri değişmeden önce onay | `widgets/confirm_replace_food.dart`, `FoodLibraryProvider.foodReplacedBy` |
 | Hedefler, bugünkü kilo, seri kuralları, CSV, yedekleme | `screens/settings_screen.dart` |
 | Kilo geçmişi: ekleme, düzeltme, silme | `screens/weight_history_screen.dart` |
 | Otomatik yedek: ne zaman, hangi dosya, hata, uyarı süresi | `providers/auto_backup_provider.dart`, `models/auto_backup_state.dart` |

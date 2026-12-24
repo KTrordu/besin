@@ -1196,4 +1196,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get weekSummaryNote =>
       'Les moyennes excluent aujourd\'hui, les cheat days et les jours sans donnée. Les jours d\'objectif atteint suivent la règle de ta série : les cheat days comptent.';
+
+  @override
+  String get replaceFoodTitle => 'Remplacer l’aliment enregistré ?';
+
+  @override
+  String replaceFoodBody(String name) {
+    return '« $name » est déjà enregistré avec d’autres valeurs. L’enregistrement les remplacera.';
+  }
+
+  @override
+  String get replace => 'Remplacer';
 }

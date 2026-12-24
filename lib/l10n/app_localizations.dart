@@ -2229,6 +2229,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Averages leave out today, cheat days and days without a record. Days that met the goal follow your streak rule, so cheat days count.'**
   String get weekSummaryNote;
+
+  /// No description provided for @replaceFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace saved food?'**
+  String get replaceFoodTitle;
+
+  /// No description provided for @replaceFoodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is already in your foods with different values. Saving replaces them.'**
+  String replaceFoodBody(String name);
+
+  /// No description provided for @replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replace;
 }
 
 class _AppLocalizationsDelegate

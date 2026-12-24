@@ -140,6 +140,10 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
   bool get _hasQtyError =>
       List.generate(_qtyCtrls.length, _qtyErrorAt).contains(true);
 
+  /// Whether at least one ingredient would be in the meal.
+  bool get _hasItems =>
+      List.generate(_qtyCtrls.length, _qtyAt).any((qty) => qty > 0);
+
   double get _totalCalories {
     var sum = 0.0;
     for (var i = 0; i < widget.recipe.ingredients.length; i++) {
@@ -415,7 +419,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                       ),
                       const SizedBox(height: 16),
                       FilledButton.icon(
-                        onPressed: _totalCalories <= 0 || _hasQtyError
+                        onPressed: !_hasItems || _hasQtyError
                             ? null
                             : () => saveOnce(_log),
                         icon: const Icon(Icons.add),

@@ -69,7 +69,11 @@ void main() {
     expect(find.text(en.daysCount(1)), findsWidgets);
 
     // An open statistics screen follows a change of the goal alone.
-    await app.nutrition.updateWaterSettings(goalMl: 1600, glassMl: 300);
+    await app.nutrition.updateDefaultGoals(
+      app.nutrition.defaultGoals,
+      waterGoalMl: 1600,
+      waterGlassMl: 300,
+    );
     await t.pumpAndSettle();
     expect(find.text('≥ 1600 ml / day'), findsOneWidget);
 
@@ -98,7 +102,11 @@ void main() {
   });
 
   testWidgets('the water card fits a small phone with a large font', (t) async {
-    await app.nutrition.updateWaterSettings(goalMl: 10000, glassMl: 2000);
+    await app.nutrition.updateDefaultGoals(
+      app.nutrition.defaultGoals,
+      waterGoalMl: 10000,
+      waterGlassMl: 2000,
+    );
     await app.nutrition.addWater(2000);
     await app.openDashboard(t);
     t.view.physicalSize = const Size(320, 568);
@@ -123,11 +131,11 @@ void main() {
       final s = StorageService(documentsDirectory: () async => documents);
       await s.ensureInitialized();
       expect(s.buildBackupMap(), containsPair('waterGoalMl', 2000));
-      await s.saveWaterGoalMl(1500);
-      await s.saveWaterGlassMl(300);
+      await s.writeValue('water_goal_ml', 1500);
+      await s.writeValue('water_glass_ml', 300);
       final backup = s.buildBackupMap();
-      await s.saveWaterGoalMl(3000);
-      await s.saveWaterGlassMl(500);
+      await s.writeValue('water_goal_ml', 3000);
+      await s.writeValue('water_glass_ml', 500);
 
       await s.importDataFromJson(jsonEncode({'version': 2, 'dailyLogs': {}}));
       expect([s.loadWaterGoalMl(), s.loadWaterGlassMl()], [3000, 500]);

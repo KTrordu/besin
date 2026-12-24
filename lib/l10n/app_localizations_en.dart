@@ -1182,4 +1182,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get weekSummaryNote =>
       'Averages leave out today, cheat days and days without a record. Days that met the goal follow your streak rule, so cheat days count.';
+
+  @override
+  String get replaceFoodTitle => 'Replace saved food?';
+
+  @override
+  String replaceFoodBody(String name) {
+    return '“$name” is already in your foods with different values. Saving replaces them.';
+  }
+
+  @override
+  String get replace => 'Replace';
 }

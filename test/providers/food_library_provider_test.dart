@@ -30,7 +30,14 @@ void _stubStorage(
   ).thenAnswer((_) async => List.of(legacyFavorites));
   when(() => s.saveSavedFoods(any())).thenAnswer((_) async {});
   when(() => s.saveFoodCategories(any())).thenAnswer((_) async {});
-  when(() => s.saveFoodCategorySortPresets(any())).thenAnswer((_) async {});
+  when(
+    () => s.saveLibrary(
+      foods: any(named: 'foods'),
+      categories: any(named: 'categories'),
+      presets: any(named: 'presets'),
+      selection: any(named: 'selection'),
+    ),
+  ).thenAnswer((_) async {});
   when(() => s.saveFoodCategorySortSelection(any())).thenAnswer((_) async {});
   when(() => s.saveRecipes(any())).thenAnswer((_) async {});
   when(() => s.clearLegacyFavorites()).thenAnswer((_) async {});

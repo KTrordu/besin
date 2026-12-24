@@ -5,6 +5,8 @@ import '../l10n/app_localizations.dart';
 import '../models/weight_log.dart';
 import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/save_once.dart';
+import '../widgets/save_warning.dart';
 
 String _formatDate(BuildContext context, DateTime date) => DateFormat(
   'd MMMM yyyy',
@@ -25,6 +27,7 @@ class WeightHistoryScreen extends StatelessWidget {
   Future<void> _delete(BuildContext context, WeightLog log) async {
     final l10n = AppLocalizations.of(context)!;
     final provider = context.read<NutritionProvider>();
+    final warning = SaveWarning.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -42,7 +45,8 @@ class WeightHistoryScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed == true) await provider.deleteWeight(log.date);
+    if (confirmed != true) return;
+    await warning.run(() => provider.deleteWeight(log.date));
   }
 
   @override
@@ -94,7 +98,7 @@ class _WeightDialog extends StatefulWidget {
   State<_WeightDialog> createState() => _WeightDialogState();
 }
 
-class _WeightDialogState extends State<_WeightDialog> {
+class _WeightDialogState extends State<_WeightDialog> with SaveOnce {
   final _formKey = GlobalKey<FormState>();
   late final _weightCtrl = DecimalController(widget.log?.weightKg);
   late DateTime _date =
@@ -119,14 +123,16 @@ class _WeightDialogState extends State<_WeightDialog> {
     if (picked != null && mounted) setState(() => _date = picked);
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    context.read<NutritionProvider>().saveWeight(
-      _weightCtrl.number!,
-      day: _date,
-      replacing: widget.log?.date,
-    );
-    Navigator.pop(context);
+    await saveOnce(() async {
+      await context.read<NutritionProvider>().saveWeight(
+        _weightCtrl.number!,
+        day: _date,
+        replacing: widget.log?.date,
+      );
+      if (mounted) Navigator.pop(context);
+    });
   }
 
   @override

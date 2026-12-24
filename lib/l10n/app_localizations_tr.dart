@@ -1182,4 +1182,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get weekSummaryNote =>
       'Ortalamalara bugün, cheat day ve kayıtsız günler katılmaz. Hedefe ulaşılan günler seri kuralına göre sayılır, cheat day de dahildir.';
+
+  @override
+  String get replaceFoodTitle => 'Kayıtlı besin değiştirilsin mi?';
+
+  @override
+  String replaceFoodBody(String name) {
+    return '“$name” besinlerinizde farklı değerlerle kayıtlı. Kaydederseniz eski değerlerin yerine yenileri geçer.';
+  }
+
+  @override
+  String get replace => 'Değiştir';
 }

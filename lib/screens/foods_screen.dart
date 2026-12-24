@@ -10,6 +10,7 @@ import '../models/saved_food.dart';
 import '../providers/draft_provider.dart';
 import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/save_warning.dart';
 import 'recipe_edit_screen.dart';
 import 'saved_food_edit_screen.dart';
 import 'use_recipe_sheet.dart';
@@ -105,7 +106,8 @@ class _FavoritesTab extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final name = await _promptCategoryName(context, title: l10n.addCategory);
     if (name == null || !context.mounted) return;
-    await context.read<FoodLibraryProvider>().addCategory(name);
+    final lib = context.read<FoodLibraryProvider>();
+    await SaveWarning.of(context).run(() => lib.addCategory(name));
   }
 
   @override
@@ -202,6 +204,21 @@ String _categorySortLabel(FoodLibraryProvider lib, AppLocalizations l10n) {
 class _CategoryOrderSheet extends StatelessWidget {
   const _CategoryOrderSheet();
 
+  Future<void> _change(
+    BuildContext context,
+    Future<void> Function() save,
+  ) async {
+    try {
+      await save();
+    } catch (_) {
+      if (!context.mounted) return;
+      await showSaveError(
+        context,
+        AppLocalizations.of(context)!.changeNotSaved,
+      );
+    }
+  }
+
   Future<List<String>?> _chooseOrder(
     BuildContext context,
     List<FoodCategory> categories,
@@ -264,7 +281,9 @@ class _CategoryOrderSheet extends StatelessWidget {
         languageCode: l10n.localeName,
       ),
     );
-    if (ids != null && context.mounted) await lib.reorderCategories(ids);
+    if (ids != null && context.mounted) {
+      await _change(context, () => lib.reorderCategories(ids));
+    }
   }
 
   Future<void> _createPreset(BuildContext context) async {
@@ -284,7 +303,7 @@ class _CategoryOrderSheet extends StatelessWidget {
       ),
     );
     if (ids != null && context.mounted) {
-      await lib.addCategorySortPreset(name, ids);
+      await _change(context, () => lib.addCategorySortPreset(name, ids));
     }
   }
 
@@ -308,8 +327,10 @@ class _CategoryOrderSheet extends StatelessWidget {
         ),
         title: Text(label),
         trailing: trailing,
-        onTap: () =>
-            lib.selectCategorySort(FoodCategorySortSelection(mode: mode)),
+        onTap: () => _change(
+          context,
+          () => lib.selectCategorySort(FoodCategorySortSelection(mode: mode)),
+        ),
       );
     }
 
@@ -361,13 +382,18 @@ class _CategoryOrderSheet extends StatelessWidget {
                       trailing: IconButton(
                         tooltip: l10n.delete,
                         icon: const Icon(Icons.delete_outline),
-                        onPressed: () =>
-                            lib.deleteCategorySortPreset(preset.id),
+                        onPressed: () => _change(
+                          context,
+                          () => lib.deleteCategorySortPreset(preset.id),
+                        ),
                       ),
-                      onTap: () => lib.selectCategorySort(
-                        FoodCategorySortSelection(
-                          mode: FoodCategorySortMode.preset,
-                          presetId: preset.id,
+                      onTap: () => _change(
+                        context,
+                        () => lib.selectCategorySort(
+                          FoodCategorySortSelection(
+                            mode: FoodCategorySortMode.preset,
+                            presetId: preset.id,
+                          ),
                         ),
                       ),
                     ),
@@ -410,10 +436,10 @@ class _CategoryHeader extends StatelessWidget {
       initial: title,
     );
     if (name == null || !context.mounted) return;
-    await context.read<FoodLibraryProvider>().renameCategory(
-      category!.id,
-      name,
-    );
+    final lib = context.read<FoodLibraryProvider>();
+    await SaveWarning.of(
+      context,
+    ).run(() => lib.renameCategory(category!.id, name));
   }
 
   Future<void> _delete(BuildContext context) async {
@@ -424,7 +450,8 @@ class _CategoryHeader extends StatelessWidget {
       message: l10n.deleteCategoryConfirm,
     );
     if (!confirmed || !context.mounted) return;
-    await context.read<FoodLibraryProvider>().deleteCategory(category!.id);
+    final lib = context.read<FoodLibraryProvider>();
+    await SaveWarning.of(context).run(() => lib.deleteCategory(category!.id));
   }
 
   @override
@@ -491,7 +518,11 @@ class _FoodTile extends StatelessWidget {
     );
     if (!confirmed || !context.mounted) return;
     final drafts = context.read<DraftProvider>();
-    await context.read<FoodLibraryProvider>().deleteSavedFood(food.id);
+    final lib = context.read<FoodLibraryProvider>();
+    final deleted = await SaveWarning.of(
+      context,
+    ).run(() => lib.deleteSavedFood(food.id));
+    if (!deleted) return;
     await drafts.remove(draftKey(DraftKind.savedFood, recordId: food.id));
   }
 
@@ -563,7 +594,11 @@ class _RecipeCard extends StatelessWidget {
     );
     if (!confirmed || !context.mounted) return;
     final drafts = context.read<DraftProvider>();
-    await context.read<FoodLibraryProvider>().deleteRecipe(recipe.id);
+    final lib = context.read<FoodLibraryProvider>();
+    final deleted = await SaveWarning.of(
+      context,
+    ).run(() => lib.deleteRecipe(recipe.id));
+    if (!deleted) return;
     await drafts.remove(draftKey(DraftKind.recipe, recordId: recipe.id));
   }
 
@@ -674,41 +709,63 @@ Future<String?> _promptCategoryName(
   required String title,
   String? initial,
   String? fieldLabel,
-}) {
-  final l10n = AppLocalizations.of(context)!;
-  final ctrl = TextEditingController(text: initial ?? '');
-  return showDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
+}) => showDialog<String>(
+  context: context,
+  builder: (_) =>
+      _NameDialog(title: title, initial: initial, fieldLabel: fieldLabel),
+);
+
+/// Has a state of its own, because the text field is still there while the
+/// dialog closes: the controller must not be disposed before that.
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.title, this.initial, this.fieldLabel});
+
+  final String title;
+  final String? initial;
+  final String? fieldLabel;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _ctrl = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _ctrl.text.trim();
+    if (name.isNotEmpty) Navigator.pop(context, name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(widget.title),
       content: TextField(
-        controller: ctrl,
+        controller: _ctrl,
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          labelText: fieldLabel ?? l10n.categoryName,
+          labelText: widget.fieldLabel ?? l10n.categoryName,
           border: const OutlineInputBorder(),
         ),
-        onSubmitted: (v) {
-          final name = v.trim();
-          if (name.isNotEmpty) Navigator.pop(ctx, name);
-        },
+        onSubmitted: (_) => _submit(),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(ctx),
+          onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
-          onPressed: () {
-            final name = ctrl.text.trim();
-            if (name.isNotEmpty) Navigator.pop(ctx, name);
-          },
-          child: Text(l10n.save),
-        ),
+        FilledButton(onPressed: _submit, child: Text(l10n.save)),
       ],
-    ),
-  ).whenComplete(ctrl.dispose);
+    );
+  }
 }
 
 Future<bool> _confirmDialog(

@@ -419,5 +419,8 @@
   "weekWeightChange": "Variação de peso",
   "weekWorkoutDays": "Dias de treino",
   "weekAveragedDays": "Dias na média",
-  "weekSummaryNote": "As médias não incluem hoje, cheat days nem dias sem registro. Os dias com meta atingida seguem a regra da sua sequência: cheat days contam."
+  "weekSummaryNote": "As médias não incluem hoje, cheat days nem dias sem registro. Os dias com meta atingida seguem a regra da sua sequência: cheat days contam.",
+  "replaceFoodTitle": "Substituir o alimento salvo?",
+  "replaceFoodBody": "“{name}” já está salvo com outros valores. Ao salvar, eles serão substituídos.",
+  "replace": "Substituir"
 }

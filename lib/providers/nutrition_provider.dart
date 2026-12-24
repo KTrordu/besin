@@ -6,6 +6,7 @@ import '../models/meal.dart';
 import '../models/streak.dart';
 import '../models/weight_log.dart';
 import '../services/storage_service.dart';
+import '../utils/change_queue.dart';
 import '../utils/days.dart';
 
 /// A meal after [NutritionProvider.moveMeal], and what is needed to undo it.
@@ -14,6 +15,11 @@ typedef MovedMeal = ({String oldId, int oldIndex, Meal meal});
 class NutritionProvider extends ChangeNotifier {
   final StorageService _storage;
   final DateTime Function() _clock;
+
+  /// Every change runs in here and follows the same rule: write the new value
+  /// first, then show it. One that cannot be written throws and leaves nothing
+  /// behind, neither here nor for the changes after it.
+  final _changes = ChangeQueue();
 
   NutritionProvider({
     StorageService? storage,
@@ -135,7 +141,7 @@ class NutritionProvider extends ChangeNotifier {
     _currentDay = today;
     _recalculateStreak();
     notifyListeners();
-    await _storage.saveStreakData(_streakData);
+    await _changes.run(_persistStreak);
   }
 
   // ── Meal CRUD ─────────────────────────────────
@@ -143,30 +149,41 @@ class NutritionProvider extends ChangeNotifier {
   // Forms pass the [day] they were opened on: the selected date can move on at
   // midnight while a form is still open. Without it the selected date is used.
 
-  //
-  // They throw, with nothing changed, when the meal cannot be written to disk.
-
   bool hasMeal(String mealId, {required DateTime day}) =>
       dailyLogOf(day).meals.any((m) => m.id == mealId);
 
   /// A meal with the same id is replaced: saving a form twice adds one meal.
-  Future<void> addMeal(Meal meal, {DateTime? day}) async {
+  Future<void> addMeal(Meal meal, {DateTime? day}) {
     final date = day ?? _selectedDate;
-    if (hasMeal(meal.id, day: date)) return updateMeal(meal, day: date);
-    final log = dailyLogOf(date);
-    await _saveMeals(dateKey(date), log, [...log.meals, meal]);
+    return _changes.run(() => _addMeal(meal, date));
   }
 
-  /// Adds a copy of [meal] to [day] and returns it.
-  Future<Meal> copyMeal(Meal meal, {required DateTime day}) async {
-    final copy = meal.duplicate(
-      // Two copies made at the same moment must not replace each other.
-      id: _newMealId((id) => hasMeal(id, day: day)),
-      timestamp: DateTime.now(),
+  Future<void> _addMeal(Meal meal, DateTime day) {
+    final log = dailyLogOf(day);
+    return _saveMeals(
+      dateKey(day),
+      log,
+      hasMeal(meal.id, day: day)
+          ? _replaced(log.meals, meal)
+          : [...log.meals, meal],
     );
-    await addMeal(copy, day: day);
-    return copy;
   }
+
+  static List<Meal> _replaced(List<Meal> meals, Meal updated) => [
+    for (final m in meals) m.id == updated.id ? updated : m,
+  ];
+
+  /// Adds a copy of [meal] to [day] and returns it.
+  Future<Meal> copyMeal(Meal meal, {required DateTime day}) =>
+      _changes.run(() async {
+        final copy = meal.duplicate(
+          // Two copies made at the same moment must not replace each other.
+          id: _newMealId((id) => hasMeal(id, day: day)),
+          timestamp: DateTime.now(),
+        );
+        await _addMeal(copy, day);
+        return copy;
+      });
 
   /// An id for which [isTaken] is false.
   static String _newMealId(bool Function(String id) isTaken) {
@@ -190,7 +207,7 @@ class NutritionProvider extends ChangeNotifier {
     required DateTime to,
     bool Function(String id)? isIdTaken,
     MovedMeal? undoing,
-  }) async {
+  }) => _changes.run(() async {
     final source = dailyLogOf(from);
     final index = source.meals.indexWhere((m) => m.id == mealId);
     if (index < 0 || dateKey(from) == dateKey(to)) return null;
@@ -219,159 +236,158 @@ class NutritionProvider extends ChangeNotifier {
       ),
     });
     return (oldId: mealId, oldIndex: index, meal: moved);
-  }
+  });
 
   Future<void> _saveMeals(String key, DailyLog log, List<Meal> meals) =>
       _saveDays({key: log.copyWith(meals: meals)});
 
   /// Stores [days] in one write, or changes nothing and throws.
   Future<void> _saveDays(Map<String, DailyLog> days) async {
-    final before = {for (final key in days.keys) key: _dailyLogs[key]};
-    _dailyLogs.addAll(days);
-    try {
-      await _storage.saveDailyLogs(_dailyLogs);
-    } catch (_) {
-      // All or none: putting back one day of a move could double the meal.
-      if (days.entries.every((e) => identical(_dailyLogs[e.key], e.value))) {
-        for (final MapEntry(:key, value: old) in before.entries) {
-          old == null ? _dailyLogs.remove(key) : _dailyLogs[key] = old;
-        }
-      }
-      rethrow;
-    }
+    final logs = {..._dailyLogs, ...days};
+    await _storage.saveDailyLogs(logs);
+    _dailyLogs = logs;
     await _persistStreak();
     notifyListeners();
   }
 
-  Future<void> updateMeal(Meal updated, {DateTime? day}) async {
-    final key = dateKey(day ?? _selectedDate);
-    final log = _dailyLogs[key];
-    if (log == null) return;
-    await _saveMeals(key, log, [
-      for (final m in log.meals) m.id == updated.id ? updated : m,
-    ]);
-  }
+  Future<void> updateMeal(Meal updated, {DateTime? day}) =>
+      _changeMeals(day, (meals) => _replaced(meals, updated));
 
-  Future<void> deleteMeal(String mealId, {DateTime? day}) async {
-    final key = dateKey(day ?? _selectedDate);
-    final log = _dailyLogs[key];
-    if (log == null) return;
-    await _saveMeals(key, log, [
-      for (final m in log.meals)
+  Future<void> deleteMeal(String mealId, {DateTime? day}) => _changeMeals(
+    day,
+    (meals) => [
+      for (final m in meals)
         if (m.id != mealId) m,
-    ]);
+    ],
+  );
+
+  Future<void> _changeMeals(
+    DateTime? day,
+    List<Meal> Function(List<Meal> meals) change,
+  ) {
+    final key = dateKey(day ?? _selectedDate);
+    return _changes.run(() async {
+      final log = _dailyLogs[key];
+      if (log != null) await _saveMeals(key, log, change(log.meals));
+    });
   }
 
   // ── Goals ─────────────────────────────────────
 
-  /// Changes the goals from today on. Every logged day carries its own copy of
-  /// the goals; past days keep theirs.
-  Future<void> updateDefaultGoals(DailyGoals goals) async {
-    _defaultGoals = goals;
-    await _storage.saveDefaultGoals(goals);
+  /// Changes the goals from today on, and the water settings if given. Every
+  /// logged day carries its own copy of the goals; past days keep theirs.
+  /// Everything is stored together: the days never differ from the default.
+  Future<void> updateDefaultGoals(
+    DailyGoals goals, {
+    int? waterGoalMl,
+    int? waterGlassMl,
+  }) => _changes.run(() async {
     final todayKey = dateKey(_today());
-    final affected = _dailyLogs.keys
-        .where((key) => key.compareTo(todayKey) >= 0)
-        .toList();
-    if (affected.isNotEmpty) {
-      for (final key in affected) {
-        _dailyLogs[key] = _dailyLogs[key]!.copyWith(goals: goals);
-      }
-      await _storage.saveDailyLogs(_dailyLogs);
-    }
+    final logs = {
+      for (final MapEntry(:key, value: log) in _dailyLogs.entries)
+        key: key.compareTo(todayKey) >= 0 ? log.copyWith(goals: goals) : log,
+    };
+    final goalMl = waterGoalMl ?? _waterGoalMl;
+    final glassMl = waterGlassMl ?? _waterGlassMl;
+    await _storage.saveGoals(
+      goals: goals,
+      days: logs,
+      waterGoalMl: goalMl,
+      waterGlassMl: glassMl,
+    );
+    _defaultGoals = goals;
+    _dailyLogs = logs;
+    _waterGoalMl = goalMl;
+    _waterGlassMl = glassMl;
     await _persistStreak();
     notifyListeners();
-  }
+  });
 
-  /// Throws, with nothing changed on screen, when it cannot be written.
-  Future<void> updateWaterSettings({
-    required int goalMl,
-    required int glassMl,
-  }) async {
-    if (goalMl != _waterGoalMl) {
-      await _storage.saveWaterGoalMl(goalMl);
-      _waterGoalMl = goalMl;
-    }
-    if (glassMl != _waterGlassMl) {
-      await _storage.saveWaterGlassMl(glassMl);
-      _waterGlassMl = glassMl;
-    }
+  // ── Settings ──────────────────────────────────
+
+  Future<void> _set(
+    Future<void> Function() write,
+    void Function() apply, {
+    bool affectsStreak = false,
+  }) => _changes.run(() async {
+    await write();
+    apply();
+    if (affectsStreak) await _persistStreak();
     notifyListeners();
-  }
+  });
 
-  Future<void> setEnableWorkoutTracking(bool value) async {
-    _enableWorkoutTracking = value;
-    await _storage.saveEnableWorkoutTracking(value);
-    notifyListeners();
-  }
+  Future<void> setEnableWorkoutTracking(bool v) => _set(
+    () => _storage.saveEnableWorkoutTracking(v),
+    () => _enableWorkoutTracking = v,
+  );
 
-  Future<void> setTrackProtein(bool v) async {
-    _trackProtein = v;
-    await _storage.saveTrackProtein(v);
-    notifyListeners();
-  }
+  Future<void> setTrackProtein(bool v) => _set(
+    () => _storage.saveTrackProtein(v),
+    () => _trackProtein = v,
+  );
 
-  Future<void> setTrackCarbs(bool v) async {
-    _trackCarbs = v;
-    await _storage.saveTrackCarbs(v);
-    notifyListeners();
-  }
+  Future<void> setTrackCarbs(bool v) => _set(
+    () => _storage.saveTrackCarbs(v),
+    () => _trackCarbs = v,
+  );
 
-  Future<void> setTrackFat(bool v) async {
-    _trackFat = v;
-    await _storage.saveTrackFat(v);
-    notifyListeners();
-  }
+  Future<void> setTrackFat(bool v) => _set(
+    () => _storage.saveTrackFat(v),
+    () => _trackFat = v,
+  );
 
-  Future<void> addCustomNutrient(String name) async {
+  Future<void> addCustomNutrient(String name) => _changes.run(() async {
     final trimmed = name.trim();
     if (trimmed.isEmpty || _customNutrients.contains(trimmed)) return;
-    _customNutrients = [..._customNutrients, trimmed];
-    await _storage.saveCustomNutrients(_customNutrients);
-    notifyListeners();
-  }
+    await _saveCustomNutrients([..._customNutrients, trimmed]);
+  });
 
-  Future<void> removeCustomNutrient(String name) async {
-    _customNutrients = _customNutrients.where((n) => n != name).toList();
-    await _storage.saveCustomNutrients(_customNutrients);
+  Future<void> removeCustomNutrient(String name) => _changes.run(
+    () => _saveCustomNutrients([
+      for (final n in _customNutrients)
+        if (n != name) n,
+    ]),
+  );
+
+  Future<void> _saveCustomNutrients(List<String> nutrients) async {
+    await _storage.saveCustomNutrients(nutrients);
+    _customNutrients = nutrients;
     notifyListeners();
   }
 
   // ── Streak rules ──────────────────────────────
 
-  Future<void> setStreakRequireCalories(bool v) async {
-    _streakRequireCalories = v;
-    await _storage.saveStreakRequireCalories(v);
-    await _persistStreak();
-    notifyListeners();
-  }
+  Future<void> setStreakRequireCalories(bool v) => _set(
+    () => _storage.saveStreakRequireCalories(v),
+    () => _streakRequireCalories = v,
+    affectsStreak: true,
+  );
 
-  Future<void> setStreakRequireProtein(bool v) async {
-    _streakRequireProtein = v;
-    await _storage.saveStreakRequireProtein(v);
-    await _persistStreak();
-    notifyListeners();
-  }
+  Future<void> setStreakRequireProtein(bool v) => _set(
+    () => _storage.saveStreakRequireProtein(v),
+    () => _streakRequireProtein = v,
+    affectsStreak: true,
+  );
 
-  Future<void> setStreakRequireCarbs(bool v) async {
-    _streakRequireCarbs = v;
-    await _storage.saveStreakRequireCarbs(v);
-    await _persistStreak();
-    notifyListeners();
-  }
+  Future<void> setStreakRequireCarbs(bool v) => _set(
+    () => _storage.saveStreakRequireCarbs(v),
+    () => _streakRequireCarbs = v,
+    affectsStreak: true,
+  );
 
-  Future<void> setStreakRequireFat(bool v) async {
-    _streakRequireFat = v;
-    await _storage.saveStreakRequireFat(v);
-    await _persistStreak();
-    notifyListeners();
-  }
+  Future<void> setStreakRequireFat(bool v) => _set(
+    () => _storage.saveStreakRequireFat(v),
+    () => _streakRequireFat = v,
+    affectsStreak: true,
+  );
 
-  Future<void> updateStreakThreshold(double value) async {
-    _streakThreshold = value.clamp(0.50, 1.00);
-    await _storage.saveStreakThreshold(_streakThreshold);
-    await _persistStreak();
-    notifyListeners();
+  Future<void> updateStreakThreshold(double value) {
+    final threshold = value.clamp(0.50, 1.00);
+    return _set(
+      () => _storage.saveStreakThreshold(threshold),
+      () => _streakThreshold = threshold,
+      affectsStreak: true,
+    );
   }
 
   // ── JSON backup / restore ─────────────────────
@@ -402,54 +418,56 @@ class NutritionProvider extends ChangeNotifier {
     double weightKg, {
     required DateTime day,
     DateTime? replacing,
-  }) async {
+  }) {
     final date = DateTime(day.year, day.month, day.day);
     final replaced = {dateKey(date), if (replacing != null) dateKey(replacing)};
-    _weightLogs = [
-      for (final w in _weightLogs)
-        if (!replaced.contains(dateKey(w.date))) w,
-      WeightLog(date: date, weightKg: weightKg),
-    ]..sort((a, b) => a.date.compareTo(b.date));
-    await _storage.saveWeightLogs(_weightLogs);
-    notifyListeners();
+    return _changeWeights(
+      (logs) => [
+        for (final w in logs)
+          if (!replaced.contains(dateKey(w.date))) w,
+        WeightLog(date: date, weightKg: weightKg),
+      ]..sort((a, b) => a.date.compareTo(b.date)),
+    );
   }
 
-  Future<void> deleteWeight(DateTime day) async {
+  Future<void> deleteWeight(DateTime day) {
     final key = dateKey(day);
-    _weightLogs = _weightLogs.where((w) => dateKey(w.date) != key).toList();
-    await _storage.saveWeightLogs(_weightLogs);
-    notifyListeners();
+    return _changeWeights(
+      (logs) => [
+        for (final w in logs)
+          if (dateKey(w.date) != key) w,
+      ],
+    );
   }
 
-  // ── Workout type ──────────────────────────────
-
-  Future<void> updateWorkoutType(WorkoutType type) async {
-    final key = dateKey(_selectedDate);
-    final log = _dailyLogs[key] ??
-        DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
-    _dailyLogs[key] = log.copyWith(workoutType: type);
-    await _storage.saveDailyLogs(_dailyLogs);
+  Future<void> _changeWeights(
+    List<WeightLog> Function(List<WeightLog> logs) change,
+  ) => _changes.run(() async {
+    final logs = change(_weightLogs);
+    await _storage.saveWeightLogs(logs);
+    _weightLogs = logs;
     notifyListeners();
-  }
+  });
 
-  Future<void> addWater(int ml) async {
-    final key = dateKey(_selectedDate);
-    final log = _dailyLogs[key] ??
-        DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
-    final newIntake = (log.waterIntake + ml).clamp(0, 10000);
-    _dailyLogs[key] = log.copyWith(waterIntake: newIntake);
-    await _storage.saveDailyLogs(_dailyLogs);
-    notifyListeners();
-  }
+  // ── Selected day ──────────────────────────────
 
-  Future<void> updateCheatDay(bool isCheat) async {
-    final key = dateKey(_selectedDate);
-    final log = _dailyLogs[key] ??
-        DailyLog(date: _selectedDate, meals: const [], goals: _defaultGoals);
-    _dailyLogs[key] = log.copyWith(isCheatDay: isCheat);
-    await _storage.saveDailyLogs(_dailyLogs);
-    await _persistStreak();
-    notifyListeners();
+  Future<void> updateWorkoutType(WorkoutType type) =>
+      _changeSelectedDay((log) => log.copyWith(workoutType: type));
+
+  Future<void> addWater(int ml) => _changeSelectedDay(
+    (log) =>
+        log.copyWith(waterIntake: (log.waterIntake + ml).clamp(0, 10000)),
+  );
+
+  Future<void> updateCheatDay(bool isCheat) =>
+      _changeSelectedDay((log) => log.copyWith(isCheatDay: isCheat));
+
+  /// The day that is selected now, even if the change has to wait.
+  Future<void> _changeSelectedDay(DailyLog Function(DailyLog log) change) {
+    final day = _selectedDate;
+    return _changes.run(
+      () => _saveDays({dateKey(day): change(dailyLogOf(day))}),
+    );
   }
 
   // Returns logs for the last [days] days grouped by workout type,
@@ -527,8 +545,13 @@ class NutritionProvider extends ChangeNotifier {
     );
   }
 
+  /// Never fails: the streak follows from the days, which are stored already.
   Future<void> _persistStreak() async {
     _recalculateStreak();
-    await _storage.saveStreakData(_streakData);
+    try {
+      await _storage.saveStreakData(_streakData);
+    } catch (_) {
+      // Stored with the next change.
+    }
   }
 }

@@ -39,11 +39,13 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-29 | Düşük | İstatistik ekranı açıkken gün değişirse grafiklerde eski günler kalıyor | Çözüldü (2026-12-24, G2) |
 | B-30 | Orta | Büyük yazı tipinde grafik yazıları iki kez büyüyor, istatistik başlıkları taşıyor | Çözüldü (2026-12-24, G2) |
 | B-31 | Düşük | Yedekten gelen 0 hedef istatistik ekranını bozuyor | Çözüldü (2026-12-24, G2) |
-| B-32 | Orta | Su, antrenman türü, cheat day, hedef, kilo ve ayarlar diske yazılamazsa kullanıcı fark etmiyor | Açık |
-| B-33 | Düşük | 0 kalorili tarif öğün olarak eklenemiyor | Açık |
+| B-32 | Orta | Su, antrenman türü, cheat day, hedef, kilo ve ayarlar diske yazılamazsa kullanıcı fark etmiyor | Çözüldü (2026-12-24, P13) |
+| B-33 | Düşük | 0 kalorili tarif öğün olarak eklenemiyor | Çözüldü (2026-12-24, P13) |
 | B-34 | Düşük | Bugün ekranındaki seri animasyonu seri 0 iken de sürekli çalışıyor | Düzeltildi (seri varken yine hareketli) |
 | B-35 | Düşük | Seri sayısı değişince Bugün ekranı debug sürümde kırmızı hataya düşüyor | Düzeltildi |
 | B-36 | Düşük | Dar ekran ve büyük yazıda taşan yerler | Düzeltildi |
+| B-37 | Orta | Aynı adla besin kaydetmek kütüphanedeki eski değerleri uyarısız değiştiriyor | Çözüldü (2026-12-24, P13) |
+| B-38 | Düşük | Kategori adı penceresi kapanırken debug sürümde hata veriyor | Çözüldü (2026-12-24, P13) |
 
 ## Kritik
 
@@ -163,16 +165,17 @@ CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dö
 - **B-29** Yeniden çizme kararı tarihe ve hedefe bakmıyordu.
 - **B-30** `Text` ve `fl_chart` yazıyı kendisi büyütüyor, kod bir kez daha büyütüyordu. Eksen payları da yazıyla birlikte büyüyor.
 - **B-31** Ayarlar 0 hedefe izin vermiyor; yalnızca elle değiştirilmiş yedekte olur. Sıfıra bölme kaldırıldı.
-- **B-32 (açık)** Öğün, besin ve tarif yazılamazsa bellek geri alınıyor ve kullanıcı uyarılıyor. `addWater`, `updateWorkoutType`, `updateCheatDay`, `updateDefaultGoals`, kilo, kategori, egzersiz ve ayarlarda bu yok; ekran yeni değeri gösterir ama yeniden açılınca kaybolur. Çözüm bütün kaydediciler ile bunları çağıran ekranları kapsar, bu yüzden yalnızca yazıldı.
-- **B-33 (açık)** `use_recipe_sheet.dart` toplam 0 ise eklemeye izin vermiyor (su, sade çay gibi).
+- **B-32** Öğün, besin ve tarif yazılamazsa bellek geri alınıyor ve kullanıcı uyarılıyor. `addWater`, `updateWorkoutType`, `updateCheatDay`, `updateDefaultGoals`, kilo, kategori, egzersiz ve ayarlarda bu yok; ekran yeni değeri gösterir ama yeniden açılınca kaybolur. Ayrıca Android yazılamayan değeri bellekte tutuyor: ekran geri alınsa bile sonraki başarılı kayıt onu diske taşıyordu, yedeğe de giriyordu. Bu öğün ve besin kaydında da vardı. Çözüm (P13): `HARITA.md`, "Değişiklik kuralı".
+- **B-33** `use_recipe_sheet.dart` toplam 0 ise eklemeye izin vermiyordu (su, sade çay gibi). Artık miktarı 0'dan büyük en az bir malzeme yeterli.
 - **B-34** `_StreakBanner` animasyonu seri 0 iken (görünmezken) de tekrar ediyordu; ekran sürekli yeniden çiziliyordu. Artık yalnızca seri varken çalışıyor.
 - **B-35** Seri sayısı değişince `_StreakBanner` ikinci bir ticker kuruyordu. Debug sürümde bu hata verip bütün Bugün ekranını bozuyor; release sürümde denetim kapalı olduğu için telefonda görülmez. Aynı ticker yeniden kullanılıyor. Emülatörde öğün taşırken bulundu.
 - **B-36** 320 birim genişlik ve 1,6 kat yazıda taşan yerler: öğün satırının sağındaki kalori ve saat, Ayarlar'daki bölüm başlıkları ve kilo özeti, öğün grubunun toplam satırı. Alt menüde "İstatistikler" gibi uzun kelimeler ortadan bölünüyordu. `test/screens/layout_test.dart` bütün ekranları altı dilde bu koşulda geziyor.
+- **B-37** Doğrulandı: `addSavedFood` aynı adlı besinin (büyük/küçük harf fark etmez) bütün değerlerini sormadan değiştiriyordu. Artık değerler farklıysa kaydetmeden önce onay isteniyor (`confirmReplaceFood`).
+- **B-38** `foods_screen.dart` ad penceresinin metin denetleyicisi, pencere kapanma animasyonu bitmeden siliniyordu. Yalnızca debug sürümde görünür. P13 testlerinde bulundu.
 
 Şüpheli, doğrulanmadı ya da bilinçli olabilir:
 - `recipe_edit_screen.dart` `_addOrEditManual`: `await` sonrası `mounted` denetimi yok. Pencere açıkken alttaki ekranın kapandığı bir yol bulunamadı.
 - Tarif malzemesi penceresinin içeriği taslağa girmiyor; pencere açıkken uygulama kapanırsa yazılanlar kaybolur.
-- Kütüphaneye aynı adla besin eklemek eskisinin değerlerini uyarısız değiştirir (kodda bilinçli olduğu yazıyor).
 - En uzun seri, yanlış girilip silinen öğünden sonra düşmez.
 - Yüzdeler her dilde Türkçe biçimde (`%85`).
 

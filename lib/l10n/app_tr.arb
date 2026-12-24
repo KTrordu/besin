@@ -419,5 +419,8 @@
   "weekWeightChange": "Kilo değişimi",
   "weekWorkoutDays": "Antrenman günü",
   "weekAveragedDays": "Ortalamaya giren gün",
-  "weekSummaryNote": "Ortalamalara bugün, cheat day ve kayıtsız günler katılmaz. Hedefe ulaşılan günler seri kuralına göre sayılır, cheat day de dahildir."
+  "weekSummaryNote": "Ortalamalara bugün, cheat day ve kayıtsız günler katılmaz. Hedefe ulaşılan günler seri kuralına göre sayılır, cheat day de dahildir.",
+  "replaceFoodTitle": "Kayıtlı besin değiştirilsin mi?",
+  "replaceFoodBody": "“{name}” besinlerinizde farklı değerlerle kayıtlı. Kaydederseniz eski değerlerin yerine yenileri geçer.",
+  "replace": "Değiştir"
 }

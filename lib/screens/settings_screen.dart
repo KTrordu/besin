@@ -20,6 +20,7 @@ import '../theme/app_colors.dart';
 import '../utils/number_input.dart';
 import '../widgets/field_row.dart';
 import '../widgets/auto_backup_section.dart';
+import '../widgets/save_warning.dart';
 import 'weight_history_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -95,6 +96,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
+  /// Changes a setting; returns whether it was saved.
+  Future<bool> _change(Future<void> Function(NutritionProvider p) change) {
+    final provider = context.read<NutritionProvider>();
+    return SaveWarning.of(context).run(() => change(provider));
+  }
+
   Future<void> _saveGoals() async {
     if (!_formKey.currentState!.validate()) return;
     final goals = DailyGoals(
@@ -104,22 +111,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       fat: _fatCtrl.number!,
     );
     final provider = context.read<NutritionProvider>();
-    try {
-      await provider.updateWaterSettings(
-        goalMl: _waterGoalCtrl.number!.toInt(),
-        glassMl: _waterGlassCtrl.number!.toInt(),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.changeNotSaved),
-        ),
-      );
-      return;
-    }
-    await provider.updateDefaultGoals(goals);
-    if (!mounted) return;
+    final saved = await SaveWarning.of(context).run(
+      () => provider.updateDefaultGoals(
+        goals,
+        waterGoalMl: _waterGoalCtrl.number!.toInt(),
+        waterGlassMl: _waterGlassCtrl.number!.toInt(),
+      ),
+    );
+    if (!saved || !mounted) return;
     setState(() => _goalsSaved = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _goalsSaved = false);
@@ -330,8 +329,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
       return;
     }
-    await context.read<NutritionProvider>().addOrUpdateWeight(value);
-    if (!mounted) return;
+    final provider = context.read<NutritionProvider>();
+    final saved = await SaveWarning.of(
+      context,
+    ).run(() => provider.addOrUpdateWeight(value));
+    if (!saved || !mounted) return;
     setState(() => _weightSaved = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _weightSaved = false);
@@ -453,9 +455,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         value: context
                             .watch<NutritionProvider>()
                             .enableWorkoutTracking,
-                        onChanged: (val) => context
-                            .read<NutritionProvider>()
-                            .setEnableWorkoutTracking(val),
+                        onChanged: (val) => _change((p) => p.setEnableWorkoutTracking(val)),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -482,9 +482,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             value: context
                                 .watch<NutritionProvider>()
                                 .trackProtein,
-                            onChanged: (val) => context
-                                .read<NutritionProvider>()
-                                .setTrackProtein(val),
+                            onChanged: (val) => _change((p) => p.setTrackProtein(val)),
                           ),
                           SwitchListTile(
                             contentPadding:
@@ -494,9 +492,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             value: context
                                 .watch<NutritionProvider>()
                                 .trackCarbs,
-                            onChanged: (val) => context
-                                .read<NutritionProvider>()
-                                .setTrackCarbs(val),
+                            onChanged: (val) => _change((p) => p.setTrackCarbs(val)),
                           ),
                           SwitchListTile(
                             contentPadding:
@@ -506,9 +502,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             title: Text(l10n.fat),
                             value:
                                 context.watch<NutritionProvider>().trackFat,
-                            onChanged: (val) => context
-                                .read<NutritionProvider>()
-                                .setTrackFat(val),
+                            onChanged: (val) => _change((p) => p.setTrackFat(val)),
                           ),
                         ],
                       ),
@@ -519,14 +513,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       controller: _customNutrientCtrl,
                       onAdd: () async {
                         FocusScope.of(context).unfocus();
-                        await context
-                            .read<NutritionProvider>()
-                            .addCustomNutrient(_customNutrientCtrl.text);
-                        _customNutrientCtrl.clear();
+                        final name = _customNutrientCtrl.text;
+                        final saved = await _change(
+                          (p) => p.addCustomNutrient(name),
+                        );
+                        if (saved && mounted) _customNutrientCtrl.clear();
                       },
-                      onRemove: (name) => context
-                          .read<NutritionProvider>()
-                          .removeCustomNutrient(name),
+                      onRemove: (name) =>
+                          _change((p) => p.removeCustomNutrient(name)),
                     ),
                     const SizedBox(height: 32),
                     _SectionHeader(
@@ -585,12 +579,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                   onChanged: (val) => setState(
                                       () => _streakThresholdDraft = val),
-                                  onChangeEnd: (val) {
-                                    setState(() =>
-                                        _streakThresholdDraft = null);
-                                    context
-                                        .read<NutritionProvider>()
-                                        .updateStreakThreshold(val);
+                                  onChangeEnd: (val) async {
+                                    await _change(
+                                      (p) => p.updateStreakThreshold(val),
+                                    );
+                                    // Unless it is being dragged again.
+                                    if (mounted &&
+                                        _streakThresholdDraft == val) {
+                                      setState(
+                                        () => _streakThresholdDraft = null,
+                                      );
+                                    }
                                   },
                                 ),
                               ],
@@ -607,9 +606,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             value: context
                                 .watch<NutritionProvider>()
                                 .streakRequireCalories,
-                            onChanged: (val) => context
-                                .read<NutritionProvider>()
-                                .setStreakRequireCalories(val),
+                            onChanged: (val) => _change((p) => p.setStreakRequireCalories(val)),
                           ),
                           SwitchListTile(
                             contentPadding:
@@ -620,9 +617,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             value: context
                                 .watch<NutritionProvider>()
                                 .streakRequireProtein,
-                            onChanged: (val) => context
-                                .read<NutritionProvider>()
-                                .setStreakRequireProtein(val),
+                            onChanged: (val) => _change((p) => p.setStreakRequireProtein(val)),
                           ),
                           SwitchListTile(
                             contentPadding:
@@ -633,9 +628,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             value: context
                                 .watch<NutritionProvider>()
                                 .streakRequireCarbs,
-                            onChanged: (val) => context
-                                .read<NutritionProvider>()
-                                .setStreakRequireCarbs(val),
+                            onChanged: (val) => _change((p) => p.setStreakRequireCarbs(val)),
                           ),
                           SwitchListTile(
                             contentPadding:
@@ -647,9 +640,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             value: context
                                 .watch<NutritionProvider>()
                                 .streakRequireFat,
-                            onChanged: (val) => context
-                                .read<NutritionProvider>()
-                                .setStreakRequireFat(val),
+                            onChanged: (val) => _change((p) => p.setStreakRequireFat(val)),
                           ),
                         ],
                       ),
