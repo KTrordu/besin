@@ -16,7 +16,7 @@ bool canPickFood(BuildContext context) =>
     context
         .watch<NutritionProvider>()
         .getRecentLogs(FoodHistory.days)
-        .any((log) => log.meals.isNotEmpty);
+        .any((log) => log.meals.any(FoodHistory.counts));
 
 /// Lets the user choose a food they saved or ate lately. Without [lastAmounts]
 /// it always comes as one serving.

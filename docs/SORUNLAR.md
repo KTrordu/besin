@@ -46,6 +46,7 @@ Durum: `Açık`, `Yapılıyor`, `Çözüldü (tarih, commit)`. Numaralar değiş
 | B-36 | Düşük | Dar ekran ve büyük yazıda taşan yerler | Düzeltildi |
 | B-37 | Orta | Aynı adla besin kaydetmek kütüphanedeki eski değerleri uyarısız değiştiriyor | Çözüldü (2026-12-24, P13) |
 | B-38 | Düşük | Kategori adı penceresi kapanırken debug sürümde hata veriyor | Çözüldü (2026-12-24, P13) |
+| B-39 | Düşük | Pişirdiklerim'den eklenen öğünlerin malzemeleri Son yenenler ve Sık yenenler'i dolduruyor, son miktarları da bozuyor | Çözüldü (2026-12-24) |
 
 ## Kritik
 
@@ -151,6 +152,11 @@ P7'de yapıldı. Bilerek bırakılanlar: büyük ekran dosyalarının bölünmes
 ### B-22 CSV Türkçe Excel'de bozuk açılıyor
 CSV Türkçe Excel'de tek sütuna yığılıyor, ondalıklı sayılar tarihe dönebiliyor. Dosya her dilde virgülle ayrılıyor ve ondalıkta nokta kullanıyordu; Türkçe Excel noktalı virgül ve ondalık virgül bekler.
 - Çözüm (2026-12-23): uygulama dili İngilizce değilse sütun ayırıcı `;`, ondalık ayırıcı `,`. İngilizcede biçim aynı kaldı (`services/csv_export.dart`).
+
+### B-39 Pişirilen yemeğin malzemeleri son yenenlerde
+Pişirdiklerim'den eklenen öğünlerin malzemeleri Son yenenler ve Sık yenenler'i dolduruyor, son miktarları da bozuyor. Tencereden alınan her porsiyon bütün malzemeleri (tuz, yağ gibi) küçük miktarlarla yeniden sayıyordu.
+- Çözüm (2026-12-24): `Meal.cooked` dolu öğünler `FoodHistory`'de sayılmıyor (`FoodHistory.counts`). Günlükte yalnızca böyle öğünler varsa ve kütüphane boşsa "Besinlerimden seç" de çıkmıyor. Kayıt biçimi değişmedi.
+- Sınır: yemeğe bağlantısı olmadan kopyalanan öğün (yemek silinmiş ya da kalan yetmiyor) sayılmaya devam eder.
 
 ## Gece taraması (2026-12-24, G2)
 

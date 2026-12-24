@@ -163,6 +163,22 @@ void main() {
     expect(app.library.savedFoods, isEmpty);
   });
 
+  testWidgets('a meal from a cooked dish offers nothing to pick', (t) async {
+    await app.nutrition.addMeal(
+      Meal.fromItems(
+        id: 'c',
+        name: 'Stew',
+        items: _group.items,
+        timestamp: _yesterday,
+        mealType: MealType.dinner,
+        cooked: (dishId: 'd', part: 0.25),
+      ),
+      day: _yesterday,
+    );
+    await app.open(t, const AddEditMealScreen());
+    expect(find.text(en.pickFromFoods), findsNothing);
+  });
+
   testWidgets('days before the last 30 do not count', (t) async {
     await app.nutrition.addMeal(_meal('Old'), day: DateTime(2026, 5, 11));
     await app.open(t, const AddEditMealScreen());

@@ -10,6 +10,14 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: B-39, pişirilen yemeğin malzemeleri son yenenlerde
+
+- P14 ve P15 telefonda denendi, sorun yok. `main` push edildi (b0bfcac), "Analyze and test" akışı başarılı.
+- Pişirme kaydına bağlı öğünler (`Meal.cooked` dolu) artık "Son yenenler", "Sık yenenler", son miktar ve aramadaki günlük sonuçlarında sayılmıyor. Tek besinler, elle girilen öğünler ve doğrudan tariften eklenenler eskisi gibi. Kayıt biçimi değişmedi.
+- Kütüphane boşsa ve günlükte yalnızca böyle öğünler varsa "Besinlerimden seç" çıkmıyor; yoksa boş bir pencere açılırdı.
+- Testler: `test/utils/food_history_test.dart`, `test/screens/quick_add_test.dart`; ikisi de düzeltmeden önce başarısızdı.
+- `flutter analyze` temiz, `flutter test`: 584 test geçti. Düzeltme push edilmedi, telefona kurulmadı. `graphify` komutu bulunamadığı için graf güncellenmedi.
+
 ## 2026-12-24: P15, pişirdiklerim ve kap ağırlığı
 
 - Tarif kartında "Pişirdim", Tarifler'in yanında ve öğün ekleme menüsünde "Pişirdiklerim" var. Yemek gramla, kaseyle ya da kalanın oranıyla yeniyor; kalan, öğünlerdeki paylardan hesaplanıyor.

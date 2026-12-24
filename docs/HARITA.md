@@ -59,7 +59,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Kayıtlı besini düzenleme | `screens/saved_food_edit_screen.dart` |
 | Besin seçme penceresi: arama, son / sık yenenler, kategoriler (3 ekran kullanır) | `widgets/saved_food_picker_sheet.dart` (`showFoodPicker`) |
 | Son / sık yenenler listelerinin daraltılması | `FoodLibraryProvider.toggleCollapsed` (`FoodList`) |
-| Son ve sık yenenlerin hesabı, arama sırası, gelen miktar | `utils/food_history.dart` (`FoodHistory`, `FoodPick`) |
+| Son ve sık yenenlerin hesabı (pişirilen yemekten gelen öğünler sayılmaz), arama sırası, gelen miktar | `utils/food_history.dart` (`FoodHistory`, `FoodPick`) |
 | Saate göre öğün türü | `models/meal.dart` (`mealTypeAt`) |
 | Öğün kopyalama, "Dünkü öğünlerden", geri alma | `screens/dashboard_screen.dart` (`_copyMeal`), `NutritionProvider.copyMeal`, `Meal.duplicate` |
 | Öğün taşıma ve geri alma | `screens/dashboard_screen.dart` (`_moveMeal`), `NutritionProvider.moveMeal` (iki gün tek yazmada), `DraftProvider.moveMealEdits` |

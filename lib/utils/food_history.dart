@@ -32,7 +32,7 @@ class FoodHistory {
   /// [lastAmounts] every food starts at one serving.
   FoodHistory(List<DailyLog> logs, this._library, {this.lastAmounts = true}) {
     for (final log in logs.reversed) {
-      for (final meal in _newestFirst(log.meals)) {
+      for (final meal in _newestFirst(log.meals.where(counts))) {
         if (meal.items.isEmpty) {
           _add(_perServing(meal), meal.quantity);
         } else {
@@ -43,6 +43,10 @@ class FoodHistory {
       }
     }
   }
+
+  /// Whether the foods of [meal] are worth offering again. The ingredients of
+  /// a cooked dish are not: nobody chose them or their amounts for that meal.
+  static bool counts(Meal meal) => meal.cooked == null;
 
   /// How many days back the lists look, today included.
   static const days = 30;
@@ -143,7 +147,7 @@ String nameKey(String name) => name.trim().replaceAll('İ', 'i').toLowerCase();
 double _valid(double quantity) =>
     quantity.isFinite && quantity > 0 ? quantity : 1;
 
-List<Meal> _newestFirst(List<Meal> meals) {
+List<Meal> _newestFirst(Iterable<Meal> meals) {
   int minutes(Meal m) => m.mealTime.hour * 60 + m.mealTime.minute;
   final indexed = meals.indexed.toList()
     ..sort((a, b) {

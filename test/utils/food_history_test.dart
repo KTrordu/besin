@@ -96,6 +96,51 @@ void main() {
     expect(pick.quantity, 3);
   });
 
+  test('foods of a meal from a cooked dish do not count', () {
+    Meal plate(int hour, double quantity, {CookedShare? cooked}) =>
+        Meal.fromItems(
+          id: 'g$hour',
+          name: 'Stew',
+          items: [
+            for (final name in ['Meat', if (cooked != null) 'Salt'])
+              MealItem(
+                id: 'i_$name$hour',
+                name: name,
+                calories: 200,
+                protein: 20,
+                carbs: 0,
+                fat: 10,
+                quantity: quantity,
+              ),
+          ],
+          timestamp: _day,
+          mealTime: TimeOfDay(hour: hour, minute: 0),
+          mealType: MealType.dinner,
+          cooked: cooked,
+        );
+    const share = (dishId: 'd', part: 0.1);
+    final others = [for (var i = 0; i < 8; i++) _meal('Food $i', hour: 13)];
+    final history = FoodHistory(
+      _logs([
+        // Straight from a recipe: no share of a dish.
+        [plate(12, 2)],
+        [
+          ...others,
+          plate(19, 0.13, cooked: share),
+          plate(20, 0.17, cooked: share),
+        ],
+      ]),
+      const [],
+    );
+    expect(_names(history.recent), [
+      for (final meal in others.reversed) meal.name,
+    ]);
+    // Eaten once, not three times.
+    expect(history.frequent, isEmpty);
+    expect(history.search('salt', 'en'), isEmpty);
+    expect(history.search('meat', 'en').single.quantity, 2);
+  });
+
   test('a name appears once, whatever its case, with the last amount', () {
     final history = FoodHistory(
       _logs([
