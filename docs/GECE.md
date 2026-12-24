@@ -74,3 +74,11 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 
 - Emülatörde öğün taşıyıp geri alınca Bugün ekranı kırmızı hataya düştü. Neden taşıma değil: seri sayısı her değiştiğinde olan, `main`'de de bulunan bir hata (B-35). Yalnızca debug sürümde görünür. Önce testle gösterildi, sonra düzeltildi. Aynı yerdeki B-34 de kapandı.
 - Test: analyze temiz, 454 test geçti. Commit: `fix: seri değişince Bugün ekranı`.
+
+## G8: Veritabanı ölçümü - bitti
+
+- Sonuç ve plan `docs/VERITABANI.md` içinde: SQLite şimdilik gerekli değil. 1 yılda öğün ekleme 30 ms, 5 yılda 149 ms (emülatör, profile sürüm).
+- Betikler `tool/olcum/`: `sahte_veri.py`, `olcum.dart`, `olcum.py`. Uygulama kodu değişmedi, paket eklenmedi.
+- **Karar:** ilk iki ölçüm bilgisayar meşgulken tutarsız çıktı, kullanılmadı; ısınmış okuma ölçümü eklenip hepsi yeniden ölçüldü.
+- **Denenmeyen:** gerçek telefon; yedeğin klasöre yazılma süresi.
+- Test: `lib/` ve `test/` bu commit'te değişmedi, 454 test geçerli. analyze `tool/` için temiz. Commit: `docs: veritabanı ölçümü`.

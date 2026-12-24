@@ -24,7 +24,7 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 ## Sonrası
 
 ### Veritabanı
-- [ ] SQLite'a geçiş (B-11)
+- [ ] SQLite'a geçiş (B-11). Ölçüldü, şimdilik gerekli değil; karar sınırı ve plan `VERITABANI.md` içinde
 
 ## Özellik fikirleri
 

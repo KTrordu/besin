@@ -94,6 +94,7 @@ Her gün kendi hedef kopyasını taşır. `updateDefaultGoals` yalnızca varsay�
 ### B-11 Tek parça kayıt
 `daily_logs` bütün geçmişi tek JSON'da tutar. Her öğünde ve her "+250 ml" dokunuşunda hepsi yeniden yazılır. Kaba tahmin: günde 6 öğünle yılda yaklaşık 550 KB. Bugün sorun olmayabilir, geçmiş büyüdükçe yavaşlar; ayrıca tek hata bütün geçmişi etkiler (B-02).
 - Çözüm: SQLite'a geçiş. Önce B-01 ve B-02 bitmeli, geçişten önce otomatik yedek alınmalı.
+- 24 Aralık 2026 ölçümü: 1 yıllık kayıt 1,0 MB, öğün ekleme emülatörde 30 ms; 5 yılda 149 ms. Şimdilik gerekli değil, ayrıntı `VERITABANI.md`.
 
 ### B-12 iOS derleme akışı
 `.github/workflows/ios_build.yml` `AI_PROXY_URL` vermiyor, bu yüzden çıkan IPA'da AI kartı gizli. Flutter sürümü de sabit değil. Analyze ve testler ayrı akışta (`test.yml`) her push'ta çalışıyor.
