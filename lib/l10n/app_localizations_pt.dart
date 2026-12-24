@@ -1139,4 +1139,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String valueBetween(int min, int max) {
     return 'De $min a $max';
   }
+
+  @override
+  String get move => 'Mover';
+
+  @override
+  String get moveToWhichDay => 'Mover para qual dia?';
+
+  @override
+  String mealMoved(String name, String date) {
+    return '“$name” movido: $date';
+  }
 }

@@ -2139,6 +2139,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From {min} to {max}'**
   String valueBetween(int min, int max);
+
+  /// No description provided for @move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get move;
+
+  /// No description provided for @moveToWhichDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to which day?'**
+  String get moveToWhichDay;
+
+  /// No description provided for @mealMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” moved to {date}'**
+  String mealMoved(String name, String date);
 }
 
 class _AppLocalizationsDelegate

@@ -94,10 +94,45 @@ class DraftProvider extends ChangeNotifier {
     if (_drafts.remove(key) != null) await _persistAndNotify();
   }
 
+  /// Whether an unsaved edit of the meal [mealId] of [day] is kept, even if the
+  /// meal itself is gone.
+  bool hasMealEdit(String mealId, {required DateTime day}) =>
+      _mealEditKeys(mealId, day).any(_drafts.containsKey);
+
+  Iterable<String> _mealEditKeys(String mealId, DateTime day) => [
+    for (final kind in [DraftKind.meal, DraftKind.mealGroup])
+      draftKey(kind, day: day, recordId: mealId),
+  ];
+
+  /// Lets the unsaved edit of a meal follow it to another day.
+  Future<void> moveMealEdits(
+    String mealId, {
+    required DateTime from,
+    required String newMealId,
+    required DateTime to,
+  }) async {
+    var changed = false;
+    for (final key in _mealEditKeys(mealId, from)) {
+      final draft = _drafts.remove(key);
+      if (draft == null) continue;
+      final moved = FormDraft(
+        kind: draft.kind,
+        day: to,
+        recordId: newMealId,
+        newId: draft.newId,
+        updatedAt: draft.updatedAt,
+        state: draft.state,
+      );
+      _drafts[moved.key] = moved;
+      changed = true;
+    }
+    if (changed) await _persistAndNotify();
+  }
+
   /// Forgets the edit of a meal the user deleted.
   Future<void> removeMealEdits(String mealId, {required DateTime day}) async {
-    for (final kind in [DraftKind.meal, DraftKind.mealGroup]) {
-      await remove(draftKey(kind, day: day, recordId: mealId));
+    for (final key in _mealEditKeys(mealId, day)) {
+      await remove(key);
     }
   }
 

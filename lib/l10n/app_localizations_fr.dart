@@ -1148,4 +1148,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String valueBetween(int min, int max) {
     return 'De $min à $max';
   }
+
+  @override
+  String get move => 'Déplacer';
+
+  @override
+  String get moveToWhichDay => 'Déplacer vers quel jour ?';
+
+  @override
+  String mealMoved(String name, String date) {
+    return '« $name » déplacé : $date';
+  }
 }

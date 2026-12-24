@@ -404,5 +404,8 @@
   "autoBackupWarningHint": "Veja Backup automático nas Configurações.",
   "waterGoalMl": "Água (ml)",
   "waterGlassMl": "Copo (ml)",
-  "valueBetween": "De {min} a {max}"
+  "valueBetween": "De {min} a {max}",
+  "move": "Mover",
+  "moveToWhichDay": "Mover para qual dia?",
+  "mealMoved": "“{name}” movido: {date}"
 }

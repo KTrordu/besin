@@ -404,5 +404,8 @@
   "autoBackupWarningHint": "Siehe „Automatische Sicherung“ in den Einstellungen.",
   "waterGoalMl": "Wasser (ml)",
   "waterGlassMl": "Glas (ml)",
-  "valueBetween": "{min} bis {max}"
+  "valueBetween": "{min} bis {max}",
+  "move": "Verschieben",
+  "moveToWhichDay": "Auf welchen Tag verschieben?",
+  "mealMoved": "„{name}“ verschoben: {date}"
 }

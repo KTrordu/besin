@@ -53,6 +53,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Son ve sık yenenlerin hesabı, arama sırası, gelen miktar | `utils/food_history.dart` (`FoodHistory`, `FoodPick`) |
 | Saate göre öğün türü | `models/meal.dart` (`mealTypeAt`) |
 | Öğün kopyalama, "Dünkü öğünlerden", geri alma | `screens/dashboard_screen.dart` (`_copyMeal`), `NutritionProvider.copyMeal`, `Meal.duplicate` |
+| Öğün taşıma ve geri alma | `screens/dashboard_screen.dart` (`_moveMeal`), `NutritionProvider.moveMeal` (iki gün tek yazmada), `DraftProvider.moveMealEdits` |
 | Tarif oluşturma / tariften öğün ekleme | `screens/recipe_edit_screen.dart` / `screens/use_recipe_sheet.dart` |
 | Antrenman sekmesi, egzersiz grafiği | `screens/workout_screen.dart`, `screens/exercise_stats_screen.dart` |
 | İstatistikler ve grafikler | `screens/stats_screen.dart` |

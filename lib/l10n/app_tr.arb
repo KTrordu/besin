@@ -404,5 +404,8 @@
   "autoBackupWarningHint": "Ayarlar'daki Otomatik Yedek bölümüne bak.",
   "waterGoalMl": "Su (ml)",
   "waterGlassMl": "Bardak (ml)",
-  "valueBetween": "{min} - {max} arası"
+  "valueBetween": "{min} - {max} arası",
+  "move": "Taşı",
+  "moveToWhichDay": "Hangi güne taşınsın?",
+  "mealMoved": "“{name}” taşındı: {date}"
 }

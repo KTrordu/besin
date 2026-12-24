@@ -606,5 +606,18 @@
         "type": "int"
       }
     }
+  },
+  "move": "Move",
+  "moveToWhichDay": "Move to which day?",
+  "mealMoved": "“{name}” moved to {date}",
+  "@mealMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

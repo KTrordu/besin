@@ -3,6 +3,24 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/days.dart';
 
+/// The calendar for choosing a day. It goes from 2020 to a year from now, or
+/// further when [initialDate] is outside that: the arrows have no limit.
+Future<DateTime?> pickDay(
+  BuildContext context, {
+  required DateTime initialDate,
+  String? helpText,
+}) {
+  final first = DateTime(2020);
+  final last = addDays(DateTime.now(), 365);
+  return showDatePicker(
+    context: context,
+    initialDate: initialDate,
+    firstDate: initialDate.isBefore(first) ? initialDate : first,
+    lastDate: initialDate.isAfter(last) ? initialDate : last,
+    helpText: helpText,
+  );
+}
+
 // Shared previous/next day selector card, used by the dashboard and the
 // workout screen.
 class DateSelector extends StatelessWidget {
@@ -30,15 +48,7 @@ class DateSelector extends StatelessWidget {
             Expanded(
               child: GestureDetector(
                 onTap: () async {
-                  // The arrows can go further than the calendar's usual range.
-                  final first = DateTime(2020);
-                  final last = addDays(DateTime.now(), 365);
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: date,
-                    firstDate: date.isBefore(first) ? date : first,
-                    lastDate: date.isAfter(last) ? date : last,
-                  );
+                  final picked = await pickDay(context, initialDate: date);
                   if (picked != null) onChanged(picked);
                 },
                 child: Column(
@@ -51,10 +61,9 @@ class DateSelector extends StatelessWidget {
                     if (isToday)
                       Text(
                         l10n.today,
-                        style:
-                            Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                   ],
                 ),

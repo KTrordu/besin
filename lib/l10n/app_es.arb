@@ -404,5 +404,8 @@
   "autoBackupWarningHint": "Mira Copia automática en Ajustes.",
   "waterGoalMl": "Agua (ml)",
   "waterGlassMl": "Vaso (ml)",
-  "valueBetween": "De {min} a {max}"
+  "valueBetween": "De {min} a {max}",
+  "move": "Mover",
+  "moveToWhichDay": "¿A qué día mover?",
+  "mealMoved": "“{name}” movido: {date}"
 }

@@ -1134,4 +1134,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String valueBetween(int min, int max) {
     return '$min - $max arası';
   }
+
+  @override
+  String get move => 'Taşı';
+
+  @override
+  String get moveToWhichDay => 'Hangi güne taşınsın?';
+
+  @override
+  String mealMoved(String name, String date) {
+    return '“$name” taşındı: $date';
+  }
 }

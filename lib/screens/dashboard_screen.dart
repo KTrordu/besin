@@ -352,6 +352,65 @@ Future<void> _copyMeal(BuildContext context, Meal meal, DateTime day) async {
   }
 }
 
+/// Moves [meal] to another day and offers to take that back. An unsaved edit
+/// of it goes along both ways.
+Future<void> _moveMeal(
+  BuildContext context,
+  Meal meal, {
+  required DateTime from,
+  required DateTime to,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.of(context);
+  final nutrition = context.read<NutritionProvider>();
+  final drafts = context.read<DraftProvider>();
+
+  Future<MovedMeal?> move(
+    String id,
+    DateTime from,
+    DateTime to, {
+    MovedMeal? undoing,
+  }) async {
+    final moved = await nutrition.moveMeal(
+      id,
+      from: from,
+      to: to,
+      isIdTaken: (id) => drafts.hasMealEdit(id, day: to),
+      undoing: undoing,
+    );
+    if (moved != null) {
+      await drafts.moveMealEdits(
+        id,
+        from: from,
+        newMealId: moved.meal.id,
+        to: to,
+      );
+    }
+    return moved;
+  }
+
+  try {
+    final moved = await move(meal.id, from, to);
+    if (moved == null) return;
+    _showMessage(
+      messenger,
+      l10n.mealMoved(meal.name, _dayLabel(to, l10n)),
+      action: SnackBarAction(
+        label: l10n.undo,
+        onPressed: () async {
+          try {
+            await move(moved.meal.id, to, from, undoing: moved);
+          } catch (_) {
+            _showMessage(messenger, l10n.changeNotSaved);
+          }
+        },
+      ),
+    );
+  } catch (_) {
+    _showMessage(messenger, l10n.changeNotSaved);
+  }
+}
+
 // ──────────────────────────────────────────────────
 // Unfinished Meals Card
 // ──────────────────────────────────────────────────
@@ -752,15 +811,21 @@ class _MealTypeSection extends StatelessWidget {
             ...meals.map(
               (m) => _MealTile(
                 meal: m,
-                onEdit: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => m.items.isNotEmpty
-                        ? AddMealGroupScreen(meal: m)
-                        : AddEditMealScreen(meal: m),
-                  ),
-                ),
+                onEdit: () {
+                  // Undoing a copy or a move now would pull the meal away
+                  // from under the form.
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => m.items.isNotEmpty
+                          ? AddMealGroupScreen(meal: m)
+                          : AddEditMealScreen(meal: m),
+                    ),
+                  );
+                },
                 onCopy: () => _copyToChosenDay(context, m),
+                onMove: () => _moveToChosenDay(context, m),
                 onDelete: () => _confirmDelete(context, m.id, l10n),
               ),
             ),
@@ -773,14 +838,24 @@ class _MealTypeSection extends StatelessWidget {
 
   Future<void> _copyToChosenDay(BuildContext context, Meal meal) async {
     final today = provider.today;
-    final day = await showDatePicker(
-      context: context,
+    final day = await pickDay(
+      context,
       initialDate: today,
-      firstDate: DateTime(2020),
-      lastDate: addDays(today, 365),
       helpText: AppLocalizations.of(context)!.copyToWhichDay,
     );
     if (day != null && context.mounted) await _copyMeal(context, meal, day);
+  }
+
+  Future<void> _moveToChosenDay(BuildContext context, Meal meal) async {
+    final from = provider.selectedDate;
+    final to = await pickDay(
+      context,
+      initialDate: from,
+      helpText: AppLocalizations.of(context)!.moveToWhichDay,
+    );
+    if (to != null && context.mounted) {
+      await _moveMeal(context, meal, from: from, to: to);
+    }
   }
 
   void _confirmDelete(
@@ -832,12 +907,14 @@ class _MealTile extends StatelessWidget {
     required this.meal,
     required this.onEdit,
     required this.onCopy,
+    required this.onMove,
     required this.onDelete,
   });
 
   final Meal meal;
   final VoidCallback onEdit;
   final VoidCallback onCopy;
+  final VoidCallback onMove;
   final VoidCallback onDelete;
 
   @override
@@ -894,11 +971,13 @@ class _MealTile extends StatelessWidget {
               onSelected: (value) {
                 if (value == 'edit') onEdit();
                 if (value == 'copy') onCopy();
+                if (value == 'move') onMove();
                 if (value == 'delete') onDelete();
               },
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'edit', child: Text(l10n.edit)),
                 PopupMenuItem(value: 'copy', child: Text(l10n.copy)),
+                PopupMenuItem(value: 'move', child: Text(l10n.move)),
                 PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
               ],
             ),

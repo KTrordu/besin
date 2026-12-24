@@ -8,6 +8,9 @@ import '../models/weight_log.dart';
 import '../services/storage_service.dart';
 import '../utils/days.dart';
 
+/// A meal after [NutritionProvider.moveMeal], and what is needed to undo it.
+typedef MovedMeal = ({String oldId, int oldIndex, Meal meal});
+
 class NutritionProvider extends ChangeNotifier {
   final StorageService _storage;
   final DateTime Function() _clock;
@@ -156,26 +159,83 @@ class NutritionProvider extends ChangeNotifier {
 
   /// Adds a copy of [meal] to [day] and returns it.
   Future<Meal> copyMeal(Meal meal, {required DateTime day}) async {
-    final now = DateTime.now();
-    var id = now.microsecondsSinceEpoch;
-    // Two copies made at the same moment must not replace each other.
-    while (hasMeal('$id', day: day)) {
-      id++;
-    }
-    final copy = meal.duplicate(id: '$id', timestamp: now);
+    final copy = meal.duplicate(
+      // Two copies made at the same moment must not replace each other.
+      id: _newMealId((id) => hasMeal(id, day: day)),
+      timestamp: DateTime.now(),
+    );
     await addMeal(copy, day: day);
     return copy;
   }
 
-  Future<void> _saveMeals(String key, DailyLog log, List<Meal> meals) async {
-    final before = _dailyLogs[key];
-    final after = log.copyWith(meals: meals);
-    _dailyLogs[key] = after;
+  /// An id for which [isTaken] is false.
+  static String _newMealId(bool Function(String id) isTaken) {
+    var id = DateTime.now().microsecondsSinceEpoch;
+    while (isTaken('$id')) {
+      id++;
+    }
+    return '$id';
+  }
+
+  /// Moves a meal to the day [to], writing both days at once: whatever goes
+  /// wrong, the meal is on exactly one of them. Returns where it was and what
+  /// it is now, or null when there is nothing to move.
+  ///
+  /// It gets a new id if [to] already has a meal with that id or [isIdTaken]
+  /// says so. To take a move back, pass its result as [undoing]: the meal then
+  /// also gets its old id and place in the list again.
+  Future<MovedMeal?> moveMeal(
+    String mealId, {
+    required DateTime from,
+    required DateTime to,
+    bool Function(String id)? isIdTaken,
+    MovedMeal? undoing,
+  }) async {
+    final source = dailyLogOf(from);
+    final index = source.meals.indexWhere((m) => m.id == mealId);
+    if (index < 0 || dateKey(from) == dateKey(to)) return null;
+
+    bool isTaken(String id) =>
+        hasMeal(id, day: to) || (isIdTaken?.call(id) ?? false);
+    final meal = source.meals[index];
+    final wanted = undoing?.oldId ?? meal.id;
+    final id = isTaken(wanted) ? _newMealId(isTaken) : wanted;
+    final moved = id == meal.id
+        ? meal
+        : meal.duplicate(id: id, timestamp: meal.timestamp);
+
+    final target = dailyLogOf(to);
+    final place = undoing?.oldIndex ?? target.meals.length;
+    await _saveDays({
+      dateKey(from): source.copyWith(
+        meals: [
+          for (final m in source.meals)
+            if (m.id != mealId) m,
+        ],
+      ),
+      dateKey(to): target.copyWith(
+        meals: [...target.meals]
+          ..insert(min(place, target.meals.length), moved),
+      ),
+    });
+    return (oldId: mealId, oldIndex: index, meal: moved);
+  }
+
+  Future<void> _saveMeals(String key, DailyLog log, List<Meal> meals) =>
+      _saveDays({key: log.copyWith(meals: meals)});
+
+  /// Stores [days] in one write, or changes nothing and throws.
+  Future<void> _saveDays(Map<String, DailyLog> days) async {
+    final before = {for (final key in days.keys) key: _dailyLogs[key]};
+    _dailyLogs.addAll(days);
     try {
       await _storage.saveDailyLogs(_dailyLogs);
     } catch (_) {
-      if (identical(_dailyLogs[key], after)) {
-        before == null ? _dailyLogs.remove(key) : _dailyLogs[key] = before;
+      // All or none: putting back one day of a move could double the meal.
+      if (days.entries.every((e) => identical(_dailyLogs[e.key], e.value))) {
+        for (final MapEntry(:key, value: old) in before.entries) {
+          old == null ? _dailyLogs.remove(key) : _dailyLogs[key] = old;
+        }
       }
       rethrow;
     }

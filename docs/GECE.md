@@ -32,3 +32,12 @@ Ortam: denemeler yalnızca geçici bir emülatörde (`gece`, API 36, `emulator-5
 - Dar ekran ve büyük yazıda Bugün ekranındaki kalori, makro, su ve cheat day satırlarının taşması da düzeltildi.
 - Yeni not: B-34 (seri animasyonu hiç durmuyor), düzeltilmedi.
 - Test: analyze temiz, 419 test geçti. Commit: `feat: su hedefi ve bardak boyu`.
+
+## G4: Öğünü başka güne taşı - bitti
+
+- Öğün menüsünde "Taşı": takvim, taşıma, "Geri al" (6 saniye). İki gün tek `daily_logs` yazmasında kaydediliyor; yazma başarısızsa iki gün de eski haline dönüyor.
+- Hedef günde aynı id (ya da o id'nin yarım kalmış düzenlemesi) varsa taşınan öğün yeni id alıyor. Geri alınca eski id'si ve listedeki yeri de dönüyor.
+- Düzenleme taslağı öğünle birlikte gidiyor, geri alınca dönüyor.
+- **Karar:** öğünün düzenleme formu açılınca "Geri al" bildirimi kapanıyor (kopyalamada da). Yoksa form açıkken öğün altından çekilebilirdi.
+- **Bilinen sınır:** taslak ayrı anahtarda. Uygulama tam iki yazma arasında kapanırsa öğün doğru yerdedir, taslak eski günde "Yarım kalan" olarak görünür.
+- Test: analyze temiz, 428 test geçti. Commit: `feat: öğünü başka güne taşı`.
