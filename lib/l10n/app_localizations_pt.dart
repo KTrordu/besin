@@ -1219,4 +1219,199 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get wholeRecipe => 'Tudo';
+
+  @override
+  String get dishes => 'Cozinhados';
+
+  @override
+  String get cookRecipe => 'Cozinhei';
+
+  @override
+  String get cookHint => 'Escreva as quantidades de hoje. A receita não muda.';
+
+  @override
+  String get cookedWeight => 'Peso cozido';
+
+  @override
+  String get cookedWeightHint => 'Opcional. Também pode pesar depois.';
+
+  @override
+  String get bowlsMade => 'Quantas tigelas rendeu?';
+
+  @override
+  String get bowlsMadeHint =>
+      'Opcional. Conte o prato todo, incluindo o que já foi comido.';
+
+  @override
+  String get noDishes =>
+      'Nada cozinhado ainda. Toque em “Cozinhei” numa receita.';
+
+  @override
+  String get eatDish => 'Comer';
+
+  @override
+  String get weighDish => 'Pesar';
+
+  @override
+  String get reweighDish => 'Pesar de novo';
+
+  @override
+  String reweighHint(String left) {
+    return 'O que resta ($left) é distribuído pelo novo peso. As refeições já adicionadas não mudam.';
+  }
+
+  @override
+  String get finishDish => 'Acabou';
+
+  @override
+  String dishFinished(String name) {
+    return '“$name” acabou';
+  }
+
+  @override
+  String get finishedDishes => 'Pratos acabados';
+
+  @override
+  String get allEaten => 'Tudo comido';
+
+  @override
+  String get deleteDish => 'Excluir prato';
+
+  @override
+  String get deleteDishConfirm =>
+      'Este prato será excluído. As refeições adicionadas a partir dele não mudam.';
+
+  @override
+  String bowlCount(num n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count tigelas',
+      one: '$count tigela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftInPot(String amount) {
+    return 'Resta: $amount';
+  }
+
+  @override
+  String get byGrams => 'Gramas';
+
+  @override
+  String get byBowls => 'Tigelas';
+
+  @override
+  String get byShare => 'Parte';
+
+  @override
+  String get gramsNeedWeight =>
+      'Gramas indisponível: o prato ainda não foi pesado.';
+
+  @override
+  String get bowlsNeedCount =>
+      'Tigelas indisponível: não foi indicado quantas rendeu.';
+
+  @override
+  String get bowlsEaten => 'Quantas tigelas?';
+
+  @override
+  String get shareOfLeft => 'Quanto do que resta?';
+
+  @override
+  String moreThanLeft(String amount) {
+    return 'Mais do que resta ($amount)';
+  }
+
+  @override
+  String addAllLeftBody(String amount) {
+    return 'Só resta $amount. Adicionar tudo o que resta?';
+  }
+
+  @override
+  String get addAllLeft => 'Adicionar o resto';
+
+  @override
+  String linkedMealNote(String name) {
+    return 'Do prato cozinhado “$name”. Editar esta refeição não muda o que resta.';
+  }
+
+  @override
+  String get copiedWithoutDish =>
+      'Não resta o suficiente do prato, por isso a cópia não foi descontada.';
+
+  @override
+  String get vessels => 'Meus recipientes';
+
+  @override
+  String get vesselsHint =>
+      'Guarde o peso vazio e ele será descontado ao pesar.';
+
+  @override
+  String get noVessels => 'Nenhum recipiente ainda';
+
+  @override
+  String get addVessel => 'Adicionar recipiente';
+
+  @override
+  String get editVessel => 'Editar recipiente';
+
+  @override
+  String get vesselName => 'Nome';
+
+  @override
+  String get vesselWeight => 'Peso vazio (g)';
+
+  @override
+  String get deleteVessel => 'Excluir recipiente';
+
+  @override
+  String deleteVesselConfirm(String name) {
+    return '“$name” será excluído. Os pesos já guardados não mudam.';
+  }
+
+  @override
+  String get vessel => 'Recipiente';
+
+  @override
+  String get noVessel => 'Nenhum (peso líquido)';
+
+  @override
+  String get scaleTotal => 'Total na balança (g)';
+
+  @override
+  String get netGrams => 'Peso líquido (g)';
+
+  @override
+  String netResult(String grams) {
+    return 'Líquido: $grams g';
+  }
+
+  @override
+  String belowVessel(String grams) {
+    return 'Deve ser maior que o peso vazio ($grams g)';
+  }
+
+  @override
+  String get scaleDifference => 'Diferença da balança';
+
+  @override
+  String get scaleDifferenceHint =>
+      'Serve para adicionar à tigela ou tirar da panela.';
+
+  @override
+  String get scaleBefore => 'Antes (g)';
+
+  @override
+  String get scaleAfter => 'Depois (g)';
+
+  @override
+  String differenceResult(String grams) {
+    return 'Diferença: $grams g';
+  }
+
+  @override
+  String get useDifference => 'Usar';
 }

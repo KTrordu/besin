@@ -6,14 +6,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kalori_takip/l10n/app_localizations.dart';
 import 'package:kalori_takip/main.dart';
+import 'package:kalori_takip/models/cooked_dish.dart';
 import 'package:kalori_takip/models/daily_log.dart';
 import 'package:kalori_takip/models/exercise_log.dart';
 import 'package:kalori_takip/models/meal.dart';
 import 'package:kalori_takip/models/recipe.dart';
 import 'package:kalori_takip/models/saved_food.dart';
+import 'package:kalori_takip/models/vessel.dart';
 import 'package:kalori_takip/screens/add_edit_meal_screen.dart';
 import 'package:kalori_takip/screens/add_meal_group_screen.dart';
+import 'package:kalori_takip/screens/cook_recipe_screen.dart';
 import 'package:kalori_takip/screens/dashboard_screen.dart';
+import 'package:kalori_takip/screens/dishes_tab.dart';
+import 'package:kalori_takip/screens/eat_dish_sheet.dart';
 import 'package:kalori_takip/screens/exercise_stats_screen.dart';
 import 'package:kalori_takip/screens/foods_screen.dart';
 import 'package:kalori_takip/screens/recipe_edit_screen.dart';
@@ -21,6 +26,7 @@ import 'package:kalori_takip/screens/saved_food_edit_screen.dart';
 import 'package:kalori_takip/screens/settings_screen.dart';
 import 'package:kalori_takip/screens/stats_screen.dart';
 import 'package:kalori_takip/screens/use_recipe_sheet.dart';
+import 'package:kalori_takip/screens/vessels_screen.dart';
 import 'package:kalori_takip/screens/weight_history_screen.dart';
 import 'package:kalori_takip/screens/workout_screen.dart';
 import 'package:kalori_takip/services/storage_service.dart';
@@ -82,6 +88,15 @@ final _recipe = Recipe(
     ),
   ],
   createdAt: _now,
+);
+
+final _dish = CookedDish(
+  id: 'd',
+  name: _recipe.name,
+  ingredients: _recipe.ingredients,
+  cookedAt: _now,
+  weight: (grams: 2412.5, part: 1),
+  bowls: 7.5,
 );
 
 /// The words of [paragraph] that go on in the next line.
@@ -155,6 +170,10 @@ void main() {
     await n.addWater(1500);
     await app.library.addSavedFood(_food);
     await app.library.addRecipe(_recipe);
+    await app.library.addDish(_dish);
+    await app.library.saveVessel(
+      const Vessel(id: 'v', name: 'Large enamelled soup pot', grams: 912.5),
+    );
   });
 
   final screens = <String, Widget Function()>{
@@ -170,6 +189,20 @@ void main() {
     ),
     'recipe': () => RecipeEditScreen(recipe: _recipe),
     'use recipe': () => Scaffold(body: UseRecipeSheet(recipe: _recipe)),
+    'cook': () => CookRecipeScreen(recipe: _recipe),
+    'eat dish': () => Scaffold(body: EatDishSheet(dish: _dish)),
+    'eat unweighed dish': () => Scaffold(
+      body: EatDishSheet(
+        dish: CookedDish(
+          id: 'e',
+          name: _dish.name,
+          ingredients: _dish.ingredients,
+          cookedAt: _now,
+        ),
+      ),
+    ),
+    'dishes': () => const Scaffold(body: DishesTab()),
+    'vessels': () => const VesselsScreen(),
     'food': () => SavedFoodEditScreen(food: _food),
     'weights': () => const WeightHistoryScreen(),
     'exercise': () =>

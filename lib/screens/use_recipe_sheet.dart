@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
 import '../models/form_draft.dart';
 import '../models/meal.dart';
@@ -9,7 +8,8 @@ import '../providers/nutrition_provider.dart';
 import '../utils/number_input.dart';
 import '../utils/totals_scaler.dart';
 import '../widgets/draft_form.dart';
-import '../widgets/quantity_field.dart';
+import '../widgets/ingredient_amounts.dart';
+import '../widgets/meal_time_fields.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 
@@ -60,7 +60,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
 
   /// Keeps the ingredients in step with [_eatenCtrl].
   late final TotalsScaler _scaler;
-  late final List<QuantityController> _qtyCtrls;
+  late final IngredientAmounts _amounts;
   late MealType _selectedType;
   late TimeOfDay _mealTime;
 
@@ -80,24 +80,19 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     _day = widget.draft?.day ?? nutrition.selectedDate;
     _mealTime = TimeOfDay.fromDateTime(nutrition.now);
     _selectedType = mealTypeAt(_mealTime);
-    _qtyCtrls = [
-      for (final ing in widget.recipe.ingredients)
-        QuantityController(
-          quantity: ing.quantity,
-          servingGrams: ing.servingGrams,
-        ),
-    ];
+    _amounts = IngredientAmounts(widget.recipe.ingredients);
     // The recipe holds the quantities of the whole.
     _eatenCtrl = QuantityController(quantity: _whole);
-    _scaler = TotalsScaler(_eatenCtrl, enabled: true)..addFields(_qtyCtrls);
+    _scaler = TotalsScaler(_eatenCtrl, enabled: true)
+      ..addFields(_amounts.controllers);
     _eatenCtrl.number = 1;
     startDraft(
       DraftKind.recipeMeal,
       day: _day,
       recordId: widget.recipe.id,
-      controllers: [_eatenCtrl, ..._qtyCtrls],
+      controllers: [_eatenCtrl, ..._amounts.controllers],
     );
-    for (final c in [_eatenCtrl, ..._qtyCtrls]) {
+    for (final c in [_eatenCtrl, ..._amounts.controllers]) {
       c.addListener(() => setState(() {}));
     }
   }
@@ -111,10 +106,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     'eaten': _eatenCtrl.toJson(),
     // What the quantities are for, even while the field is empty.
     'eatenApplied': _scaler.appliedQuantity,
-    'quantities': {
-      for (final (i, ing) in widget.recipe.ingredients.indexed)
-        ing.id: _qtyCtrls[i].toJson(),
-    },
+    'quantities': _amounts.toJson(),
   };
 
   @override
@@ -127,7 +119,6 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     _typeFollowsTime = false;
     _selectedType = MealType.values.byName(state['type'] as String);
     _mealTime = timeFromJson(state['time']);
-    final quantities = state['quantities'] as Map<String, dynamic>;
     // Drafts written before the amount existed are for the whole recipe.
     final applied = (state['eatenApplied'] as num?)?.toDouble();
     final wholeThen = applied == null
@@ -144,84 +135,23 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     _eatenCtrl.number = eaten;
     _scaler.refill(() {
       if (applied != null && isSameWhole) _eatenCtrl.restore(state['eaten']);
-      for (final (i, ing) in widget.recipe.ingredients.indexed) {
-        final quantity = quantities[ing.id];
-        if (quantity == null) continue;
-        _qtyCtrls[i]
-          ..restore(quantity)
-          ..changeServing(ing.servingGrams);
-      }
+      _amounts.restore(state['quantities']);
     }, quantity: eaten);
   }
 
   @override
   void dispose() {
-    for (final c in [_eatenCtrl, ..._qtyCtrls]) {
-      c.dispose();
-    }
+    _eatenCtrl.dispose();
+    _amounts.dispose();
     super.dispose();
-  }
-
-  /// Quantity of ingredient [i]; 0 leaves it out, and so does an empty field.
-  double _qtyAt(int i) => _qtyErrorAt(i) ? 0 : _qtyCtrls[i].number ?? 0;
-
-  bool _qtyErrorAt(int i) {
-    final ctrl = _qtyCtrls[i];
-    return ctrl.text.trim().isNotEmpty && (ctrl.number ?? -1) < 0;
-  }
-
-  bool get _hasQtyError =>
-      List.generate(_qtyCtrls.length, _qtyErrorAt).contains(true);
-
-  /// Whether at least one ingredient would be in the meal.
-  bool get _hasItems =>
-      List.generate(_qtyCtrls.length, _qtyAt).any((qty) => qty > 0);
-
-  double get _totalCalories {
-    var sum = 0.0;
-    for (var i = 0; i < widget.recipe.ingredients.length; i++) {
-      sum += widget.recipe.ingredients[i].calories * _qtyAt(i);
-    }
-    return sum;
-  }
-
-  double get _totalProtein {
-    var sum = 0.0;
-    for (var i = 0; i < widget.recipe.ingredients.length; i++) {
-      sum += widget.recipe.ingredients[i].protein * _qtyAt(i);
-    }
-    return sum;
-  }
-
-  double get _totalCarbs {
-    var sum = 0.0;
-    for (var i = 0; i < widget.recipe.ingredients.length; i++) {
-      sum += widget.recipe.ingredients[i].carbs * _qtyAt(i);
-    }
-    return sum;
-  }
-
-  double get _totalFat {
-    var sum = 0.0;
-    for (var i = 0; i < widget.recipe.ingredients.length; i++) {
-      sum += widget.recipe.ingredients[i].fat * _qtyAt(i);
-    }
-    return sum;
   }
 
   Future<void> _log() async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final items = <MealItem>[];
-    for (var i = 0; i < widget.recipe.ingredients.length; i++) {
-      final qty = _qtyAt(i);
-      if (qty <= 0) continue;
-      items.add(
-        widget.recipe.ingredients[i].toItem(
-          id: 'item_${now}_$i',
-          quantity: qty,
-        ),
-      );
-    }
+    final items = [
+      for (final (i, (ing, quantity)) in _amounts.used.indexed)
+        ing.toItem(id: 'item_${now}_$i', quantity: quantity),
+    ];
     if (items.isEmpty) return;
 
     final meal = Meal.fromItems(
@@ -281,30 +211,6 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
     );
   }
 
-  Widget _buildQuantity(int i) {
-    final l10n = AppLocalizations.of(context)!;
-    final ctrl = _qtyCtrls[i];
-    return SizedBox(
-      width: 104,
-      child: TextField(
-        controller: ctrl,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        textAlign: TextAlign.center,
-        decoration: InputDecoration(
-          labelText: ctrl.inGrams ? l10n.amountG : l10n.quantityLabel,
-          errorText: _qtyErrorAt(i) ? l10n.invalidNumber : null,
-          errorMaxLines: 3,
-          border: const OutlineInputBorder(),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 10,
-          ),
-          isDense: true,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -326,15 +232,7 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
               children: [
                 // Below the rounded corners of the sheet.
                 const SizedBox(height: 16),
-                RemainingCard(
-                  day: _day,
-                  adding: (
-                    calories: _totalCalories,
-                    protein: _totalProtein,
-                    carbs: _totalCarbs,
-                    fat: _totalFat,
-                  ),
-                ),
+                RemainingCard(day: _day, adding: _amounts.total),
                 Flexible(
                   child: ListView(
                     shrinkWrap: true,
@@ -363,58 +261,19 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                       const SizedBox(height: 16),
                       _buildEaten(),
                       const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: MealType.values.map((type) {
-                          return FilterChip(
-                            label: Text(type.l10nName(l10n)),
-                            selected: _selectedType == type,
-                            onSelected: (_) => setState(() {
-                              _selectedType = type;
-                              _typeFollowsTime = false;
-                            }),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 12),
-                      Card(
-                        margin: EdgeInsets.zero,
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.fromLTRB(
-                            16,
-                            2,
-                            16,
-                            2,
-                          ),
-                          leading: Icon(
-                            Icons.access_time_outlined,
-                            color: cs.onSurfaceVariant,
-                          ),
-                          title: Text(l10n.mealTime),
-                          trailing: Text(
-                            '${_mealTime.hour.toString().padLeft(2, '0')}:${_mealTime.minute.toString().padLeft(2, '0')}',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: cs.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                          onTap: () async {
-                            final picked = await showTimePicker(
-                              context: context,
-                              initialTime: _mealTime,
-                              helpText: l10n.selectTime,
-                            );
-                            if (picked == null || !mounted) return;
-                            setState(() {
-                              _mealTime = picked;
-                              if (_typeFollowsTime) {
-                                _selectedType = mealTypeAt(picked);
-                              }
-                            });
-                          },
-                        ),
+                      MealTimeFields(
+                        type: _selectedType,
+                        time: _mealTime,
+                        onType: (type) => setState(() {
+                          _selectedType = type;
+                          _typeFollowsTime = false;
+                        }),
+                        onTime: (time) => setState(() {
+                          _mealTime = time;
+                          if (_typeFollowsTime) {
+                            _selectedType = mealTypeAt(time);
+                          }
+                        }),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -425,77 +284,13 @@ class _UseRecipeSheetState extends State<UseRecipeSheet>
                       ),
                       const SizedBox(height: 8),
                       for (var i = 0; i < recipe.ingredients.length; i++)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(recipe.ingredients[i].name),
-                                        Text(
-                                          '${(recipe.ingredients[i].calories * _qtyAt(i)).toStringAsFixed(0)} kcal',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: cs.onSurfaceVariant,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  _buildQuantity(i),
-                                ],
-                              ),
-                              if (_qtyCtrls[i].servingGrams != null)
-                                UnitSelector(controller: _qtyCtrls[i]),
-                            ],
-                          ),
-                        ),
+                        IngredientAmountRow(amounts: _amounts, index: i),
                       const SizedBox(height: 8),
-                      Card(
-                        margin: EdgeInsets.zero,
-                        color: cs.primaryContainer,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            spacing: 12,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                l10n.recipeTotal,
-                                style: Theme.of(context).textTheme.titleSmall
-                                    ?.copyWith(color: cs.onPrimaryContainer),
-                              ),
-                              Text(
-                                '${_totalCalories.toStringAsFixed(0)} kcal'
-                                ' · ${l10n.protein.substring(0, 1)} ${formatMacro(_totalProtein)}'
-                                ' · ${l10n.carbs.substring(0, 1)} ${formatMacro(_totalCarbs)}'
-                                ' · ${l10n.fat.substring(0, 1)} ${formatMacro(_totalFat)}',
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(
-                                      color: cs.onPrimaryContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      TotalCard(total: _amounts.total),
                       const SizedBox(height: 16),
                       FilledButton.icon(
                         onPressed:
-                            _eatenCtrl.usable == null ||
-                                !_hasItems ||
-                                _hasQtyError
+                            _eatenCtrl.usable == null || !_amounts.canBeSaved
                             ? null
                             : () => saveOnce(_log),
                         icon: const Icon(Icons.add),

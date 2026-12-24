@@ -4,6 +4,7 @@ import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
 import '../models/form_draft.dart';
 import '../models/meal.dart';
+import '../providers/food_library_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../services/ai_food_service.dart';
 import '../utils/number_input.dart';
@@ -13,6 +14,7 @@ import '../widgets/food_form_sheet.dart';
 import '../widgets/remaining_card.dart';
 import '../widgets/save_once.dart';
 import '../widgets/saved_food_picker_sheet.dart';
+import '../widgets/scan_info_banner.dart';
 
 /// Editor for a named meal group ("öğün"): a meal that contains multiple
 /// foods, each with its own nutrition values and serving multiplier. Totals
@@ -223,6 +225,8 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
       timestamp: widget.meal?.timestamp ?? DateTime.now(),
       mealTime: _mealTime,
       mealType: _selectedType,
+      // The part of the dish that was taken does not depend on the foods.
+      cooked: widget.meal?.cooked,
     );
     // Replaces the edited meal, or adds it should it no longer exist.
     await provider.addMeal(meal, day: _day);
@@ -278,6 +282,10 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
     final cs = Theme.of(context).colorScheme;
     final hasFoods = canPickFood(context);
     final total = totalOf(_items);
+    final share = widget.meal?.cooked;
+    final dish = share == null
+        ? null
+        : context.watch<FoodLibraryProvider>().dishById(share.dishId);
 
     return draftScope(
       child: Scaffold(
@@ -304,6 +312,10 @@ class _AddMealGroupScreenState extends State<AddMealGroupScreen>
                 padding: const EdgeInsets.all(16),
                 children: [
                   buildDraftBanner(),
+                  if (dish != null) ...[
+                    ScanInfoBanner(message: l10n.linkedMealNote(dish.name)),
+                    const SizedBox(height: 12),
+                  ],
                   if (AiFoodService.isConfigured) ...[
                     AiPromptCard(mode: AiFoodMode.group, onResult: _fillFromAi),
                     const SizedBox(height: 16),

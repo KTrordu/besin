@@ -1223,4 +1223,200 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get wholeRecipe => 'Alles';
+
+  @override
+  String get dishes => 'Gekocht';
+
+  @override
+  String get cookRecipe => 'Gekocht';
+
+  @override
+  String get cookHint =>
+      'Geben Sie die heute verwendeten Mengen ein. Das Rezept selbst ändert sich nicht.';
+
+  @override
+  String get cookedWeight => 'Gewicht nach dem Kochen';
+
+  @override
+  String get cookedWeightHint => 'Optional. Sie können auch später wiegen.';
+
+  @override
+  String get bowlsMade => 'Wie viele Schüsseln ergab es?';
+
+  @override
+  String get bowlsMadeHint =>
+      'Optional. Zählen Sie das ganze Gericht, auch das schon Gegessene.';
+
+  @override
+  String get noDishes =>
+      'Noch nichts gekocht. Tippen Sie bei einem Rezept auf „Gekocht“.';
+
+  @override
+  String get eatDish => 'Essen';
+
+  @override
+  String get weighDish => 'Wiegen';
+
+  @override
+  String get reweighDish => 'Neu wiegen';
+
+  @override
+  String reweighHint(String left) {
+    return 'Der Rest ($left) wird auf das neue Gewicht verteilt. Schon eingetragene Mahlzeiten ändern sich nicht.';
+  }
+
+  @override
+  String get finishDish => 'Aufgebraucht';
+
+  @override
+  String dishFinished(String name) {
+    return '„$name“ ist aufgebraucht';
+  }
+
+  @override
+  String get finishedDishes => 'Aufgebrauchte Gerichte';
+
+  @override
+  String get allEaten => 'Alles gegessen';
+
+  @override
+  String get deleteDish => 'Gericht löschen';
+
+  @override
+  String get deleteDishConfirm =>
+      'Dieses Gericht wird gelöscht. Daraus eingetragene Mahlzeiten bleiben unverändert.';
+
+  @override
+  String bowlCount(num n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count Schüsseln',
+      one: '$count Schüssel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftInPot(String amount) {
+    return 'Übrig: $amount';
+  }
+
+  @override
+  String get byGrams => 'Gramm';
+
+  @override
+  String get byBowls => 'Schüsseln';
+
+  @override
+  String get byShare => 'Anteil';
+
+  @override
+  String get gramsNeedWeight =>
+      'Gramm ist aus, weil das Gericht noch nicht gewogen wurde.';
+
+  @override
+  String get bowlsNeedCount =>
+      'Schüsseln ist aus, weil die Anzahl nicht bekannt ist.';
+
+  @override
+  String get bowlsEaten => 'Wie viele Schüsseln?';
+
+  @override
+  String get shareOfLeft => 'Wie viel vom Rest?';
+
+  @override
+  String moreThanLeft(String amount) {
+    return 'Mehr als übrig ist ($amount)';
+  }
+
+  @override
+  String addAllLeftBody(String amount) {
+    return 'Es ist nur noch $amount übrig. Stattdessen den ganzen Rest eintragen?';
+  }
+
+  @override
+  String get addAllLeft => 'Rest eintragen';
+
+  @override
+  String linkedMealNote(String name) {
+    return 'Aus dem gekochten Gericht „$name“. Änderungen hier ändern den Rest im Topf nicht.';
+  }
+
+  @override
+  String get copiedWithoutDish =>
+      'Vom Gericht ist nicht genug übrig, daher wurde die Kopie nicht davon abgezogen.';
+
+  @override
+  String get vessels => 'Meine Töpfe und Schüsseln';
+
+  @override
+  String get vesselsHint =>
+      'Leergewicht einmal speichern, beim Wiegen wird es abgezogen.';
+
+  @override
+  String get noVessels => 'Noch keine Behälter';
+
+  @override
+  String get addVessel => 'Behälter hinzufügen';
+
+  @override
+  String get editVessel => 'Behälter bearbeiten';
+
+  @override
+  String get vesselName => 'Name';
+
+  @override
+  String get vesselWeight => 'Leergewicht (g)';
+
+  @override
+  String get deleteVessel => 'Behälter löschen';
+
+  @override
+  String deleteVesselConfirm(String name) {
+    return '„$name“ wird gelöscht. Schon gespeicherte Gewichte ändern sich nicht.';
+  }
+
+  @override
+  String get vessel => 'Behälter';
+
+  @override
+  String get noVessel => 'Keiner (netto)';
+
+  @override
+  String get scaleTotal => 'Gesamt auf der Waage (g)';
+
+  @override
+  String get netGrams => 'Nettogewicht (g)';
+
+  @override
+  String netResult(String grams) {
+    return 'Netto: $grams g';
+  }
+
+  @override
+  String belowVessel(String grams) {
+    return 'Muss mehr als das Leergewicht sein ($grams g)';
+  }
+
+  @override
+  String get scaleDifference => 'Waagendifferenz';
+
+  @override
+  String get scaleDifferenceHint =>
+      'Geht in beide Richtungen: hinzufügen oder herausnehmen.';
+
+  @override
+  String get scaleBefore => 'Vorher (g)';
+
+  @override
+  String get scaleAfter => 'Nachher (g)';
+
+  @override
+  String differenceResult(String grams) {
+    return 'Differenz: $grams g';
+  }
+
+  @override
+  String get useDifference => 'Übernehmen';
 }

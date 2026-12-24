@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/auto_backup_state.dart';
+import '../models/cooked_dish.dart';
 import '../models/daily_log.dart';
 import '../models/exercise_log.dart';
 import '../models/food_category.dart';
@@ -16,6 +17,7 @@ import '../models/meal.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
 import '../models/streak.dart';
+import '../models/vessel.dart';
 import '../models/weight_log.dart';
 
 /// The backup was written by a newer app version than this one.
@@ -132,6 +134,18 @@ class StorageService {
     _Shape.list,
     (_, json) => Recipe.fromJson(json as Map<String, dynamic>),
   );
+  static final _cookedDishes = _Section(
+    'cooked_dishes',
+    'cookedDishes',
+    _Shape.list,
+    (_, json) => CookedDish.fromJson(json as Map<String, dynamic>),
+  );
+  static final _vessels = _Section(
+    'vessels',
+    'vessels',
+    _Shape.list,
+    (_, json) => Vessel.fromJson(json as Map<String, dynamic>),
+  );
   static final _exerciseLogs = _Section(
     'exercise_logs',
     'exerciseLogs',
@@ -160,6 +174,8 @@ class StorageService {
     _foodCategorySortPresets,
     _foodCategorySortSelection,
     _recipes,
+    _cookedDishes,
+    _vessels,
     _exerciseLogs,
     _savedExercises,
   ];
@@ -536,6 +552,28 @@ class StorageService {
     );
   }
 
+  // ── Cooked dishes and vessels ─────────────────
+
+  Future<List<CookedDish>> loadCookedDishes() async {
+    final list = await _read(_cookedDishes) as List<dynamic>? ?? const [];
+    return [
+      for (final e in list) CookedDish.fromJson(e as Map<String, dynamic>),
+    ];
+  }
+
+  Future<void> saveCookedDishes(List<CookedDish> dishes) => _write(
+    _cookedDishes.key,
+    jsonEncode([for (final d in dishes) d.toJson()]),
+  );
+
+  Future<List<Vessel>> loadVessels() async {
+    final list = await _read(_vessels) as List<dynamic>? ?? const [];
+    return [for (final e in list) Vessel.fromJson(e as Map<String, dynamic>)];
+  }
+
+  Future<void> saveVessels(List<Vessel> vessels) =>
+      _write(_vessels.key, jsonEncode([for (final v in vessels) v.toJson()]));
+
   // ── Form drafts ───────────────────────────────
 
   /// Contents of unsaved forms. Not a [_Section]: drafts stay out of backups,
@@ -798,6 +836,8 @@ class StorageService {
         filled(_savedFoods) ||
         filled(_favoriteMeals) ||
         filled(_recipes) ||
+        filled(_cookedDishes) ||
+        filled(_vessels) ||
         filled(_savedExercises) ||
         backup.containsKey(_corruptRecordsBackupKey) ||
         (workouts?.values.any((e) => (e as List<dynamic>).isNotEmpty) ??
@@ -953,6 +993,8 @@ class StorageService {
         _savedFoods,
         _foodCategorySortPresets,
         _recipes,
+        _cookedDishes,
+        _vessels,
         _savedExercises,
       ])
         section.backupKey: const <dynamic>[],

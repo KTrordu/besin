@@ -173,13 +173,25 @@ class NutritionProvider extends ChangeNotifier {
     for (final m in meals) m.id == updated.id ? updated : m,
   ];
 
-  /// Adds a copy of [meal] to [day] and returns it.
-  Future<Meal> copyMeal(Meal meal, {required DateTime day}) =>
+  /// Adds a copy of [meal] to [day] and returns it. A copy of a meal from a
+  /// cooked dish is taken from the dish as well, if enough is left. Otherwise,
+  /// or without [keepsCooked], it has no [Meal.cooked].
+  Future<Meal> copyMeal(
+    Meal meal, {
+    required DateTime day,
+    bool keepsCooked = true,
+  }) =>
       _changes.run(() async {
+        final share = meal.cooked;
         final copy = meal.duplicate(
           // Two copies made at the same moment must not replace each other.
           id: _newMealId((id) => hasMeal(id, day: day)),
           timestamp: DateTime.now(),
+          keepsCooked:
+              keepsCooked &&
+              share != null &&
+              // Sums of parts are not exact.
+              share.part <= partLeftOf(share.dishId) + 1e-9,
         );
         await _addMeal(copy, day);
         return copy;
@@ -270,6 +282,32 @@ class NutritionProvider extends ChangeNotifier {
       final log = _dailyLogs[key];
       if (log != null) await _saveMeals(key, log, change(log.meals));
     });
+  }
+
+  // ── Cooked dishes ─────────────────────────────
+
+  Map<String, DailyLog>? _eatenFrom;
+  Map<String, double> _eaten = {};
+
+  /// How much of the cooked dish [dishId] no meal has taken yet, as a part of
+  /// the whole dish. Always worked out from the meals of all days, so deleting,
+  /// moving or undoing one never leaves a wrong amount behind.
+  double partLeftOf(String dishId) {
+    // Every change replaces the whole map.
+    if (!identical(_eatenFrom, _dailyLogs)) {
+      _eatenFrom = _dailyLogs;
+      _eaten = {};
+      for (final log in _dailyLogs.values) {
+        for (final meal in log.meals) {
+          final share = meal.cooked;
+          if (share == null) continue;
+          _eaten[share.dishId] = (_eaten[share.dishId] ?? 0) + share.part;
+        }
+      }
+    }
+    final left = 1 - (_eaten[dishId] ?? 0.0);
+    // What is left over from adding up the parts is nothing.
+    return left < 1e-9 ? 0 : left;
   }
 
   // ── Goals ─────────────────────────────────────

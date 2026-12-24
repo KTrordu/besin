@@ -93,6 +93,9 @@ class MealItem {
       );
 }
 
+/// The share of a cooked dish that a meal is: [part] of the whole dish.
+typedef CookedShare = ({String dishId, double part});
+
 class Meal {
   final String id;
   final String name;
@@ -118,6 +121,11 @@ class Meal {
   /// meal totals keeps working unchanged.
   final List<MealItem> items;
 
+  /// Set when the meal was taken from a cooked dish. What is left of the dish
+  /// is worked out from these, so the share stays the same when the foods of
+  /// the meal are edited. The dish itself may be deleted.
+  final CookedShare? cooked;
+
   const Meal({
     required this.id,
     required this.name,
@@ -134,6 +142,7 @@ class Meal {
     this.extraNutrients = const {},
     this.servingGrams,
     this.items = const [],
+    this.cooked,
   });
 
   /// Single source of truth for building a group meal: totals are always
@@ -145,6 +154,7 @@ class Meal {
     required DateTime timestamp,
     TimeOfDay mealTime = const TimeOfDay(hour: 12, minute: 0),
     required MealType mealType,
+    CookedShare? cooked,
   }) {
     final extraNutrients = <String, double>{};
     for (final item in items) {
@@ -165,11 +175,17 @@ class Meal {
       mealType: mealType,
       extraNutrients: extraNutrients,
       items: items,
+      cooked: cooked,
     );
   }
 
   /// A separate record of the same meal. Its foods get ids of their own too.
-  Meal duplicate({required String id, required DateTime timestamp}) => Meal(
+  /// Without [keepsCooked] it no longer counts as taken from a cooked dish.
+  Meal duplicate({
+    required String id,
+    required DateTime timestamp,
+    bool keepsCooked = true,
+  }) => Meal(
         id: id,
         name: name,
         calories: calories,
@@ -198,6 +214,7 @@ class Meal {
               servingGrams: item.servingGrams,
             ),
         ],
+        cooked: keepsCooked ? cooked : null,
       );
 
   Map<String, dynamic> toJson() => {
@@ -218,6 +235,20 @@ class Meal {
         'servingGrams': ?servingGrams,
         if (items.isNotEmpty)
           'items': items.map((i) => i.toJson()).toList(),
+        if (cooked case final share?) ...{
+          'cookedId': share.dishId,
+          'cookedPart': share.part,
+        },
+      };
+
+  /// Anything unreadable only loses the link, never the meal.
+  static CookedShare? _cookedFromJson(Map<String, dynamic> json) =>
+      switch ((json['cookedId'], positiveFromJson(json['cookedPart']))) {
+        (final String dishId, final double part) => (
+          dishId: dishId,
+          part: part,
+        ),
+        _ => null,
       };
 
   factory Meal.fromJson(Map<String, dynamic> json) {
@@ -255,6 +286,7 @@ class Meal {
               ?.map((i) => MealItem.fromJson(i as Map<String, dynamic>))
               .toList() ??
           const [],
+      cooked: _cookedFromJson(json),
     );
   }
 
@@ -290,5 +322,6 @@ class Meal {
         extraNutrients: extraNutrients ?? this.extraNutrients,
         servingGrams: servingGrams ?? this.servingGrams,
         items: items ?? this.items,
+        cooked: cooked,
       );
 }

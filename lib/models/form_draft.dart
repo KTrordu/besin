@@ -8,17 +8,23 @@ enum DraftKind {
   /// Logging a recipe as a meal.
   recipeMeal,
   recipe,
-  savedFood;
+  savedFood,
+
+  /// Cooking a recipe.
+  cook,
+
+  /// Logging a part of a cooked dish as a meal.
+  dishMeal;
 
   /// Whether the form writes to a day.
   bool get isMeal => switch (this) {
-    meal || mealGroup || recipeMeal => true,
-    recipe || savedFood => false,
+    meal || mealGroup || recipeMeal || dishMeal => true,
+    recipe || savedFood || cook => false,
   };
 }
 
 /// Identifies a form: its kind, the day it writes to, and the record being
-/// edited or, for [DraftKind.recipeMeal], the recipe being used.
+/// edited or, if the form uses one, the recipe or cooked dish.
 String draftKey(DraftKind kind, {DateTime? day, String? recordId}) =>
     '${kind.name}|${day == null ? '' : dateKey(day)}|${recordId ?? ''}';
 

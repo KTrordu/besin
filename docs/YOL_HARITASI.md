@@ -21,6 +21,7 @@ Uygulama Android'de kullanılıyor; günlük kullanım hataları öne alındı. 
 - [x] P12: Otomatik yedek
 - [x] P13: Sessiz kayıt hataları (B-32, B-33, B-37, B-38)
 - [x] P14: Tarif düzeltmeleri
+- [x] P15: Pişirdiklerim ve kap ağırlığı
 - [ ] iOS derleme akışı: AI adresi ve sabit Flutter sürümü (B-12). iOS kullanılacağı zaman
 
 ## Sonrası

@@ -419,6 +419,7 @@ class _AddEditMealScreenState extends State<AddEditMealScreen>
       servingGrams: _quantityCtrl.servingGrams,
       barcode: _barcode,
       extraNutrients: extraNutrients.map((k, v) => MapEntry(k, v * toTotal)),
+      cooked: widget.meal?.cooked,
     );
 
     // Replaces the edited meal, or adds it should it no longer exist.

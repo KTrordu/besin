@@ -19,7 +19,10 @@ String formatMacro(double value) => _trimmed(value, 1);
 
 /// The weight of one serving as stored. Anything but a positive number counts
 /// as unknown, so it never makes a record unreadable.
-double? servingGramsFromJson(Object? json) =>
+double? servingGramsFromJson(Object? json) => positiveFromJson(json);
+
+/// A stored number that only makes sense when it is positive, otherwise null.
+double? positiveFromJson(Object? json) =>
     json is num ? _positive(json.toDouble()) : null;
 
 double? _positive(double? value) =>
@@ -115,6 +118,13 @@ class QuantityController extends DecimalController {
 
   /// Changing the unit rewrites the text, never the quantity.
   set inGrams(bool value) => _convert(() => _prefersGrams = value);
+
+  /// Switches to grams and enters [grams]. Only while the weight of a serving
+  /// is known.
+  void setGrams(double grams) {
+    inGrams = true;
+    number = grams / _servingGrams!;
+  }
 
   /// The quantity if it is positive and not absurdly large, otherwise null.
   double? get usable {

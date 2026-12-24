@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_l10n_ext.dart';
 import '../l10n/app_localizations.dart';
+import '../models/cooked_dish.dart';
 import '../models/daily_log.dart';
 import '../models/form_draft.dart';
 import '../models/meal.dart';
@@ -15,9 +16,11 @@ import '../utils/days.dart';
 import '../utils/number_input.dart';
 import '../widgets/auto_backup_section.dart';
 import '../widgets/date_selector.dart';
+import '../widgets/dish_amount.dart';
 import '../widgets/save_warning.dart';
 import 'add_edit_meal_screen.dart';
 import 'add_meal_group_screen.dart';
+import 'eat_dish_sheet.dart';
 import 'use_recipe_sheet.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -128,15 +131,21 @@ class DashboardScreen extends StatelessWidget {
 
   void _showAddSheet(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final hasRecipes = context.read<FoodLibraryProvider>().recipes.isNotEmpty;
+    final library = context.read<FoodLibraryProvider>();
+    final hasRecipes = library.recipes.isNotEmpty;
     final nutrition = context.read<NutritionProvider>();
+    final dishes = [
+      for (final dish in library.dishes)
+        if (isDishOpen(dish, nutrition)) dish,
+    ];
     final day = nutrition.selectedDate;
     final previous = nutrition.dailyLogOf(addDays(day, -1));
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        // Scrolls when a large font makes the list too long.
+        child: ListView(
+          shrinkWrap: true,
           children: [
             const SizedBox(height: 8),
             ListTile(
@@ -168,6 +177,15 @@ class DashboardScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickRecipe(context);
+                },
+              ),
+            if (dishes.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.soup_kitchen_outlined),
+                title: Text(l10n.dishes),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickDish(context, dishes);
                 },
               ),
             if (previous.meals.isNotEmpty)
@@ -248,6 +266,49 @@ class DashboardScreen extends StatelessWidget {
     if (meal != null && context.mounted) await _copyMeal(context, meal, day);
   }
 
+  Future<void> _pickDish(BuildContext context, List<CookedDish> dishes) async {
+    final l10n = AppLocalizations.of(context)!;
+    final nutrition = context.read<NutritionProvider>();
+    final dish = await showModalBottomSheet<CookedDish>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l10n.dishes,
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
+              ),
+              for (final dish in dishes)
+                ListTile(
+                  leading: Icon(
+                    Icons.soup_kitchen_outlined,
+                    color: Theme.of(ctx).colorScheme.primary,
+                  ),
+                  title: Text(dish.name),
+                  subtitle: Text(
+                    '${_dayLabel(dish.cookedAt, l10n)}\n'
+                    '${l10n.leftInPot(dishAmountLabel(l10n, dish, nutrition.partLeftOf(dish.id)))}',
+                  ),
+                  onTap: () => Navigator.pop(ctx, dish),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (dish != null && context.mounted) await showEatDishSheet(context, dish);
+  }
+
   void _pickRecipe(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
@@ -324,18 +385,31 @@ void _showMessage(
     );
 }
 
-/// Copies [meal] to [day] and offers to take that back.
+/// Copies [meal] to [day] and offers to take that back. Says so when the copy
+/// could not be taken from the same cooked dish.
 Future<void> _copyMeal(BuildContext context, Meal meal, DateTime day) async {
   final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
   final nutrition = context.read<NutritionProvider>();
   final drafts = context.read<DraftProvider>();
 
+  final share = meal.cooked;
+  final isFromDish =
+      share != null &&
+      context.read<FoodLibraryProvider>().dishById(share.dishId) != null;
+
   try {
-    final copy = await nutrition.copyMeal(meal, day: day);
+    final copy = await nutrition.copyMeal(
+      meal,
+      day: day,
+      keepsCooked: isFromDish,
+    );
+    final copied = l10n.mealCopied(meal.name, _dayLabel(day, l10n));
     _showMessage(
       messenger,
-      l10n.mealCopied(meal.name, _dayLabel(day, l10n)),
+      isFromDish && copy.cooked == null
+          ? '$copied\n${l10n.copiedWithoutDish}'
+          : copied,
       action: SnackBarAction(
         label: l10n.undo,
         onPressed: () async {
@@ -422,6 +496,17 @@ class _UnfinishedMealsCard extends StatelessWidget {
   const _UnfinishedMealsCard();
 
   void _continue(BuildContext context, FormDraft draft) {
+    if (draft.kind == DraftKind.dishMeal) {
+      final dish = context.read<FoodLibraryProvider>().dishById(
+        draft.recordId!,
+      );
+      if (dish == null) {
+        context.read<DraftProvider>().remove(draft.key);
+        return;
+      }
+      showEatDishSheet(context, dish, draft: draft);
+      return;
+    }
     if (draft.kind == DraftKind.recipeMeal) {
       final recipe =
           context

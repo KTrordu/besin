@@ -26,6 +26,8 @@ void _stubStorage(
   ).thenAnswer((_) async => const FoodCategorySortSelection());
   when(() => s.loadCollapsedFoodLists()).thenReturn(const []);
   when(() => s.loadRecipes()).thenAnswer((_) async => List.of(recipes));
+  when(() => s.loadCookedDishes()).thenAnswer((_) async => []);
+  when(() => s.loadVessels()).thenAnswer((_) async => []);
   when(
     () => s.loadFavoriteMeals(),
   ).thenAnswer((_) async => List.of(legacyFavorites));

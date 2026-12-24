@@ -1,6 +1,6 @@
 # Besin :3 Kod Haritası
 
-Son güncelleme: 2026-12-24 (P14 sonrası).
+Son güncelleme: 2026-12-24 (P15 sonrası).
 
 İlgili dosyalar: [SORUNLAR.md](SORUNLAR.md) (hata listesi), [YOL_HARITASI.md](YOL_HARITASI.md) (sıra ve fikirler), [GUNLUK.md](GUNLUK.md) (oturum kayıtları ve kararlar), [PROMPTLAR.md](PROMPTLAR.md) (Claude Code işleri).
 
@@ -64,6 +64,14 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Öğün kopyalama, "Dünkü öğünlerden", geri alma | `screens/dashboard_screen.dart` (`_copyMeal`), `NutritionProvider.copyMeal`, `Meal.duplicate` |
 | Öğün taşıma ve geri alma | `screens/dashboard_screen.dart` (`_moveMeal`), `NutritionProvider.moveMeal` (iki gün tek yazmada), `DraftProvider.moveMealEdits` |
 | Tarif oluşturma / tariften öğün ekleme | `screens/recipe_edit_screen.dart` / `screens/use_recipe_sheet.dart` |
+| "Pişirdim" formu / pişirilen yemekten öğün ekleme | `screens/cook_recipe_screen.dart` / `screens/eat_dish_sheet.dart` |
+| Pişirdiklerim sekmesi: kalan, yeniden tartma, kase sayısı, "Bitti", silme | `screens/dishes_tab.dart` |
+| Pişirilen yemeğin gram, kase ve pay hesabı | `models/cooked_dish.dart`; kalan `NutritionProvider.partLeftOf`; yazılışı `widgets/dish_amount.dart` |
+| Kaplarım: ad ve boş ağırlık | `screens/vessels_screen.dart`, `models/vessel.dart` |
+| Kap seçerek tartma alanı (toplamdan net grama) | `widgets/weight_field.dart` (`WeightController`, `WeightField`) |
+| Tartı farkı aracı | `widgets/scale_difference.dart` |
+| Malzeme miktarı satırları ve toplam kartı (tariften ekleme, pişirme) | `widgets/ingredient_amounts.dart` |
+| Öğün türü ve saati alanları (tariften ve yemekten ekleme) | `widgets/meal_time_fields.dart` |
 | Antrenman sekmesi, egzersiz grafiği | `screens/workout_screen.dart`, `screens/exercise_stats_screen.dart` |
 | İstatistikler ve grafikler | `screens/stats_screen.dart`; kilonun 7 günlük ortalaması `utils/weight_trend.dart` |
 | Haftalık özet kartı / hesabı | `widgets/week_summary_card.dart` / `utils/week_summary.dart` |
@@ -107,7 +115,7 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 | Provider | Sorumluluk | Seçili tarihi var mı |
 |---|---|---|
 | `NutritionProvider` | Günlük kayıtlar, hedefler, kilo, su, cheat day, seri, ayarlar, yedek al / yükle | Evet |
-| `FoodLibraryProvider` | Kayıtlı besinler, kategoriler, sıralama, tarifler | Hayır |
+| `FoodLibraryProvider` | Kayıtlı besinler, kategoriler, sıralama, tarifler, pişirilen yemekler, kaplar | Hayır |
 | `WorkoutProvider` | Egzersiz kayıtları ve şablonları | Evet, ana ekrandakinden **bağımsız** |
 | `DraftProvider` | Kaydedilmemiş formların taslakları | Hayır, her taslak kendi gününü taşır |
 | `AutoBackupProvider` | Otomatik yedek (yalnızca Android) | Hayır |
@@ -130,6 +138,9 @@ Açılış (`main.dart`): tek bir `StorageService` oluşturulur, üç veri provi
 - **Ekranda alanı olmayan değerler** (takibi kapalı makro, listeden çıkarılmış besin öğesi) kaydederken korunur.
 - **`Recipe.servings`**: tarifin tamamı kaç porsiyon, isteğe bağlı. Malzemelerin `quantity` değeri her zaman tarifin **tamamı** içindir, porsiyona bölünmez. Eklerken "Ne kadar yedin?" alanı `TotalsScaler` ile oranlar.
 - **Tarif malzemeleri kopyadır**: kayıtlı besin silinse ya da değişse tarif etkilenmez.
+- **`CookedDish`**: tarifin bir günkü pişirilmiş hali. Malzemeler kopyadır, `quantity` yemeğin **tamamı** içindir. Tartı `weight` = (`grams`, `part`): tencerede yemeğin `part` kadarı varken net `grams`. Gram -> pay çevrimi yalnızca buradan yapılır; toplam kalori hiç değişmez. `bowls` yemeğin tamamının kase sayısıdır.
+- **`Meal.cooked`** (`dishId`, `part`; diskte `cookedId`, `cookedPart`): öğünün bütün yemekten aldığı pay. **Kalan saklanmaz**, `partLeftOf` bütün günlerin öğünlerinden hesaplar. Öğün düzenlenince pay değişmez. Yemek silinince öğündeki id kalır, zararsızdır.
+- **`Vessel`** yalnızca tartarken kullanılır; kayıtlara net gram yazılır, kap id'si yazılmaz.
 - **`WorkoutType` ve `MealType` diske sıra numarasıyla yazılır.** Yeni değer yalnızca sona eklenir. Araya ekleme ya da sıra değişikliği eski kayıtları bozar.
 - **Kategorisi `null` olan besin** "Genel" grubundadır. Bu grup sanaldır, silinemez.
 - **`servingGrams`** (`Meal`, `MealItem`, `RecipeIngredient`, `SavedFood`): 1 porsiyonun gramı ya da ml'si, isteğe bağlı. Hesaplar yalnızca `quantity` kullanır; gram = `quantity` x `servingGrams`, yalnızca giriş ve gösterim içindir. Geçersiz değer okunurken yok sayılır. Birim (porsiyon / g) kayıtta değil, yalnızca taslakta saklanır.
@@ -148,6 +159,7 @@ Toplam / 1 porsiyon farkı bu projedeki en kolay hata kaynağıdır (B-06 ve B-0
 | `daily_logs` | Bütün günler, tek JSON |
 | `weight_logs`, `default_goals`, `streak_data` | Kilo, varsayılan hedef, seri |
 | `saved_foods`, `food_categories`, `recipes` | Besin kütüphanesi |
+| `cooked_dishes`, `vessels` | Pişirilen yemekler, kaplar |
 | `food_category_sort_presets`, `food_category_sort_selection` | Kategori sıralaması |
 | `exercise_logs`, `saved_exercises` | Antrenman |
 | `custom_nutrients` | Özel besin öğesi adları |

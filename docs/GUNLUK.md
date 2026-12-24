@@ -10,6 +10,25 @@ En yeni kayıt üstte. Her oturumda tarih, yapılanlar, kararlar ve sıradaki i�
 | 2026-12-23 | Hatalar Claude Code ile düzeltilecek, promptlar `docs/PROMPTLAR.md` içinde | Maikrev'in tercihi |
 | 2026-12-23 | Antrenman takibi kapalıyken Antrenman sekmesi tamamen gizlenir, kayıtlar silinmez (B-16) | Maikrev'in tercihi |
 
+## 2026-12-24: P15, pişirdiklerim ve kap ağırlığı
+
+- Tarif kartında "Pişirdim", Tarifler'in yanında ve öğün ekleme menüsünde "Pişirdiklerim" var. Yemek gramla, kaseyle ya da kalanın oranıyla yeniyor; kalan, öğünlerdeki paylardan hesaplanıyor.
+- "Kaplarım" boş ağırlıkları tutuyor. Tartı farkı aracı gramla miktar girilen formlarda.
+- Yeni kayıt anahtarları `cooked_dishes` ve `vessels`; ikisi de yedeğe giriyor. Yedek sürümü 2 kaldı.
+- Kararlar:
+  - Ağırlık, tartıldığı anda kalan payla birlikte saklanıyor. Yemekten yendikten sonra ilk kez tartılırsa yazılan ağırlık kalanın ağırlığı sayılıyor. Kase sayısı ise her zaman yemeğin tamamı içindir.
+  - Ekranda kalan olarak görünen gram ya da kase yazılırsa kalanın tamamı sayılıyor (yarım gram pay), yuvarlamadan kırıntı kalmasın diye.
+  - Tamamı yenen yemek kendiliğinden "Bitenler"e geçiyor, bir öğünü silinirse geri geliyor. "Bitti" yalnızca listeyi etkiliyor, kalanı sıfırlamıyor.
+  - Yemeğin kaydı silinmişse ondan gelen öğünün kopyası uyarısız ve bağlantısız ekleniyor.
+  - Yeme formu da taslak bırakıyor ve "Yarım kalan" kartında görünüyor.
+  - Taslakta seçili kap sonradan düzeltilirse yeni ağırlığı, silinirse eski ağırlığı kullanılıyor.
+  - Kaplar tartı farkı aracında da seçilebiliyor: boş ağırlık önceki değere yazılıyor.
+- Sınırlar: kaydedilen yemeğin malzemeleri sonradan düzenlenemiyor. Yeniden tartmadan önceki bir öğün silinirse kalan gram orantılı artıyor; tencere o sırada yeniden tartılmalı. Yemeklerden önceki bir yedek yüklenince, diğer bölümlerde olduğu gibi, telefondaki yemekler ve kaplar kalıyor.
+- Testler: `test/providers/cooked_dishes_test.dart`, `test/screens/cooking_test.dart`; `layout_test.dart` yeni ekranları da geziyor.
+- Emülatörde (debug, Türkçe) baştan sona denendi: tarif, kap 900 g, toplam 3300 g, form yarım bırakılıp uygulama kapatıldı ve taslak geldi, tartı farkıyla 300 g -> 150 kcal, kalan 1050 kcal / 2100 g; yeniden tartım 2000 g; 200 g -> 105 kcal, kalan 945 kcal / 1800 g; "Bitti" ve "Bitenler"den geri alma. Gün toplamı 255 kcal. Telefona bir şey kurulmadı.
+- Denemede bulundu, düzeltildi: miktar girmeden "Oran"a dokunmak "Yarım kalan" kaydı bırakıyordu.
+- `flutter analyze` temiz, `flutter test`: 582 test geçti. `graphify` komutu bu makinede bulunamadı, bilgi grafiği güncellenmedi.
+
 ## 2026-12-24: Test düzeltmesi, sınırsız bekleme
 
 - `auto_backup_provider_test.dart` içindeki "no backup starts from half-restored data..." testi yedeğin yazmaya başlamasını sınırsız bekliyordu. Artık yedek yazmadan biterse ya da 10 saniye geçerse yedeğin sonucunu yazan bir hatayla duruyor. Beklentiler değişmedi.

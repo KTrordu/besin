@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/number_input.dart';
 import 'decimal_field.dart';
+import 'scale_difference.dart';
 
 /// Quantity of a food, in servings or in grams.
 class QuantityField extends StatelessWidget {
@@ -83,6 +84,9 @@ class QuantityField extends StatelessWidget {
           : '1',
       helperText: helperText,
       helperMaxLines: 2,
+      suffixIcon: controller.inGrams
+          ? ScaleDifferenceButton(onGrams: controller.setGrams)
+          : null,
       border: const OutlineInputBorder(),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
     ),

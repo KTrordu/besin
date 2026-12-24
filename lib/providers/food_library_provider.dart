@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
+import '../models/cooked_dish.dart';
 import '../models/food_category.dart';
 import '../models/food_category_sort_preset.dart';
 import '../models/recipe.dart';
 import '../models/saved_food.dart';
+import '../models/vessel.dart';
 import '../services/storage_service.dart';
 import '../utils/change_queue.dart';
 import '../utils/name_order.dart';
@@ -10,7 +12,8 @@ import '../utils/name_order.dart';
 /// The lists of the food picker that can be folded. Stored by name.
 enum FoodList { recent, frequent }
 
-/// Owns the food library: saved foods, their categories and recipes.
+/// Owns the food library: saved foods, their categories, recipes, the dishes
+/// cooked from them and the vessels they are weighed in.
 /// Persisted separately from the daily nutrition state so library edits
 /// don't rebuild dashboard listeners.
 class FoodLibraryProvider extends ChangeNotifier {
@@ -27,6 +30,8 @@ class FoodLibraryProvider extends ChangeNotifier {
   List<SavedFood> _foods = [];
   List<FoodCategory> _categories = [];
   List<Recipe> _recipes = [];
+  List<CookedDish> _dishes = [];
+  List<Vessel> _vessels = [];
   Set<String> _collapsedLists = {};
   List<FoodCategorySortPreset> _categorySortPresets = [];
   FoodCategorySortSelection _categorySortSelection =
@@ -35,6 +40,10 @@ class FoodLibraryProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   List<SavedFood> get savedFoods => List.unmodifiable(_foods);
   List<Recipe> get recipes => List.unmodifiable(_recipes);
+
+  /// Newest first.
+  List<CookedDish> get dishes => List.unmodifiable(_dishes);
+  List<Vessel> get vessels => List.unmodifiable(_vessels);
   List<FoodCategorySortPreset> get categorySortPresets =>
       List.unmodifiable(_categorySortPresets);
   FoodCategorySortSelection get categorySortSelection => _categorySortSelection;
@@ -107,6 +116,8 @@ class FoodLibraryProvider extends ChangeNotifier {
     }
 
     _recipes = List.of(await _storage.loadRecipes());
+    _dishes = await _storage.loadCookedDishes();
+    _vessels = await _storage.loadVessels();
     _collapsedLists = _storage.loadCollapsedFoodLists().toSet();
     await _migrateLegacyFavorites();
     _isLoading = false;
@@ -424,6 +435,69 @@ class FoodLibraryProvider extends ChangeNotifier {
   Future<void> _storeRecipes(List<Recipe> recipes) async {
     await _storage.saveRecipes(recipes);
     _recipes = recipes;
+    notifyListeners();
+  }
+
+  // ── Cooked dishes ─────────────────────────────
+
+  CookedDish? dishById(String id) =>
+      _dishes.where((d) => d.id == id).firstOrNull;
+
+  /// A dish with the same id is replaced: saving a form twice adds one dish.
+  Future<void> addDish(CookedDish dish) => _changes.run(
+    () => _storeDishes([
+      dish,
+      for (final d in _dishes)
+        if (d.id != dish.id) d,
+    ]),
+  );
+
+  /// Changes the dish as it is by then, so that nothing done meanwhile is lost.
+  Future<void> updateDish(
+    String id,
+    CookedDish Function(CookedDish dish) change,
+  ) => _changes.run(() async {
+    if (dishById(id) == null) return;
+    await _storeDishes([
+      for (final d in _dishes) d.id == id ? change(d) : d,
+    ]);
+  });
+
+  /// The meals taken from it stay as they are.
+  Future<void> deleteDish(String id) => _changes.run(
+    () => _storeDishes([
+      for (final d in _dishes)
+        if (d.id != id) d,
+    ]),
+  );
+
+  Future<void> _storeDishes(List<CookedDish> dishes) async {
+    await _storage.saveCookedDishes(dishes);
+    _dishes = dishes;
+    notifyListeners();
+  }
+
+  // ── Vessels ───────────────────────────────────
+
+  /// Adds [vessel], or replaces the one with its id.
+  Future<void> saveVessel(Vessel vessel) => _changes.run(
+    () => _storeVessels(
+      _vessels.any((v) => v.id == vessel.id)
+          ? [for (final v in _vessels) v.id == vessel.id ? vessel : v]
+          : [..._vessels, vessel],
+    ),
+  );
+
+  Future<void> deleteVessel(String id) => _changes.run(
+    () => _storeVessels([
+      for (final v in _vessels)
+        if (v.id != id) v,
+    ]),
+  );
+
+  Future<void> _storeVessels(List<Vessel> vessels) async {
+    await _storage.saveVessels(vessels);
+    _vessels = vessels;
     notifyListeners();
   }
 }

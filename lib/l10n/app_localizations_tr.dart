@@ -1214,4 +1214,197 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wholeRecipe => 'Tamamı';
+
+  @override
+  String get dishes => 'Pişirdiklerim';
+
+  @override
+  String get cookRecipe => 'Pişirdim';
+
+  @override
+  String get cookHint =>
+      'Bugün kullandığınız miktarları yazın. Tarifin kendisi değişmez.';
+
+  @override
+  String get cookedWeight => 'Pişmiş ağırlık';
+
+  @override
+  String get cookedWeightHint => 'İsteğe bağlı. Sonra da tartabilirsiniz.';
+
+  @override
+  String get bowlsMade => 'Kaç kase çıktı?';
+
+  @override
+  String get bowlsMadeHint =>
+      'İsteğe bağlı. Yenenler dahil yemeğin tamamını sayın.';
+
+  @override
+  String get noDishes =>
+      'Henüz pişirdiğiniz yemek yok. Bir tarifin kartındaki “Pişirdim” düğmesiyle başlayın.';
+
+  @override
+  String get eatDish => 'Ye';
+
+  @override
+  String get weighDish => 'Tart';
+
+  @override
+  String get reweighDish => 'Yeniden tart';
+
+  @override
+  String reweighHint(String left) {
+    return 'Kalan $left yeni ağırlığa dağıtılır. Önceden eklediğiniz öğünler değişmez.';
+  }
+
+  @override
+  String get finishDish => 'Bitti';
+
+  @override
+  String dishFinished(String name) {
+    return '“$name” bitti';
+  }
+
+  @override
+  String get finishedDishes => 'Bitenler';
+
+  @override
+  String get allEaten => 'Tamamı yendi';
+
+  @override
+  String get deleteDish => 'Yemeği sil';
+
+  @override
+  String get deleteDishConfirm =>
+      'Bu pişirme kaydı silinecek. Ondan eklediğiniz öğünler aynen kalır.';
+
+  @override
+  String bowlCount(num n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count kase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftInPot(String amount) {
+    return 'Kalan: $amount';
+  }
+
+  @override
+  String get byGrams => 'Gram';
+
+  @override
+  String get byBowls => 'Kase';
+
+  @override
+  String get byShare => 'Oran';
+
+  @override
+  String get gramsNeedWeight => 'Yemek henüz tartılmadığı için gram kapalı.';
+
+  @override
+  String get bowlsNeedCount => 'Kaç kase çıktığı yazılmadığı için kase kapalı.';
+
+  @override
+  String get bowlsEaten => 'Kaç kase?';
+
+  @override
+  String get shareOfLeft => 'Kalanın ne kadarı?';
+
+  @override
+  String moreThanLeft(String amount) {
+    return 'Kalandan fazla (kalan $amount)';
+  }
+
+  @override
+  String addAllLeftBody(String amount) {
+    return 'Yalnızca $amount kaldı. Kalanın tamamı eklensin mi?';
+  }
+
+  @override
+  String get addAllLeft => 'Kalanı ekle';
+
+  @override
+  String linkedMealNote(String name) {
+    return 'Pişirdiğiniz “$name” yemeğinden. Bu öğünü düzenlemek tencerede kalanı değiştirmez.';
+  }
+
+  @override
+  String get copiedWithoutDish =>
+      'Yemekten yeterince kalmadığı için kopya kalandan düşülmedi.';
+
+  @override
+  String get vessels => 'Kaplarım';
+
+  @override
+  String get vesselsHint =>
+      'Boş ağırlığını bir kez kaydedin, tartarken kendiliğinden düşülsün.';
+
+  @override
+  String get noVessels => 'Henüz kap yok';
+
+  @override
+  String get addVessel => 'Kap ekle';
+
+  @override
+  String get editVessel => 'Kabı düzenle';
+
+  @override
+  String get vesselName => 'Adı';
+
+  @override
+  String get vesselWeight => 'Boş ağırlığı (g)';
+
+  @override
+  String get deleteVessel => 'Kabı sil';
+
+  @override
+  String deleteVesselConfirm(String name) {
+    return '“$name” silinecek. Kaydettiğiniz ağırlıklar değişmez.';
+  }
+
+  @override
+  String get vessel => 'Kap';
+
+  @override
+  String get noVessel => 'Yok (net gram)';
+
+  @override
+  String get scaleTotal => 'Tartıdaki toplam (g)';
+
+  @override
+  String get netGrams => 'Net ağırlık (g)';
+
+  @override
+  String netResult(String grams) {
+    return 'Net: $grams g';
+  }
+
+  @override
+  String belowVessel(String grams) {
+    return 'Boş ağırlıktan ($grams g) fazla olmalı';
+  }
+
+  @override
+  String get scaleDifference => 'Tartı farkı';
+
+  @override
+  String get scaleDifferenceHint =>
+      'Kaba eklerken de tencereden alırken de çalışır.';
+
+  @override
+  String get scaleBefore => 'Önceki değer (g)';
+
+  @override
+  String get scaleAfter => 'Sonraki değer (g)';
+
+  @override
+  String differenceResult(String grams) {
+    return 'Fark: $grams g';
+  }
+
+  @override
+  String get useDifference => 'Aktar';
 }

@@ -21,6 +21,7 @@ Kullanım: proje klasöründe Claude Code'u aç, `docs/PROMPTLAR.md içindeki P0
 | P12 | Otomatik yedek | Özellik | Bitti (2026-12-24) |
 | P13 | Sessiz kayıt hataları | B-32, B-33, B-37, B-38 | Bitti (2026-12-24) |
 | P14 | Tarif düzeltmeleri | Özellik | Bitti (2026-12-24) |
+| P15 | Pişirdiklerim ve kap ağırlığı | Özellik | Bitti (2026-12-24) |
 
 B-11 (SQLite) bilerek dışarıda. P4 bittikten sonra ayrıca planlanacak.
 
@@ -313,4 +314,52 @@ Besin seçme penceresi
 Test
 - Barkod, vazgeçme, eski tarif, eski taslak ve eski yedek için test yaz.
 - 4 porsiyonluk 1200 kcal'lik tarifte 1 porsiyonun 300 kcal eklediğini, bir malzeme elle değiştirildikten sonra oranlamanın doğru kaldığını test et.
+```
+
+## P15: Pişirdiklerim ve kap ağırlığı
+
+```text
+docs/PROMPTLAR.md içindeki ortak kurallara uy.
+
+Temel kural: Su buharlaşınca ağırlık değişir, toplam kalori değişmez. Yenen pay = kasedeki gram / tenceredeki net gram.
+
+Kaplarım
+- Kullanıcı tencere ve kaselerin adını ve boş ağırlığını kaydedebilsin, düzenleyebilsin, silebilsin.
+- Yemek tartılan yerlerde kap seçilebilsin. Tartıdaki toplam yazılınca kabın ağırlığı düşülsün ve net gram gösterilsin. Kap seçmeden doğrudan net gram da yazılabilsin.
+- Kabı sonradan değiştirmek ya da silmek eski kayıtları değiştirmesin.
+
+Pişirme
+- Tarif kartına "Pişirdim" ekle. O günkü malzeme miktarları değiştirilebilsin, tarifin kendisi değişmesin. Malzemelerin kopyası pişirme kaydında dursun.
+- Pişmiş ağırlık ve "Kaç kase çıktı?" isteğe bağlı olsun. Kayıt ikisi de boşken açılabilsin, sonra doldurulabilsin. Porsiyon sayısı tarifte varsa hazır gelsin.
+- Pişirme formu yarım kalırsa taslak olarak saklansın.
+
+Yeme
+- Öğün ekleme menüsünde ve Tarifler'in yanında "Pişirdiklerim" görünsün. Bitmemiş yemekler kalan gram, kase ve kaloriyle listelensin.
+- Miktar gramla, kaseyle ya da kalanın oranıyla (1/4, 1/2, tamamı) girilsin. Ağırlık bilinmiyorsa gram seçeneği kapalı olsun ve nedeni yazsın.
+- Yemek normal bir öğün grubu olarak eklensin, malzemeler yenen paya göre oranlansın. Kalan haklar şeridi çalışsın.
+- Kalandan fazlası girilirse uyar, istenirse kalanın tamamını ekle.
+- "Bitti" ile yemek listeden kalksın, geri alınabilsin. Eklenmiş öğünler değişmesin.
+
+Kalan hesabı
+- Öğüne isteğe bağlı olarak pişirme kaydının id'si ve yenen pay (bütün yemeğin oranı) yazılsın. Kalan ayrıca saklanmasın, öğünlerdeki paylardan hesaplansın. Böylece öğün silinince, taşınınca ya da geri alınınca kalan kendiliğinden doğru olur.
+- Kopyalanan öğün de yenmiş sayılsın. Kalan yetmiyorsa kopya bağlantısız eklensin ve kullanıcıya söylensin.
+- Bağlı öğün elle düzenlenirse pay değişmesin, bu formda kısaca belirtilsin.
+- Pişirme kaydı silinirse öğünler aynen kalsın.
+
+Yeniden tartma
+- "Yeniden tart" ile tenceredeki net gram güncellensin. Kalan kalori yeni ağırlığa dağıtılsın. Önceden eklenen öğünler değişmesin.
+
+Tartı farkı
+- Gramla miktar girilen malzeme ve yeme formlarına küçük bir "tartı farkı" aracı ekle: önceki ve sonraki tartı değeri yazılınca aradaki fark grama aktarılsın. Hem ekleme hem tencereden alma için çalışsın.
+
+Veri
+- Yeni alanlar isteğe bağlı olsun. Eski öğünler, tarifler, taslaklar ve yedekler aynen açılsın.
+- Yeni bölümler JSON yedeğine, geri yüklemeye, güvenlik kopyasının boş bölümlerine ve otomatik yedeğin "kullanıcı kaydı var mı" kontrolüne girsin. Meal.duplicate yeni alanları taşısın.
+- Yazma hatalarında P13'teki yaklaşımı kullan.
+
+Test
+- 1200 kcal'lik yemek, dolu tencere 3300 g, boş tencere 900 g: 300 g yiyince 150 kcal eklenmeli, 1050 kcal ve 2100 g kalmalı.
+- Sonra yeniden tartınca net 2000 g: 200 g yiyince 105 kcal eklenmeli, 945 kcal ve 1800 g kalmalı.
+- Kase yolu, öğün silme, taşıma, geri alma, kopyalama, fazla miktar, ağırlıksız kayıt ve eski yedek için de test yaz.
+- Emülatörde pişir, tart, ye, yeniden tart, bitir akışını baştan sona dene.
 ```

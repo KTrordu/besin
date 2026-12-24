@@ -48,9 +48,11 @@ class DraftProvider extends ChangeNotifier {
   ) => switch (draft.kind) {
     DraftKind.meal ||
     DraftKind.mealGroup ||
-    DraftKind.recipeMeal => nutrition.hasMeal(draft.newId, day: draft.day!),
+    DraftKind.recipeMeal ||
+    DraftKind.dishMeal => nutrition.hasMeal(draft.newId, day: draft.day!),
     DraftKind.recipe => library.recipes.any((r) => r.id == draft.newId),
     DraftKind.savedFood => library.savedFoods.any((f) => f.id == draft.newId),
+    DraftKind.cook => library.dishById(draft.newId) != null,
   };
 
   FormDraft? operator [](String key) => _drafts[key];
@@ -63,6 +65,7 @@ class DraftProvider extends ChangeNotifier {
           !nutrition.hasMeal(draft.newId, day: draft.day!) &&
           (draft.recordId == null ||
               draft.kind == DraftKind.recipeMeal ||
+              draft.kind == DraftKind.dishMeal ||
               !nutrition.hasMeal(draft.recordId!, day: draft.day!)))
         draft,
   ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -132,6 +135,18 @@ class DraftProvider extends ChangeNotifier {
   /// Forgets the edit of a meal the user deleted.
   Future<void> removeMealEdits(String mealId, {required DateTime day}) async {
     for (final key in _mealEditKeys(mealId, day)) {
+      await remove(key);
+    }
+  }
+
+  /// Forgets the unsaved meals from a cooked dish the user deleted.
+  Future<void> removeDishMeals(String dishId) async {
+    final keys = [
+      for (final draft in _drafts.values)
+        if (draft.kind == DraftKind.dishMeal && draft.recordId == dishId)
+          draft.key,
+    ];
+    for (final key in keys) {
       await remove(key);
     }
   }

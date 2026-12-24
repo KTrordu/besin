@@ -2283,6 +2283,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All of it'**
   String get wholeRecipe;
+
+  /// No description provided for @dishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked'**
+  String get dishes;
+
+  /// No description provided for @cookRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'I cooked this'**
+  String get cookRecipe;
+
+  /// No description provided for @cookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what you used today. The recipe itself does not change.'**
+  String get cookHint;
+
+  /// No description provided for @cookedWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked weight'**
+  String get cookedWeight;
+
+  /// No description provided for @cookedWeightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. You can weigh it later too.'**
+  String get cookedWeightHint;
+
+  /// No description provided for @bowlsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'How many bowls did it make?'**
+  String get bowlsMade;
+
+  /// No description provided for @bowlsMadeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Count the whole dish, including what is already eaten.'**
+  String get bowlsMadeHint;
+
+  /// No description provided for @noDishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing cooked yet. Tap “I cooked this” on a recipe to start.'**
+  String get noDishes;
+
+  /// No description provided for @eatDish.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat'**
+  String get eatDish;
+
+  /// No description provided for @weighDish.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh'**
+  String get weighDish;
+
+  /// No description provided for @reweighDish.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh again'**
+  String get reweighDish;
+
+  /// No description provided for @reweighHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left ({left}) is spread over the new weight. Meals you already added do not change.'**
+  String reweighHint(String left);
+
+  /// No description provided for @finishDish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get finishDish;
+
+  /// No description provided for @dishFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is finished'**
+  String dishFinished(String name);
+
+  /// No description provided for @finishedDishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished dishes'**
+  String get finishedDishes;
+
+  /// No description provided for @allEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'All eaten'**
+  String get allEaten;
+
+  /// No description provided for @deleteDish.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete cooked dish'**
+  String get deleteDish;
+
+  /// No description provided for @deleteDishConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This dish will be deleted. Meals you added from it stay as they are.'**
+  String get deleteDishConfirm;
+
+  /// No description provided for @bowlCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{{count} bowl} other{{count} bowls}}'**
+  String bowlCount(num n, String count);
+
+  /// No description provided for @leftInPot.
+  ///
+  /// In en, this message translates to:
+  /// **'Left: {amount}'**
+  String leftInPot(String amount);
+
+  /// No description provided for @byGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get byGrams;
+
+  /// No description provided for @byBowls.
+  ///
+  /// In en, this message translates to:
+  /// **'Bowls'**
+  String get byBowls;
+
+  /// No description provided for @byShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get byShare;
+
+  /// No description provided for @gramsNeedWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams are off because the dish has not been weighed yet.'**
+  String get gramsNeedWeight;
+
+  /// No description provided for @bowlsNeedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bowls are off because it is not known how many the dish makes.'**
+  String get bowlsNeedCount;
+
+  /// No description provided for @bowlsEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'How many bowls?'**
+  String get bowlsEaten;
+
+  /// No description provided for @shareOfLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of what is left?'**
+  String get shareOfLeft;
+
+  /// No description provided for @moreThanLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'More than is left ({amount})'**
+  String moreThanLeft(String amount);
+
+  /// No description provided for @addAllLeftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {amount} is left. Add all of it instead?'**
+  String addAllLeftBody(String amount);
+
+  /// No description provided for @addAllLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what is left'**
+  String get addAllLeft;
+
+  /// No description provided for @linkedMealNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From the cooked dish “{name}”. Editing this meal does not change what is left of it.'**
+  String linkedMealNote(String name);
+
+  /// No description provided for @copiedWithoutDish.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough of the dish is left, so the copy was not taken from it.'**
+  String get copiedWithoutDish;
+
+  /// No description provided for @vessels.
+  ///
+  /// In en, this message translates to:
+  /// **'My pots and bowls'**
+  String get vessels;
+
+  /// No description provided for @vesselsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the empty weight once, and it is taken off when you weigh.'**
+  String get vesselsHint;
+
+  /// No description provided for @noVessels.
+  ///
+  /// In en, this message translates to:
+  /// **'No pots or bowls yet'**
+  String get noVessels;
+
+  /// No description provided for @addVessel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pot or bowl'**
+  String get addVessel;
+
+  /// No description provided for @editVessel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pot or bowl'**
+  String get editVessel;
+
+  /// No description provided for @vesselName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get vesselName;
+
+  /// No description provided for @vesselWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty weight (g)'**
+  String get vesselWeight;
+
+  /// No description provided for @deleteVessel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete pot or bowl'**
+  String get deleteVessel;
+
+  /// No description provided for @deleteVesselConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be deleted. Weights you already saved do not change.'**
+  String deleteVesselConfirm(String name);
+
+  /// No description provided for @vessel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot or bowl'**
+  String get vessel;
+
+  /// No description provided for @noVessel.
+  ///
+  /// In en, this message translates to:
+  /// **'None (net grams)'**
+  String get noVessel;
+
+  /// No description provided for @scaleTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total on the scale (g)'**
+  String get scaleTotal;
+
+  /// No description provided for @netGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Net weight (g)'**
+  String get netGrams;
+
+  /// No description provided for @netResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Net: {grams} g'**
+  String netResult(String grams);
+
+  /// No description provided for @belowVessel.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be more than the empty weight ({grams} g)'**
+  String belowVessel(String grams);
+
+  /// No description provided for @scaleDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale difference'**
+  String get scaleDifference;
+
+  /// No description provided for @scaleDifferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Works both ways: adding to the bowl or taking from the pot.'**
+  String get scaleDifferenceHint;
+
+  /// No description provided for @scaleBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before (g)'**
+  String get scaleBefore;
+
+  /// No description provided for @scaleAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After (g)'**
+  String get scaleAfter;
+
+  /// No description provided for @differenceResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference: {grams} g'**
+  String differenceResult(String grams);
+
+  /// No description provided for @useDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get useDifference;
 }
 
 class _AppLocalizationsDelegate

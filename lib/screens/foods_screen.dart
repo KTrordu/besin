@@ -10,13 +10,16 @@ import '../models/saved_food.dart';
 import '../providers/draft_provider.dart';
 import '../providers/food_library_provider.dart';
 import '../utils/number_input.dart';
+import '../widgets/confirm_delete.dart';
 import '../widgets/save_warning.dart';
+import 'cook_recipe_screen.dart';
+import 'dishes_tab.dart';
 import 'recipe_edit_screen.dart';
 import 'saved_food_edit_screen.dart';
 import 'use_recipe_sheet.dart';
 
-/// "My Foods" tab: the food library (favorites grouped by category) and the
-/// recipe book, as two top tabs sharing one bottom-nav destination.
+/// "My Foods" tab: the food library (favorites grouped by category), the
+/// recipe book and the cooked dishes, sharing one bottom-nav destination.
 class FoodsScreen extends StatefulWidget {
   const FoodsScreen({super.key});
 
@@ -31,7 +34,7 @@ class _FoodsScreenState extends State<FoodsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this)
+    _tabController = TabController(length: 3, vsync: this)
       ..addListener(() {
         if (!_tabController.indexIsChanging) setState(() {});
       });
@@ -68,29 +71,37 @@ class _FoodsScreenState extends State<FoodsScreen>
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: l10n.foodsFavoritesTab),
-            Tab(text: l10n.foodsRecipesTab),
+            for (final name in [
+              l10n.foodsFavoritesTab,
+              l10n.foodsRecipesTab,
+              l10n.dishes,
+            ])
+              // With a large font a name would not fit its tab.
+              Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text(name))),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [_FavoritesTab(), _RecipesTab()],
+        children: const [_FavoritesTab(), _RecipesTab(), DishesTab()],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _onFabPressed,
-        icon: const Icon(Icons.add),
-        // With a large font the text would run off a narrow screen.
-        label: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width - 100,
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(onRecipesTab ? l10n.addRecipe : l10n.addFood),
-          ),
-        ),
-      ),
+      // Dishes are added from a recipe.
+      floatingActionButton: _tabController.index == 2
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _onFabPressed,
+              icon: const Icon(Icons.add),
+              // With a large font the text would run off a narrow screen.
+              label: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width - 100,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(onRecipesTab ? l10n.addRecipe : l10n.addFood),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -444,7 +455,7 @@ class _CategoryHeader extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await _confirmDialog(
+    final confirmed = await confirmDelete(
       context,
       title: l10n.deleteCategory,
       message: l10n.deleteCategoryConfirm,
@@ -511,7 +522,7 @@ class _FoodTile extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await _confirmDialog(
+    final confirmed = await confirmDelete(
       context,
       title: l10n.deleteFood,
       message: l10n.deleteFoodConfirm,
@@ -587,7 +598,7 @@ class _RecipeCard extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await _confirmDialog(
+    final confirmed = await confirmDelete(
       context,
       title: l10n.deleteRecipe,
       message: l10n.deleteRecipeConfirm,
@@ -599,7 +610,9 @@ class _RecipeCard extends StatelessWidget {
       context,
     ).run(() => lib.deleteRecipe(recipe.id));
     if (!deleted) return;
-    await drafts.remove(draftKey(DraftKind.recipe, recordId: recipe.id));
+    for (final kind in [DraftKind.recipe, DraftKind.cook]) {
+      await drafts.remove(draftKey(kind, recordId: recipe.id));
+    }
   }
 
   @override
@@ -630,8 +643,9 @@ class _RecipeCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 4,
               children: [
                 TextButton.icon(
                   onPressed: () => _delete(context),
@@ -639,7 +653,16 @@ class _RecipeCard extends StatelessWidget {
                   label: Text(l10n.delete),
                   style: TextButton.styleFrom(foregroundColor: cs.error),
                 ),
-                const SizedBox(width: 4),
+                FilledButton.tonalIcon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => CookRecipeScreen(recipe: recipe),
+                    ),
+                  ),
+                  icon: const Icon(Icons.soup_kitchen_outlined, size: 18),
+                  label: Text(l10n.cookRecipe),
+                ),
                 FilledButton.tonalIcon(
                   onPressed: () => showUseRecipeSheet(context, recipe),
                   icon: const Icon(Icons.restaurant_outlined, size: 18),
@@ -766,35 +789,4 @@ class _NameDialogState extends State<_NameDialog> {
       ],
     );
   }
-}
-
-Future<bool> _confirmDialog(
-  BuildContext context, {
-  required String title,
-  required String message,
-}) async {
-  final l10n = AppLocalizations.of(context)!;
-  final cs = Theme.of(context).colorScheme;
-  final result = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          style: FilledButton.styleFrom(
-            backgroundColor: cs.error,
-            foregroundColor: cs.onError,
-          ),
-          child: Text(l10n.delete),
-        ),
-      ],
-    ),
-  );
-  return result ?? false;
 }

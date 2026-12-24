@@ -654,5 +654,138 @@
     }
   },
   "eatenOfRecipe": "1 is the whole recipe, 0.5 is half of it.",
-  "wholeRecipe": "All of it"
+  "wholeRecipe": "All of it",
+  "dishes": "Cooked",
+  "cookRecipe": "I cooked this",
+  "cookHint": "Enter what you used today. The recipe itself does not change.",
+  "cookedWeight": "Cooked weight",
+  "cookedWeightHint": "Optional. You can weigh it later too.",
+  "bowlsMade": "How many bowls did it make?",
+  "bowlsMadeHint": "Optional. Count the whole dish, including what is already eaten.",
+  "noDishes": "Nothing cooked yet. Tap “I cooked this” on a recipe to start.",
+  "eatDish": "Eat",
+  "weighDish": "Weigh",
+  "reweighDish": "Weigh again",
+  "reweighHint": "What is left ({left}) is spread over the new weight. Meals you already added do not change.",
+  "@reweighHint": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "finishDish": "Finished",
+  "dishFinished": "“{name}” is finished",
+  "@dishFinished": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedDishes": "Finished dishes",
+  "allEaten": "All eaten",
+  "deleteDish": "Delete cooked dish",
+  "deleteDishConfirm": "This dish will be deleted. Meals you added from it stay as they are.",
+  "bowlCount": "{n, plural, =1{{count} bowl} other{{count} bowls}}",
+  "@bowlCount": {
+    "placeholders": {
+      "n": {
+        "type": "num"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "leftInPot": "Left: {amount}",
+  "@leftInPot": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "byGrams": "Grams",
+  "byBowls": "Bowls",
+  "byShare": "Share",
+  "gramsNeedWeight": "Grams are off because the dish has not been weighed yet.",
+  "bowlsNeedCount": "Bowls are off because it is not known how many the dish makes.",
+  "bowlsEaten": "How many bowls?",
+  "shareOfLeft": "How much of what is left?",
+  "moreThanLeft": "More than is left ({amount})",
+  "@moreThanLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addAllLeftBody": "Only {amount} is left. Add all of it instead?",
+  "@addAllLeftBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addAllLeft": "Add what is left",
+  "linkedMealNote": "From the cooked dish “{name}”. Editing this meal does not change what is left of it.",
+  "@linkedMealNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "copiedWithoutDish": "Not enough of the dish is left, so the copy was not taken from it.",
+  "vessels": "My pots and bowls",
+  "vesselsHint": "Save the empty weight once, and it is taken off when you weigh.",
+  "noVessels": "No pots or bowls yet",
+  "addVessel": "Add pot or bowl",
+  "editVessel": "Edit pot or bowl",
+  "vesselName": "Name",
+  "vesselWeight": "Empty weight (g)",
+  "deleteVessel": "Delete pot or bowl",
+  "deleteVesselConfirm": "“{name}” will be deleted. Weights you already saved do not change.",
+  "@deleteVesselConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vessel": "Pot or bowl",
+  "noVessel": "None (net grams)",
+  "scaleTotal": "Total on the scale (g)",
+  "netGrams": "Net weight (g)",
+  "netResult": "Net: {grams} g",
+  "@netResult": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "belowVessel": "Must be more than the empty weight ({grams} g)",
+  "@belowVessel": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "scaleDifference": "Scale difference",
+  "scaleDifferenceHint": "Works both ways: adding to the bowl or taking from the pot.",
+  "scaleBefore": "Before (g)",
+  "scaleAfter": "After (g)",
+  "differenceResult": "Difference: {grams} g",
+  "@differenceResult": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "useDifference": "Use"
 }
